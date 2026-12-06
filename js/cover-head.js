@@ -53,11 +53,14 @@ const BLEED = 1.3;
 // Eje del cuello: alrededor de este punto gira la cabeza.
 const PIVOT = [0, 0.7, 0.15];
 
-const LIMIT = { yaw: [-1.15, 0.5], pitch: [-0.3, 0.38], eye: [0.44, 0.26] };
+// `eye`: cuánto giran los ojos a los lados y en vertical, y qué parte de ese
+// giro hace el ojo que mira hacia la nariz. Con los dos girando lo mismo, el
+// del lado lejano se metía en el lagrimal y la cara bizqueaba.
+const LIMIT = { yaw: [-1.15, 0.5], pitch: [-0.3, 0.38], eye: [0.36, 0.24, 0.72] };
 // La cara: cuánto cierra el párpado en un parpadeo y cuánto se abre de
-// sorpresa (radianes sobre su eje), lo que dura el parpadeo y lo que suben
+// sorpresa (radianes sobre su eje; poco, o las pestañas se esconden), lo que dura el parpadeo y lo que suben
 // las cejas (unidades del modelo; la cabeza mide unas tres).
-const FACE = { blink: 1.25, cover: 0.45, wide: -0.3, blinkTime: 0.2, brow: 0.085 };
+const FACE = { blink: 1.25, cover: 0.45, wide: -0.05, blinkTime: 0.2, brow: 0.085 };
 // El acabado de cada material. El color y la rugosidad base salen del .blend;
 // esto añade lo que allí hace Cycles solo: el barniz del pelo, la humedad del
 // ojo, el reflejo de las gafas. `tint` corrige el color donde el resultado se
@@ -175,7 +178,9 @@ function build(T, file, envMap) {
   for (const side of ['L', 'R']) {
     const p = head.pivots[side];
     if (!p) continue;
-    eyes.push((groups['eye' + side] = hinge(p)));
+    const eye = (groups['eye' + side] = hinge(p));
+    eye.out = Math.sign(p[0]) || 1;
+    eyes.push(eye);
     if (head.lidAxis && head.lidAxis[side]) {
       const lid = (groups['lid' + side] = hinge(p));
       const [ax, ay, az] = head.lidAxis[side];
@@ -209,6 +214,96 @@ function build(T, file, envMap) {
     }
   }
   return { pose, neck, eyes, lids, brows };
+}
+
+/**
+ * Campo de partículas de la portada: unos puntos de la tinta de la portada,
+ * detrás del texto y de la cabeza. No se mueven solos (WCAG 2.2.2): el
+ * puntero los desplaza con algo de profundidad y les da un impulso que se
+ * agota en un par de segundos; sin puntero, están quietos.
+ */
+function field() {
+  const cover = stage.closest('.org-cover');
+  if (!cover) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'org-cover__field';
+  canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  cover.prepend(canvas);
+
+  // Sembrado fijo: la misma constelación en cada visita.
+  let seed = 20261206;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const dots = Array.from({ length: 64 }, () => {
+    const depth = 0.25 + rnd() * 0.75;
+    const turn = rnd() * Math.PI * 2;
+    return { x: rnd(), y: rnd(), depth, r: 0.7 + depth * 1.5, a: 0.1 + depth * 0.26, vx: Math.cos(turn), vy: Math.sin(turn) };
+  });
+  const ink = getComputedStyle(cover).color;
+  let w = 0;
+  let h = 0;
+  let frame = 0;
+  let last = 0;
+  let visible = true;
+  let energy = 0;
+  const now = { x: 0, y: 0 };
+  const want = { x: 0, y: 0 };
+
+  const draw = t => {
+    frame = 0;
+    const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+    last = t;
+    const k = 1 - Math.exp(-dt * 4);
+    now.x += (want.x - now.x) * k;
+    now.y += (want.y - now.y) * k;
+    energy *= Math.exp(-dt * 1.6);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = ink;
+    for (const d of dots) {
+      d.x = (d.x + (d.vx * energy * dt * 9 * d.depth) / w + 1) % 1;
+      d.y = (d.y + (d.vy * energy * dt * 9 * d.depth) / h + 1) % 1;
+      ctx.globalAlpha = d.a;
+      ctx.beginPath();
+      ctx.arc(d.x * w - now.x * 26 * d.depth, d.y * h - now.y * 18 * d.depth, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const moving = energy > 0.01 || Math.abs(want.x - now.x) + Math.abs(want.y - now.y) > 0.002;
+    if (moving && visible) frame = requestAnimationFrame(draw);
+  };
+  const wake = () => {
+    if (!frame && visible) {
+      last = performance.now();
+      frame = requestAnimationFrame(draw);
+    }
+  };
+  const resize = () => {
+    const r = cover.getBoundingClientRect();
+    if (!r.width) return;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    w = r.width;
+    h = r.height;
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    wake();
+  };
+  window.addEventListener(
+    'pointermove',
+    e => {
+      want.x = e.clientX / window.innerWidth - 0.5;
+      want.y = e.clientY / window.innerHeight - 0.5;
+      energy = Math.min(1, energy + 0.08);
+      wake();
+    },
+    { passive: true },
+  );
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) wake();
+  }).observe(cover);
+  new ResizeObserver(resize).observe(cover);
+  resize();
 }
 
 async function start() {
@@ -312,8 +407,9 @@ async function start() {
     }
     // Los ojos ponen lo que le falta a la cabeza para llegar a la mirada, hasta
     // donde dan de sí.
-    const ex = clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]);
-    const ey = clamp(gaze.y - now.pitch, -LIMIT.eye[1], LIMIT.eye[1]);
+    // Mientras se la gira a mano mira al frente: la mirada no persigue nada.
+    const ex = dragging ? 0 : clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]);
+    const ey = dragging ? 0 : clamp(gaze.y - now.pitch, -LIMIT.eye[1], LIMIT.eye[1]);
     if (Math.abs(ex - now.ex) + Math.abs(ey - now.ey) > 0.0006) moving = true;
     now.ex += (ex - now.ex) * ke;
     now.ey += (ey - now.ey) * ke;
@@ -327,12 +423,13 @@ async function start() {
         moving = true;
       }
     }
-    // El párpado acompaña a la mirada: baja al mirar abajo, sube al mirar arriba.
-    const lid = now.lid + now.ey * 0.7;
+    // El párpado acompaña a la mirada: baja al mirar abajo. Hacia arriba casi
+    // no sube: se metía bajo la ceja y se llevaba las pestañas con él.
+    const lid = now.lid + now.ey * (now.ey > 0 ? 0.7 : 0.15);
     const angle = lid + (FACE.blink - lid) * shut;
 
     neck.rotation.set(now.pitch, now.yaw + now.drag, 0);
-    for (const e of eyes) e.outer.rotation.set(now.ey, now.ex, 0);
+    for (const e of eyes) e.outer.rotation.set(now.ey, now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1), 0);
     for (const l of lids) {
       l.outer.quaternion.setFromAxisAngle(l.axis, angle);
       l.cover.outer.quaternion.setFromAxisAngle(l.axis, Math.max(0, angle - FACE.cover));
@@ -450,7 +547,14 @@ async function start() {
 }
 
 if (can()) {
-  const go = () => (window.requestIdleCallback || setTimeout)(() => start().catch(() => {}), { timeout: 2000 });
+  const go = () =>
+    (window.requestIdleCallback || setTimeout)(
+      () => {
+        field();
+        start().catch(() => {});
+      },
+      { timeout: 2000 },
+    );
   if (document.readyState === 'complete') go();
   else window.addEventListener('load', go, { once: true });
 }

@@ -231,8 +231,9 @@ paleta.
   vive en la portada. Es oficio, no avatar: no se repite en otras secciones.
   Con puntero y WebGL, `js/cover-head.js` releva la imagen por el mismo modelo
   en 3D: mira hacia el puntero —cabeza, ojos, párpados y cejas— y se deja
-  girar. Parpadea solo cuando cambia la mirada, nunca por su cuenta: sin
-  movimiento perpetuo, y
+  girar. Detrás lleva un resplandor fijo y, con el 3D, un campo de partículas
+  muy tenue. Nada se mueve por su cuenta: parpadea cuando cambia la mirada y
+  las partículas solo se desplazan con el puntero. Sin movimiento perpetuo, y
   nunca en móvil, con ahorro de datos o con `prefers-reduced-motion`: ahí se
   queda la imagen, que es el mismo render.
 

@@ -11,6 +11,10 @@
   // fondo y la tinta los pone `.syx-on-brand`; el retrato está renderizado
   // sobre ese mismo azul, así que no lleva recorte.
   .org-cover {
+    // Contexto de apilado propio: el campo de partículas va detrás de todo el
+    // contenido y delante del azul, sin tocar el orden del resto de la página.
+    @include relative;
+    isolation: isolate;
     display: grid;
     // El argumento y el retrato se reparten el alto libre y van centrados en
     // él; los datos cierran abajo. Con `align-content: end`, en una pantalla
@@ -58,6 +62,35 @@
     width: 100%;
     max-width: var(--component-cover-portrait);
     aspect-ratio: 1;
+    isolation: isolate;
+  }
+
+  // Resplandor detrás de la cabeza: la tinta de la portada, muy rebajada, que
+  // se apaga antes de llegar al borde del escenario. Así cabe entero en el
+  // cuadro del retrato y la imagen fija lo lleva dentro, idéntico.
+  .org-cover__stage::before {
+    content: '';
+    @include absolute($top: 0, $right: 0, $bottom: 0, $left: 0);
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--semantic-color-text) 26%, transparent),
+      color-mix(in srgb, var(--semantic-color-text) 9%, transparent) 58%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  // Campo de partículas: lo crea y lo pinta `js/cover-head.js`, solo donde
+  // también hay cabeza en 3D. Ocupa toda la portada, por detrás del texto.
+  .org-cover__field {
+    @include absolute($top: 0, $left: 0);
+    z-index: -1;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    pointer-events: none;
   }
 
   .org-cover__portrait {
