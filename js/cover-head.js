@@ -15,13 +15,18 @@
  *     decorativo (`aria-hidden`).
  *   - No hay movimiento perpetuo (WCAG 2.2.2): la cabeza solo se mueve en
  *     respuesta al puntero y el bucle se detiene en cuanto llega a su sitio.
+ *     Por eso no parpadea sola cada pocos segundos: parpadea cuando cambia
+ *     la mirada de golpe, al entrar el puntero y al soltarla.
  *   - Todo se pide con la página ya cargada y en reposo: three.js (el mismo
- *     paquete que usa LAIYA, ~135 KB comprimido) y el modelo (~320 KB).
+ *     paquete que usa LAIYA, ~137 KB comprimido) y el modelo (~550 KB).
  *
  * Formato `.jlh` (lo escribe el exportador de Blender, fuera del repo): gzip
  * de `JLH1` + longitud + cabecera JSON + datos. Por pieza: posiciones `uint16`
  * en tres tiras con deltas, normales `int8` en tres tiras, índices `uint16`
- * con deltas. Los colores son los del material de Blender, en lineal.
+ * con deltas. Los colores son los del material de Blender, en lineal. Cada
+ * pieza dice a qué grupo pertenece: la cabeza, un ojo, un párpado o una ceja;
+ * la cabecera da el centro de cada ojo, el eje de cada párpado y el centro de
+ * cada ceja.
  */
 const stage = document.querySelector('.org-cover__stage');
 
@@ -48,7 +53,11 @@ const BLEED = 1.3;
 // Eje del cuello: alrededor de este punto gira la cabeza.
 const PIVOT = [0, 0.7, 0.15];
 
-const LIMIT = { yaw: [-1.15, 0.5], pitch: [-0.3, 0.38], eye: 0.2 };
+const LIMIT = { yaw: [-1.15, 0.5], pitch: [-0.3, 0.38], eye: [0.44, 0.26] };
+// La cara: cuánto cierra el párpado en un parpadeo y cuánto se abre de
+// sorpresa (radianes sobre su eje), lo que dura el parpadeo y lo que suben
+// las cejas (unidades del modelo; la cabeza mide unas tres).
+const FACE = { blink: 1.25, cover: 0.45, wide: -0.3, blinkTime: 0.2, brow: 0.085 };
 // El acabado de cada material. El color y la rugosidad base salen del .blend;
 // esto añade lo que allí hace Cycles solo: el barniz del pelo, la humedad del
 // ojo, el reflejo de las gafas. `tint` corrige el color donde el resultado se
@@ -137,8 +146,9 @@ function build(T, file, envMap) {
     return (materials[name] = mat);
   };
 
-  // Tres grupos: la cabeza, y dentro un grupo por ojo que gira sobre el
-  // centro de su globo. El grupo exterior lleva la pose del render.
+  // La cabeza y, dentro, lo que se mueve por su cuenta: cada ojo gira sobre el
+  // centro de su globo, cada párpado sobre ese mismo centro y cada ceja sobre
+  // el suyo. El grupo exterior lleva la pose del render.
   const pose = new T.Group();
   const neck = new T.Group();
   const skull = new T.Group();
@@ -149,27 +159,56 @@ function build(T, file, envMap) {
   pose.rotation.y = REST_YAW;
   pose.position.x = CAMERA.shift;
 
-  const eyes = {};
-  for (const side of ['L', 'R']) {
-    const p = head.pivots[side];
-    if (!p) continue;
+  const hinge = p => {
     const outer = new T.Group();
     const inner = new T.Group();
     outer.position.set(p[0], p[1], p[2]);
     inner.position.set(-p[0], -p[1], -p[2]);
     outer.add(inner);
     skull.add(outer);
-    eyes[side] = { outer, inner };
+    return { outer, inner, at: p };
+  };
+  const groups = {};
+  const eyes = [];
+  const lids = [];
+  const brows = [];
+  for (const side of ['L', 'R']) {
+    const p = head.pivots[side];
+    if (!p) continue;
+    eyes.push((groups['eye' + side] = hinge(p)));
+    if (head.lidAxis && head.lidAxis[side]) {
+      const lid = (groups['lid' + side] = hinge(p));
+      const [ax, ay, az] = head.lidAxis[side];
+      const len = Math.hypot(ax, ay, az) || 1;
+      lid.axis = { x: ax / len, y: ay / len, z: az / len };
+      // El párpado del modelo es un casquete corto: al cerrarse del todo
+      // dejaría el ojo al aire por arriba. Una copia un pelo más pequeña lo
+      // sigue con retraso y tapa ese hueco, como las lamas de una persiana.
+      lid.cover = hinge(p);
+      lid.cover.outer.scale.setScalar(0.985);
+      lids.push(lid);
+    }
+    if (head.brows && head.brows[side]) {
+      const brow = (groups['brow' + side] = hinge(head.brows[side]));
+      // Hacia la sien, para que al subir se levante más el extremo interior.
+      brow.out = Math.sign(head.brows[side][0]) || 1;
+      brows.push(brow);
+    }
   }
 
   for (const part of head.parts) {
     const mesh = new T.Mesh(geometryOf(T, part, file), materialOf(part.m));
     if (part.m === 'glass') mesh.renderOrder = 2;
     else mesh.castShadow = mesh.receiveShadow = true;
-    const eye = part.g === 'eyeL' ? eyes.L : part.g === 'eyeR' ? eyes.R : null;
-    (eye ? eye.inner : skull).add(mesh);
+    const group = groups[part.g];
+    (group ? group.inner : skull).add(mesh);
+    if (group && group.cover && part.m === 'skin') {
+      const under = new T.Mesh(mesh.geometry, mesh.material);
+      under.castShadow = under.receiveShadow = true;
+      group.cover.inner.add(under);
+    }
   }
-  return { pose, neck, eyes };
+  return { pose, neck, eyes, lids, brows };
 }
 
 async function start() {
@@ -240,19 +279,24 @@ async function start() {
   // El azul de la página rebota desde abajo, como si la cabeza estuviera en él.
   scene.add(new T.HemisphereLight(0xffffff, 0x1e3aff, LIGHT.bounce));
 
-  const { pose, neck, eyes } = build(T, file, envMap);
+  const { pose, neck, eyes, lids, brows } = build(T, file, envMap);
   scene.add(pose);
 
   /* ----------------------------------------------------------- movimiento */
 
   // Giro respecto a la pose del render. `want` es adónde va; `now`, dónde
   // está. El arrastre suma un giro propio que vuelve a cero al soltar.
-  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0 };
-  const want = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0 };
+  // `gaze` es adónde miran los ojos, medido desde la cámara: en reposo, a
+  // quien mira la página. `lid` y `brow` son la expresión: 0 es la del modelo.
+  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, lid: 0, brow: 0 };
+  const want = { yaw: 0, pitch: 0, drag: 0, lid: 0, brow: 0 };
+  const gaze = { x: 0, y: 0 };
   let dragging = false;
   let frame = 0;
   let last = 0;
   let visible = true;
+  let blinkAt = -1;
+  let blinked = 0;
 
   const draw = t => {
     frame = 0;
@@ -261,18 +305,43 @@ async function start() {
     const k = 1 - Math.exp(-dt * 7);
     const ke = 1 - Math.exp(-dt * 14);
     let moving = dragging;
-    for (const key of ['yaw', 'pitch', 'drag']) {
+    for (const key of ['yaw', 'pitch', 'drag', 'lid', 'brow']) {
       const d = want[key] - now[key];
       now[key] += d * (key === 'drag' && dragging ? 1 : k);
       if (Math.abs(d) > 0.0006) moving = true;
     }
-    for (const key of ['ex', 'ey']) {
-      const d = want[key] - now[key];
-      now[key] += d * ke;
-      if (Math.abs(d) > 0.0006) moving = true;
+    // Los ojos ponen lo que le falta a la cabeza para llegar a la mirada, hasta
+    // donde dan de sí.
+    const ex = clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]);
+    const ey = clamp(gaze.y - now.pitch, -LIMIT.eye[1], LIMIT.eye[1]);
+    if (Math.abs(ex - now.ex) + Math.abs(ey - now.ey) > 0.0006) moving = true;
+    now.ex += (ex - now.ex) * ke;
+    now.ey += (ey - now.ey) * ke;
+
+    let shut = 0;
+    if (blinkAt >= 0) {
+      const p = (t - blinkAt) / 1000 / FACE.blinkTime;
+      if (p >= 1) blinkAt = -1;
+      else {
+        shut = Math.sin(Math.PI * p) ** 2;
+        moving = true;
+      }
     }
+    // El párpado acompaña a la mirada: baja al mirar abajo, sube al mirar arriba.
+    const lid = now.lid + now.ey * 0.7;
+    const angle = lid + (FACE.blink - lid) * shut;
+
     neck.rotation.set(now.pitch, now.yaw + now.drag, 0);
-    for (const e of Object.values(eyes)) e.outer.rotation.set(now.ey, now.ex, 0);
+    for (const e of eyes) e.outer.rotation.set(now.ey, now.ex, 0);
+    for (const l of lids) {
+      l.outer.quaternion.setFromAxisAngle(l.axis, angle);
+      l.cover.outer.quaternion.setFromAxisAngle(l.axis, Math.max(0, angle - FACE.cover));
+    }
+    for (const b of brows) {
+      const up = now.brow * FACE.brow;
+      b.outer.position.set(b.at[0], b.at[1] + up, b.at[2] - up * 0.3);
+      b.outer.rotation.z = -b.out * now.brow * 0.16;
+    }
     renderer.render(scene, camera);
     if (moving && visible) frame = requestAnimationFrame(draw);
   };
@@ -291,22 +360,38 @@ async function start() {
     wake();
   };
 
-  // Mirar al puntero. La cabeza gira hacia él y los ojos se adelantan un
-  // poco: llegan antes y van algo más lejos, como en una mirada de verdad.
+  const blink = () => {
+    const t = performance.now();
+    if (blinkAt >= 0 || t - blinked < 900) return;
+    blinkAt = blinked = t;
+    wake();
+  };
+
+  // Mirar al puntero. La cabeza gira hacia él y los ojos llegan antes y algo
+  // más lejos, como en una mirada de verdad. Un cambio brusco de mirada trae
+  // un parpadeo; mirar arriba levanta las cejas.
+  let away = true;
   const look = e => {
     if (dragging) return;
     const r = stage.getBoundingClientRect();
     const dx = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
     const dy = (e.clientY - (r.top + r.height * 0.42)) / (window.innerHeight / 2);
+    const gx = dx * 1.15;
+    const gy = dy * 0.5;
+    if (away || Math.abs(gx - gaze.x) + Math.abs(gy - gaze.y) > 0.45) blink();
+    away = false;
+    gaze.x = gx;
+    gaze.y = gy;
     want.yaw = clamp(dx * 0.85 - REST_YAW * 0.55, LIMIT.yaw[0], LIMIT.yaw[1]);
     want.pitch = clamp(dy * 0.32, LIMIT.pitch[0], LIMIT.pitch[1]);
-    want.ex = clamp(dx * 0.32, -LIMIT.eye, LIMIT.eye);
-    want.ey = clamp(dy * 0.2, -LIMIT.eye * 0.6, LIMIT.eye * 0.6);
+    want.brow = clamp(-dy * 1.6, -0.35, 1);
     wake();
   };
   const rest = () => {
     if (dragging) return;
-    want.yaw = want.pitch = want.ex = want.ey = 0;
+    away = true;
+    gaze.x = gaze.y = 0;
+    want.yaw = want.pitch = want.brow = 0;
     wake();
   };
   window.addEventListener('pointermove', look, { passive: true });
@@ -320,6 +405,9 @@ async function start() {
     grabX = e.clientX - now.drag * 160;
     canvas.setPointerCapture(e.pointerId);
     stage.dataset.grab = '';
+    // Cogida por sorpresa: ojos abiertos y cejas arriba mientras dure.
+    want.lid = FACE.wide;
+    want.brow = 1;
     wake();
   });
   canvas.addEventListener('pointermove', e => {
@@ -334,7 +422,8 @@ async function start() {
     // La vuelta más corta: si ha dado más de media vuelta, termina la vuelta.
     now.drag = ((((now.drag + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
     want.drag = 0;
-    wake();
+    want.lid = want.brow = 0;
+    blink();
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);

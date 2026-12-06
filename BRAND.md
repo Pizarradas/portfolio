@@ -230,7 +230,9 @@ paleta.
 - **El retrato es el 3D modelado por él**, sobre el azul de marca exacto, y
   vive en la portada. Es oficio, no avatar: no se repite en otras secciones.
   Con puntero y WebGL, `js/cover-head.js` releva la imagen por el mismo modelo
-  en 3D: mira hacia el puntero y se deja girar. Sin movimiento perpetuo, y
+  en 3D: mira hacia el puntero —cabeza, ojos, párpados y cejas— y se deja
+  girar. Parpadea solo cuando cambia la mirada, nunca por su cuenta: sin
+  movimiento perpetuo, y
   nunca en móvil, con ahorro de datos o con `prefers-reduced-motion`: ahí se
   queda la imagen, que es el mismo render.
 
