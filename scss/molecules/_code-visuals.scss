@@ -537,6 +537,7 @@
 
   .mol-token-lab__stage {
     --active-brand: var(--demo-brand);
+    --active-brand-on: var(--demo-brand-on);
     display: grid;
     grid-template-columns: .65fr 1.35fr;
     background: var(--semantic-color-surface-alt);
@@ -849,18 +850,21 @@
     padding: 1.5rem;
     overflow: hidden;
     background: var(--active-brand);
-    color: #fff;
+    // No blanco fijo: la tinta que pasa AA sobre la marca activa. Ver
+    // `--demo-brand-on` en `tokens/components/_case-and-evidence.scss`.
+    color: var(--active-brand-on);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    @include transition(background .35s ease);
+    @include transition(background .35s ease, color .35s ease);
   }
 
   .mol-token-hero small {
     font: var(--semantic-font-weight-body) .58rem/1 var(--semantic-font-family-label);
     letter-spacing: var(--semantic-letter-spacing-eyebrow);
     text-transform: uppercase;
-    opacity: .7;
+    // Sin el `opacity: .7` que llevaba: a 9px sobre el color de marca dejaba
+    // la etiqueta en 2,53:1. La jerarquía ya la dan el tamaño y las versales.
   }
 
   .mol-token-hero code {
@@ -999,11 +1003,26 @@
     @include transition(border-color .35s ease);
   }
 
+  // El nombre de la marca iba escrito EN el color de la marca, a 9px: el rojo
+  // de El Periódico sobre el papel se quedaba en 3,92:1 y ningún rojo de la
+  // demo llega a 4,5:1 sobre kinari. El texto pasa a tinta y el color lo lleva
+  // una marca cuadrada delante, que como gráfico solo necesita 3:1 (SC 1.4.11)
+  // y sigue cambiando con el selector.
   .mol-token-demo-card>span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--semantic-space-component-2xs);
     font: 700 .58rem/1 var(--semantic-font-family-ui);
     letter-spacing: .1em;
-    color: var(--active-brand);
-    @include transition(color .35s ease);
+    color: var(--semantic-color-text);
+  }
+
+  .mol-token-demo-card>span::before {
+    content: "";
+    inline-size: var(--semantic-space-component-xs);
+    block-size: var(--semantic-space-component-xs);
+    background: var(--active-brand);
+    @include transition(background .35s ease);
   }
 
   // 18ch era una medida por debajo de cualquier escalón del sistema: partía el
@@ -1026,7 +1045,7 @@
     appearance: none;
     border: 0;
     background: var(--active-brand);
-    color: #fff;
+    color: var(--active-brand-on);
     padding: .65rem .8rem;
     font: 600 .7rem/1 var(--semantic-font-family-ui);
     @include transition(background .35s ease);
@@ -1106,7 +1125,9 @@
     font: var(--semantic-font-weight-body) .52rem/1 var(--semantic-font-family-label);
     letter-spacing: var(--semantic-letter-spacing-eyebrow);
     text-transform: uppercase;
-    opacity: .7;
+    // Sin el `opacity: .7` que llevaba: a 8px, blanco al 70 % sobre el azul de
+    // marca medía 4,01:1 (06/12/2026), por debajo del 4,5:1 de AA. A tinta
+    // plena, 6,76:1. La jerarquía con la cifra ya la dan tamaño y versales.
   }
 
   .mol-grid-content b {
@@ -1141,6 +1162,11 @@
     width: calc(33.333% - 1.45rem);
     height: 7rem;
     background: #7187ff;
+    // La única celda sobre el azul claro: el blanco que heredaba daba 3,18:1.
+    // Con la tinta del sistema, 6,05:1 medido. La banda es navy, pero la
+    // maqueta vive en una hoja clara que devuelve la tinta oscura; si esa hoja
+    // cambiara de contexto, este par hay que revisarlo.
+    color: var(--semantic-color-text);
   }
 
   .mol-grid-content--card3 {

@@ -184,6 +184,18 @@
     --component-chart-bg: var(--semantic-color-surface);
     --component-chart-border: var(--semantic-color-border);
     --demo-brand: #f53036;
+    // La tinta que va ENCIMA del color de marca activo en la demo de tokens.
+    // Blanco sobre el rojo de El Periódico da 3,92:1 (auditado el 06/12/2026):
+    // no llega al 4,5:1 de AA para texto normal, en la página que afirma AA.
+    // La tinta del sistema da 4,96:1 sobre ese rojo. Las otras tres marcas sí
+    // pasan con blanco —SPORT 4,55, EPE 8,28, Regionales 6,38— y con tinta no,
+    // así que `js/case-42ds-v18.js` elige una de las dos por marca.
+    //
+    // Primitivos a propósito: van emparejados con hex fijos de marcas ajenas,
+    // no con el tema de la página, y no deben seguir a un contexto.
+    --demo-on-ink: var(--primitive-color-ink-1000);
+    --demo-on-paper: var(--primitive-color-white);
+    --demo-brand-on: var(--demo-on-ink);
     --grid-line: rgba(30,58,255,.16);
     --grid-fill: rgba(30,58,255,.08);
     // La base del armazón se declara una sola vez, arriba. Aquí estaba

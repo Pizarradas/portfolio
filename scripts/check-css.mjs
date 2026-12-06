@@ -138,7 +138,7 @@ function stripScss(src) {
 const LITERAL_BUDGET = {
   'atoms/_data-table.scss': 0,
   'molecules/_case-diagrams.scss': 1,
-  'molecules/_code-visuals.scss': 27,
+  'molecules/_code-visuals.scss': 24,
   'molecules/_header-system.scss': 10,
   'molecules/_live-preview.scss': 7,
   'molecules/_portfolio.scss': 4,

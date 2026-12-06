@@ -286,6 +286,12 @@ $follow-system: false;
   --component-case-rule: var(--semantic-color-border, #c9c8c1);
   --component-chart-bg: var(--semantic-color-surface);
   --component-chart-border: var(--semantic-color-border);
+  --component-art-muted: var(--semantic-color-text-muted);
+  --component-art-dot-idle: color-mix(
+    in srgb,
+    var(--semantic-color-text-muted) 42%,
+    var(--semantic-color-surface)
+  );
   --component-laiya-orb-core: var(--semantic-color-text);
   --component-laiya-orb-deep: var(--semantic-color-surface);
   --component-laiya-orb-light: var(--semantic-color-text-muted);

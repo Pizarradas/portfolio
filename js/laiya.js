@@ -314,17 +314,25 @@
     });
   }
 
-  /* ------------------------------------------------- no tapar navegación */
+  /* ----------------------------------------- no tapar navegación ni foco */
 
   // Cerrada, la barra no se sienta encima de navegación: en la portada, el
   // mapa de capacidades queda al pie del primer pantallazo, justo donde vive
   // el lanzador. Mientras se solapan, la barra sube lo justo para quedar
   // encima (`--laiya-lift`, con su transición en el SCSS); cuando ese bloque
   // ya ha pasado por detrás, vuelve a su sitio.
+  //
+  // Y tampoco se sienta encima del foco de teclado, en ninguna página: al
+  // tabular, un enlace podía quedar debajo de la barra con su contorno tapado
+  // (WCAG 2.2 SC 2.4.11, Focus Not Obscured; auditado el 06/12/2026). El
+  // `scroll-padding-bottom` de `base/_elements.scss` lo evita cuando el
+  // navegador tiene que desplazar la página para enseñar el foco; esto cubre
+  // el caso que queda, el del elemento que ya estaba a la vista debajo de la
+  // barra. Solo con `:focus-visible`: un clic de ratón no mueve nada.
   const AVOID = '.org-capability-scan';
   const avoid = [...document.querySelectorAll(AVOID)];
   dock.style.setProperty('--laiya-lift', '0px');
-  if (avoid.length) {
+  {
     let liftTick = 0;
     const lift = () => {
       liftTick = 0;
@@ -342,13 +350,30 @@
         // Solo un saltito: si para librar el bloque hubiera que subir más de
         // dos alturas de barra (en un móvil el mapa son seis filas apiladas),
         // subir taparía otra cosa —el botón del hero—; se queda donde está.
-        if (px > (bottom - top) * 2) px = 0;
+        const max = (bottom - top) * 2;
+        if (px > max) px = 0;
+        // El foco de teclado. Aquí sí cuenta el solape horizontal: un enlace
+        // enfocado a un lado de la barra no está tapado. El mismo tope de dos
+        // alturas, por otra razón: si el elemento enfocado es mucho más alto
+        // que la barra —el marco de una tarjeta— la barra solo le pisa una
+        // esquina, su contorno se sigue viendo y subirla hasta librarlo
+        // entero la mandaría a media pantalla.
+        const f = document.activeElement;
+        if (f && f !== document.body && !dock.contains(f) && f.matches(':focus-visible')) {
+          const r = f.getBoundingClientRect();
+          if (r.top < bottom && r.bottom > top && r.left < d.right && r.right > d.left) {
+            const need = bottom - r.top + pad;
+            if (need <= max) px = Math.max(px, need);
+          }
+        }
       }
       dock.style.setProperty('--laiya-lift', `${Math.round(px)}px`);
     };
     const queue = () => liftTick || (liftTick = requestAnimationFrame(lift));
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue, { passive: true });
+    document.addEventListener('focusin', queue);
+    document.addEventListener('focusout', queue);
     dock.addEventListener('transitionend', e => e.propertyName === 'translate' && stage && stage.settle && stage.settle());
     queue();
     new MutationObserver(queue).observe(dock, { attributes: true, attributeFilter: ['data-open'] });
