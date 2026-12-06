@@ -154,6 +154,12 @@
     --semantic-color-surface: var(--semantic-color-surface-night);
     --semantic-color-on-primary: var(--primitive-color-brand-950);
 
+    // Casi opaco. Al 68 % del cristal claro, con la página arriba del todo lo
+    // que hay detrás de la barra es el blanco del documento, no la sección: el
+    // azul se aclaraba a un lila y el blanco del menú caía a 3,1–3,7:1 (medido
+    // el 06/12/2026).
+    --semantic-glass-tint: 92%;
+
     @include glass(var(--semantic-blur-panel));
 
     color: var(--semantic-color-text);

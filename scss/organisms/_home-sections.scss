@@ -11,7 +11,7 @@
   // fondo y la tinta los pone `.syx-on-brand`; el retrato está renderizado
   // sobre ese mismo azul, así que no lleva recorte.
   .org-cover {
-    // Contexto de apilado propio: el campo de partículas va detrás de todo el
+    // Contexto de apilado propio: la trama de la portada va detrás de todo el
     // contenido y delante del azul, sin tocar el orden del resto de la página.
     @include relative;
     isolation: isolate;
@@ -85,8 +85,9 @@
     pointer-events: none;
   }
 
-  // Campo de partículas: lo crea y lo pinta `js/cover-head.js`, solo donde
-  // también hay cabeza en 3D. Ocupa toda la portada, por detrás del texto.
+  // La trama de semitono: la crea y la pinta `js/cover-head.js`, solo donde
+  // también hay cabeza en 3D. El lienzo ocupa toda la portada, pero la trama
+  // solo se dibuja alrededor de la cabeza, nunca detrás del texto.
   .org-cover__field {
     @include absolute($top: 0, $left: 0);
     z-index: -1;

@@ -241,17 +241,28 @@ paleta.
   retrato ni se descarga, para que el móvil cargue antes.
   Con puntero y WebGL, `js/cover-head.js` releva la imagen por el mismo modelo
   en 3D: mira hacia el puntero —cabeza, ojos, párpados y cejas— y se deja
-  girar. Detrás lleva un resplandor fijo y un campo de partículas muy tenue.
+  girar. Detrás lleva un resplandor fijo y una trama de semitono —puntos de
+  prensa a 45° que crecen hacia la cabeza—, que la separa del azul y no pasa
+  por detrás del texto.
   Tiene expresiones (sorpresa, escepticismo, enfado, mareo, sueño), bizquea
-  hacia la nariz si se la mantiene pulsada y contesta con un bocadillo cuando
+  hacia la nariz si se la mantiene pulsada, guiña con doble clic, niega con
+  la cabeza cuando se harta, mira el botón de la portada y asiente al llegar
+  a él (también con teclado) y agacha la cabeza al hacer scroll. Contesta
+  con un bocadillo cuando
   se la pincha o se la gira. El bocadillo es un globo de tebeo de los ochenta
   —papel blanco, contorno y sombra dura en navy, mayúsculas— y es la única
   pieza del sitio con ese registro. Las frases del bocadillo
   siguen §3: secas, cortas, sin exclamaciones ni preguntas, y solo con cifras
   que ya están en la página.
-  Nada se mueve por su cuenta de forma continua: parpadea cuando cambia la
-  mirada, las partículas solo se desplazan con el puntero y, tras medio
-  minuto sin actividad, se duerme una vez y se queda quieta. Nunca con ahorro
+  Nada se mueve por su cuenta de forma continua. La trama responde al
+  puntero (los puntos cercanos crecen) y, mientras la cabeza está despierta,
+  lleva una onda lenta que sale de ella hacia fuera; cuando la cabeza se
+  duerme, la onda se apaga y la trama se queda quieta. La cabeza, sin nadie interactuando, hace
+  microgestos sueltos cada pocos segundos (un parpadeo, una mirada de reojo,
+  un ladeo) durante medio minuto como mucho; después se duerme y se queda
+  quieta. Es una excepción decidida el 06/12/2026 a la regla de §5 sobre
+  movimiento que arranca solo: dura más de cinco segundos y no tiene botón
+  de pausa, pero tiene final y cualquier interacción la corta. Nunca con ahorro
   de datos o con `prefers-reduced-motion`: ahí se queda la imagen, que es el
   mismo render.
 

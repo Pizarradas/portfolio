@@ -13,15 +13,18 @@
  *     de datos, no se pide nada y la imagen se queda como está.
  *   - La imagen sigue siendo el LCP y la que lleva el `alt`; el lienzo es
  *     decorativo (`aria-hidden`).
- *   - No hay movimiento perpetuo (WCAG 2.2.2): la cabeza solo se mueve en
- *     respuesta al puntero y el bucle se detiene en cuanto llega a su sitio.
- *     Por eso no parpadea sola cada pocos segundos: parpadea cuando cambia
- *     la mirada de golpe, al entrar el puntero y al soltarla. Si nadie hace
- *     nada durante medio minuto se duerme: un gesto, una vez, y se queda
- *     quieta hasta que el puntero la despierta.
+ *   - No hay movimiento perpetuo (WCAG 2.2.2). La cabeza responde al puntero
+ *     y, cuando nadie hace nada, sigue viva medio minuto con microgestos
+ *     sueltos —un parpadeo, una mirada de reojo, un ladeo— separados por
+ *     segundos de quietud. Después se duerme y ya no se mueve nada hasta que
+ *     alguien la despierta: el movimiento propio tiene final, y el bucle de
+ *     pintado se para entre gesto y gesto.
  *   - En pantallas estrechas no hay cabeza: el SCSS oculta el escenario y el
  *     marcado no pide la imagen. Aquí se comprueba que el escenario se ve.
- *   - Si la mantienen pulsada sin girarla, bizquea hacia la nariz.
+ *   - Si la mantienen pulsada sin girarla, bizquea hacia la nariz. Con doble
+ *     clic guiña un ojo; harta de que la pinchen, niega con la cabeza.
+ *   - Al llegar al botón de la portada lo mira y asiente; al hacer scroll
+ *     agacha la cabeza hacia donde va la página.
  *   - Al pincharla o girarla contesta con un bocadillo. Es un guiño, no
  *     contenido: va con `aria-hidden` y no dice nada que no esté en la página.
  *   - Todo se pide con la página ya cargada y en reposo: three.js (el mismo
@@ -103,6 +106,8 @@ const MOOD = {
   annoyed: { lid: 0.3, brow: -0.6, skew: 0, nod: 0.06, tilt: 0 },
   dizzy: { lid: 0.42, brow: 0.2, skew: -0.6, nod: 0.05, tilt: -0.1 },
   squint: { lid: 0.1, brow: -0.45, skew: 0, nod: 0.05, tilt: 0 },
+  keen: { lid: -0.03, brow: 0.6, skew: 0, nod: 0, tilt: 0 },
+  wink: { lid: 0, brow: 0.2, skew: 0.5, nod: 0, tilt: 0.07 },
   drowsy: { lid: 0.5, brow: -0.2, skew: 0, nod: 0.1, tilt: 0.04 },
   asleep: { lid: 1.42, brow: -0.3, skew: 0, nod: 0.3, tilt: 0.13 },
 };
@@ -155,6 +160,16 @@ const SAY = {
     asleep: ['Zzz'],
   },
 };
+// Gestos: un movimiento que se hace una vez y termina. `time` en segundos,
+// `size` en radianes. Asentir es bajar y volver; negar, tres vaivenes que se
+// apagan; el guiño cierra un ojo y lo aguanta un instante.
+const GESTURE = { nod: { time: 0.55, size: 0.13 }, shake: { time: 0.9, size: 0.17 }, wink: { time: 0.5 } };
+// Lo que agacha la cabeza y baja la mirada cuando la portada se va de pantalla.
+const BOW = { head: 0.26, eyes: 0.14 };
+// Microgestos en reposo, entre la última interacción y el sueño. `every` es
+// la pausa entre uno y otro y `hold` lo que dura una mirada o un ladeo antes
+// de volver (ms, mínimo y máximo); el resto, cuánto se mueve cada cosa.
+const FIDGET = { every: [3000, 6000], hold: [600, 1500], eyes: 0.09, yaw: 0.05, tilt: 0.035, brow: 0.3 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 async function model(url) {
@@ -263,6 +278,7 @@ function build(T, file, envMap) {
     eyes.push(eye);
     if (head.lidAxis && head.lidAxis[side]) {
       const lid = (groups['lid' + side] = hinge(p));
+      lid.side = side;
       const [ax, ay, az] = head.lidAxis[side];
       const len = Math.hypot(ax, ay, az) || 1;
       lid.axis = { x: ax / len, y: ay / len, z: az / len };
@@ -358,11 +374,46 @@ function build(T, file, envMap) {
   return { pose, neck, eyes, lids, brows };
 }
 
+// La trama de la portada. `pitch` es la distancia entre puntos (px) y `turn` el
+// ángulo de la retícula, los 45° de la trama de prensa. `inner` y `outer` son
+// dónde empieza y dónde se acaba, en radios del retrato; `dot`, el radio del
+// punto mayor respecto al paso; `ink`, su opacidad. `lens` es el radio (px)
+// alrededor del puntero donde los puntos crecen, y `swell` cuánto. `wave` es
+// la onda que sale de la cabeza: cuánto cambia el punto (`size`), cada cuántos
+// radios del retrato se repite (`length`) y cuántos segundos tarda una cresta
+// en recorrer esa distancia (`time`).
+const TRAME = {
+  pitch: 18,
+  turn: Math.PI / 4,
+  inner: 0.5,
+  outer: 1.5,
+  dot: 0.27,
+  ink: 0.2,
+  lens: 170,
+  swell: 0.5,
+  wave: { size: 0.3, length: 0.55, time: 5 },
+};
+
+// Lo que la cabeza le cuenta a la trama: si está despierta. `nudge` lo pone la
+// trama para que la avisen cuando cambia.
+const tide = { awake: true, nudge: () => {} };
+
 /**
- * Campo de partículas de la portada: unos puntos de la tinta de la portada,
- * detrás del texto y de la cabeza. No se mueven solos (WCAG 2.2.2): el
- * puntero los desplaza con algo de profundidad y les da un impulso que se
- * agota en un par de segundos; sin puntero, están quietos.
+ * Trama de la portada: un semitono de prensa —puntos en retícula a 45° que
+ * crecen hacia la cabeza— en la tinta de la portada. Sustituye al campo de
+ * puntos sueltos, que se leía como polvo y no separaba la cabeza del fondo.
+ *
+ * Hace dos cosas por el contraste: aclara el azul justo alrededor de la
+ * cabeza, donde el pelo y la barba, que son oscuros, se fundían con él; y no
+ * existe detrás del texto ni de la franja de datos, que se quedan sobre azul
+ * liso.
+ *
+ * Se mueve poco: una onda lenta sale de la cabeza hacia fuera, como si la
+ * trama respirase, y los puntos cercanos al puntero crecen como una lente que
+ * lo sigue. La onda va con la cabeza: cuando ella se duerme (30 s sin que
+ * nadie toque nada) la trama se aquieta y el bucle se para, y vuelve al
+ * despertarla. Así el movimiento no es perpetuo (WCAG 2.2.2) y sin la cabeza
+ * —`prefers-reduced-motion` incluido— la trama ni existe.
  */
 function field() {
   const cover = stage.closest('.org-cover');
@@ -374,43 +425,77 @@ function field() {
   if (!ctx) return;
   cover.prepend(canvas);
 
-  // Sembrado fijo: la misma constelación en cada visita.
-  let seed = 20261206;
-  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const dots = Array.from({ length: 64 }, () => {
-    const depth = 0.25 + rnd() * 0.75;
-    const turn = rnd() * Math.PI * 2;
-    return { x: rnd(), y: rnd(), depth, r: 0.7 + depth * 1.5, a: 0.1 + depth * 0.26, vx: Math.cos(turn), vy: Math.sin(turn) };
-  });
   const ink = getComputedStyle(cover).color;
+  const facts = cover.querySelector('.mol-fact-strip');
+  const copy = cover.querySelector('.org-cover__copy');
+  const cos = Math.cos(TRAME.turn);
+  const sin = Math.sin(TRAME.turn);
+  const smooth = v => {
+    const x = clamp(v, 0, 1);
+    return x * x * (3 - 2 * x);
+  };
   let w = 0;
   let h = 0;
   let frame = 0;
   let last = 0;
   let visible = true;
-  let energy = 0;
-  const now = { x: 0, y: 0 };
-  const want = { x: 0, y: 0 };
+  // Centro y radio del retrato, y los bordes que la trama no cruza: el texto
+  // a la izquierda y los datos abajo.
+  let cx = 0;
+  let cy = 0;
+  let radius = 1;
+  let floor = Infinity;
+  let wall = -Infinity;
+  // La lente: dónde está, adónde va y cuánto se nota (se apaga sin puntero).
+  const now = { x: 0, y: 0, on: 0 };
+  const want = { x: 0, y: 0, on: 0 };
+  // La onda: cuánto se nota (se apaga al dormirse la cabeza) y por dónde va.
+  let swing = 0;
+  let phase = 0;
 
   const draw = t => {
     frame = 0;
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
     last = t;
-    const k = 1 - Math.exp(-dt * 4);
-    now.x += (want.x - now.x) * k;
-    now.y += (want.y - now.y) * k;
-    energy *= Math.exp(-dt * 1.6);
+    const k = 1 - Math.exp(-dt * 6);
+    let moving = false;
+    for (const key of ['x', 'y', 'on']) {
+      const d = want[key] - now[key];
+      now[key] += d * k;
+      if (Math.abs(d) > (key === 'on' ? 0.004 : 0.3)) moving = true;
+    }
+    // Se duerme y se despierta despacio, para que no se note el corte.
+    swing += ((tide.awake ? 1 : 0) - swing) * (1 - Math.exp(-dt * 1.2));
+    if (tide.awake || swing > 0.004) moving = true;
+    phase += (dt / TRAME.wave.time) * Math.PI * 2;
+    const beat = (Math.PI * 2) / TRAME.wave.length;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = ink;
-    for (const d of dots) {
-      d.x = (d.x + (d.vx * energy * dt * 9 * d.depth) / w + 1) % 1;
-      d.y = (d.y + (d.vy * energy * dt * 9 * d.depth) / h + 1) % 1;
-      ctx.globalAlpha = d.a;
-      ctx.beginPath();
-      ctx.arc(d.x * w - now.x * 26 * d.depth, d.y * h - now.y * 18 * d.depth, d.r, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.globalAlpha = TRAME.ink;
+    const reach = radius * TRAME.outer;
+    const steps = Math.ceil(reach / TRAME.pitch) + 1;
+    ctx.beginPath();
+    for (let i = -steps; i <= steps; i++) {
+      for (let j = -steps; j <= steps; j++) {
+        const u = i * TRAME.pitch;
+        const v = j * TRAME.pitch;
+        const x = cx + u * cos - v * sin;
+        const y = cy + u * sin + v * cos;
+        if (x < wall || y > floor || x < 0 || x > w || y < 0) continue;
+        const far = Math.hypot(u, v) / radius;
+        // Crece de fuera adentro y, ya detrás de la cabeza, no hace falta más.
+        let size = smooth((TRAME.outer - far) / (TRAME.outer - TRAME.inner));
+        // Se apaga al acercarse al texto y a los datos, sin corte.
+        size *= smooth((x - wall) / (radius * 0.35)) * smooth((floor - y) / (radius * 0.25));
+        size *= 1 + TRAME.wave.size * swing * Math.sin(far * beat - phase);
+        if (now.on > 0.01) size += TRAME.swell * now.on * smooth(1 - Math.hypot(x - now.x, y - now.y) / TRAME.lens) * smooth(size * 6 + 0.25);
+        const r = size * TRAME.pitch * TRAME.dot;
+        if (r < 0.35) continue;
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
     }
-    const moving = energy > 0.01 || Math.abs(want.x - now.x) + Math.abs(want.y - now.y) > 0.002;
+    ctx.fill();
     if (moving && visible) frame = requestAnimationFrame(draw);
   };
   const wake = () => {
@@ -428,14 +513,35 @@ function field() {
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const s = stage.getBoundingClientRect();
+    cx = s.left - r.left + s.width / 2;
+    cy = s.top - r.top + s.height / 2;
+    radius = s.width / 2;
+    floor = facts ? facts.getBoundingClientRect().top - r.top : h;
+    wall = copy ? copy.getBoundingClientRect().right - r.left : 0;
     wake();
   };
+  tide.nudge = wake;
   window.addEventListener(
     'pointermove',
     e => {
-      want.x = e.clientX / window.innerWidth - 0.5;
-      want.y = e.clientY / window.innerHeight - 0.5;
-      energy = Math.min(1, energy + 0.08);
+      const r = cover.getBoundingClientRect();
+      want.x = e.clientX - r.left;
+      want.y = e.clientY - r.top;
+      // Entra donde está el puntero, no viajando desde la esquina.
+      if (now.on < 0.02) {
+        now.x = want.x;
+        now.y = want.y;
+      }
+      want.on = 1;
+      wake();
+    },
+    { passive: true },
+  );
+  document.documentElement.addEventListener(
+    'pointerleave',
+    () => {
+      want.on = 0;
       wake();
     },
     { passive: true },
@@ -526,8 +632,10 @@ async function start() {
   // `gaze` es adónde miran los ojos, medido desde la cámara: en reposo, a
   // quien mira la página. `lid` y `brow` son la expresión: 0 es la del modelo.
   // `mood` es la expresión del momento (ver MOOD) y se suma a todo lo demás.
-  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, cross: 0 };
-  const want = { yaw: 0, pitch: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0 };
+  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, cross: 0, bow: 0, sway: 0, lean: 0 };
+  const want = { yaw: 0, pitch: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, bow: 0, sway: 0, lean: 0 };
+  // Lo que suma el microgesto en curso: mirada, giro, ladeo y cejas.
+  const idle = { gx: 0, gy: 0, sway: 0, lean: 0, brow: 0 };
   const base = { lid: 0, brow: 0 };
   let mood = MOOD.neutral;
   let asleep = false;
@@ -540,6 +648,9 @@ async function start() {
   let visible = true;
   let blinkAt = -1;
   let blinked = 0;
+  // El gesto en curso: cuál y desde cuándo (ms).
+  let gesture = null;
+  let winkAt = -1;
 
   const draw = t => {
     frame = 0;
@@ -549,11 +660,13 @@ async function start() {
     const ke = 1 - Math.exp(-dt * 14);
     let moving = dragging;
     want.lid = base.lid + mood.lid;
-    want.brow = clamp(base.brow + mood.brow, -1, 1);
+    want.brow = clamp(base.brow + mood.brow + idle.brow, -1, 1);
+    want.sway = idle.sway;
+    want.lean = idle.lean;
     want.skew = mood.skew;
     want.nod = mood.nod;
     want.tilt = mood.tilt;
-    for (const key of ['yaw', 'pitch', 'drag', 'lid', 'brow', 'skew', 'nod', 'tilt']) {
+    for (const key of ['yaw', 'pitch', 'drag', 'lid', 'brow', 'skew', 'nod', 'tilt', 'bow', 'sway', 'lean']) {
       const d = want[key] - now[key];
       now[key] += d * (key === 'drag' && dragging ? 1 : k);
       if (Math.abs(d) > 0.0006) moving = true;
@@ -561,8 +674,8 @@ async function start() {
     // Los ojos ponen lo que le falta a la cabeza para llegar a la mirada, hasta
     // donde dan de sí.
     // Mientras se la gira a mano mira al frente: la mirada no persigue nada.
-    const ex = dragging || asleep ? 0 : clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]);
-    const ey = dragging || asleep ? 0 : clamp(gaze.y - now.pitch, -LIMIT.eye[1], LIMIT.eye[1]);
+    const ex = dragging || asleep ? 0 : clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]) + idle.gx;
+    const ey = dragging || asleep ? 0 : clamp(gaze.y - now.pitch + now.bow * (BOW.eyes / BOW.head), -LIMIT.eye[1], LIMIT.eye[1]) + idle.gy;
     if (Math.abs(ex - now.ex) + Math.abs(ey - now.ey) > 0.0006) moving = true;
     now.ex += (ex - now.ex) * ke;
     now.ey += (ey - now.ey) * ke;
@@ -589,13 +702,36 @@ async function start() {
     // no sube: se metía bajo la ceja y se llevaba las pestañas con él.
     const lid = now.lid + now.ey * (now.ey > 0 ? 0.7 : 0.15);
     const angle = lid + (FACE.blink - lid) * shut;
+    // El guiño: un solo ojo —el más cercano a la cámara en la pose de reposo—,
+    // que cierra rápido, aguanta y abre.
+    let winked = 0;
+    if (winkAt >= 0) {
+      const p = (t - winkAt) / 1000 / GESTURE.wink.time;
+      if (p >= 1) winkAt = -1;
+      else {
+        winked = Math.min(1, Math.sin(Math.PI * p) * 1.6);
+        moving = true;
+      }
+    }
 
-    neck.rotation.set(now.pitch + now.nod, now.yaw + now.drag, now.tilt);
+    let nodded = 0;
+    let shaken = 0;
+    if (gesture) {
+      const p = (t - gesture.at) / 1000 / GESTURE[gesture.kind].time;
+      if (p >= 1) gesture = null;
+      else {
+        if (gesture.kind === 'nod') nodded = Math.sin(Math.PI * p) ** 2 * GESTURE.nod.size;
+        else shaken = Math.sin(p * Math.PI * 5) * (1 - p) * GESTURE.shake.size;
+        moving = true;
+      }
+    }
+
+    neck.rotation.set(now.pitch + now.nod + now.bow + nodded, now.yaw + now.drag + now.sway + shaken, now.tilt + now.lean);
     for (const e of eyes) {
       const side = now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1);
       e.outer.rotation.set(now.ey + now.cross * CROSS.down, side - e.out * now.cross * CROSS.turn, 0);
     }
-    for (const l of lids) l.outer.quaternion.setFromAxisAngle(l.axis, angle);
+    for (const l of lids) l.outer.quaternion.setFromAxisAngle(l.axis, l.side === 'R' ? angle + (FACE.blink - angle) * winked : angle);
     for (const b of brows) {
       const lift = clamp(now.brow + b.out * now.skew, -1, 1);
       const up = lift * FACE.brow;
@@ -624,6 +760,11 @@ async function start() {
     const t = performance.now();
     if (blinkAt >= 0 || t - blinked < 900) return;
     blinkAt = blinked = t;
+    wake();
+  };
+
+  const act = kind => {
+    gesture = { kind, at: performance.now() };
     wake();
   };
 
@@ -664,9 +805,67 @@ async function start() {
   let doze = 0;
   let nap = 0;
   let wokeAt = -1e9;
+  // Mientras espera, microgestos: uno cada pocos segundos, elegido al azar, y
+  // quieta entre medias. Se cortan con cualquier interacción y al dormirse.
+  let fidget = 0;
+  let settle = 0;
+  const between = ([a, b]) => a + Math.random() * (b - a);
+  const still = () => {
+    clearTimeout(settle);
+    idle.gx = idle.gy = idle.sway = idle.lean = idle.brow = 0;
+    wake();
+  };
+  const fidgets = [
+    () => blink(),
+    () => blink(),
+    // Dos parpadeos seguidos.
+    () => {
+      blink();
+      settle = setTimeout(() => {
+        blinked = 0;
+        blink();
+      }, 320);
+    },
+    // Una mirada de reojo, a un lado o hacia abajo, y vuelve.
+    () => {
+      idle.gx = (Math.random() < 0.5 ? -1 : 1) * FIDGET.eyes;
+      idle.gy = (Math.random() - 0.3) * FIDGET.eyes;
+      settle = setTimeout(still, between(FIDGET.hold));
+    },
+    // Recoloca la cabeza: un giro y un ladeo mínimos, con parpadeo.
+    () => {
+      idle.sway = (Math.random() - 0.5) * 2 * FIDGET.yaw;
+      idle.lean = (Math.random() - 0.5) * 2 * FIDGET.tilt;
+      blink();
+      settle = setTimeout(still, between(FIDGET.hold) * 2);
+    },
+    // Levanta las cejas un momento.
+    () => {
+      idle.brow = FIDGET.brow;
+      settle = setTimeout(still, between(FIDGET.hold) * 0.6);
+    },
+  ];
+  const twitch = () => {
+    if (asleep || !visible) return;
+    if (!dragging && !gesture) {
+      // Adormilada solo parpadea.
+      const list = mood === MOOD.drowsy ? fidgets.slice(0, 2) : mood === MOOD.neutral ? fidgets : [];
+      if (list.length) {
+        still();
+        list[Math.floor(Math.random() * list.length)]();
+        wake();
+      }
+    }
+    fidget = setTimeout(twitch, between(FIDGET.every));
+  };
+
   const stir = () => {
     clearTimeout(doze);
     clearTimeout(nap);
+    clearTimeout(fidget);
+    if (idle.gx || idle.gy || idle.sway || idle.lean || idle.brow) still();
+    tide.awake = true;
+    tide.nudge();
     if (asleep) {
       asleep = false;
       wokeAt = performance.now();
@@ -675,11 +874,13 @@ async function start() {
       blinked = 0;
     } else if (mood === MOOD.drowsy) feel('neutral');
     if (!visible) return;
+    fidget = setTimeout(twitch, between(FIDGET.every));
     // Mientras la tienen cogida no se duerme; al soltarla se vuelve a contar.
     doze = setTimeout(() => dragging || feel('drowsy'), IDLE.drowsy * 1000);
     nap = setTimeout(() => {
       if (dragging) return;
       asleep = true;
+      tide.awake = false;
       feel('asleep');
       say('asleep', 0);
     }, IDLE.asleep * 1000);
@@ -715,6 +916,42 @@ async function start() {
   };
   window.addEventListener('pointermove', look, { passive: true });
   document.documentElement.addEventListener('pointerleave', rest, { passive: true });
+
+  // El botón de la portada: al llegar a él —con el puntero o con el teclado—
+  // lo mira, levanta las cejas y asiente una vez. Es el único gesto que señala
+  // hacia el trabajo; no se repite hasta pasados unos segundos.
+  const cta = stage.closest('.org-cover')?.querySelector('.atom-cta');
+  let approved = -1e9;
+  const approve = () => {
+    const t = performance.now();
+    if (dragging || asleep || t - approved < 4000) return;
+    approved = t;
+    feel('keen', 900);
+    act('nod');
+  };
+  if (cta) {
+    cta.addEventListener('pointerenter', approve, { passive: true });
+    cta.addEventListener('focus', () => {
+      if (!cta.matches(':focus-visible')) return;
+      stir();
+      const r = cta.getBoundingClientRect();
+      look({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+      approve();
+    });
+    cta.addEventListener('blur', rest);
+  }
+
+  // Al irse la portada de pantalla agacha la cabeza y baja la mirada, hacia
+  // donde va quien lee. Vuelve a su sitio al volver arriba.
+  const bow = () => {
+    const h = stage.getBoundingClientRect().height || 1;
+    // Pronto: con un tercio del escenario recorrido ya está agachada del todo,
+    // antes de que la cabecera fija le tape los ojos.
+    want.bow = clamp(window.scrollY / (h * 0.3), 0, 1) * BOW.head;
+    wake();
+  };
+  window.addEventListener('scroll', bow, { passive: true });
+  bow();
 
   // Arrastrar para girarla. Al soltar vuelve sola y dice algo, según lo que
   // le hayan hecho: un toque, un giro, una vuelta entera o varias.
@@ -775,11 +1012,21 @@ async function start() {
       say('wake');
     } else {
       pokes = pokes.filter(at => t - at < 6000);
+      // Dos toques seguidos son un doble clic: guiña.
+      // Solo el segundo: quien sigue pinchando deprisa acaba hartándola igual.
+      if (pokes.length === 1 && t - pokes[0] < 400) {
+        pokes.push(t);
+        winkAt = t;
+        feel('wink', 1100);
+        return;
+      }
       pokes.push(t);
       const fed = pokes.length >= 4;
       if (fed) pokes = [];
       feel(fed ? 'annoyed' : 'sceptical', fed ? 2800 : 2000);
       say(fed ? 'annoyed' : 'poke');
+      // Harta, dice que no con la cabeza.
+      if (fed) act('shake');
     }
   };
   canvas.addEventListener('pointerup', release);
