@@ -19,6 +19,16 @@
     --component-laiya-body-size: #{fluid(11.09, 17.944)};
     // La ranura de la barra, donde descansa: E(2) = φ.
     --component-laiya-slot-size: 1.618rem;
+    // La franja que la barra cerrada ocupa desde el filo inferior de la
+    // ventana: su separación del borde más su alto (objetivo cómodo, dos
+    // rellenos y dos filetes). No es un escalón nuevo: es la suma de lo que
+    // `.org-laiya-dock` y `.org-laiya-dock__bar` ya declaran, publicada para
+    // que la página pueda reservarle sitio —el `scroll-padding` del documento
+    // y el pie apilado—. Si cambia la barra, cambia aquí.
+    --component-laiya-dock-clearance: calc(
+      var(--semantic-space-component-md) + var(--semantic-size-target-comfortable) +
+        var(--semantic-space-component-2xs) * 2 + var(--semantic-border-width) * 2
+    );
 
     // El subtítulo junto al elemento: la medida de una entradilla. Acoplado
     // sobre la barra puede llegar a la medida de prosa.

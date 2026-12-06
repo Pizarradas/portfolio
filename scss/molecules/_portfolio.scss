@@ -945,16 +945,25 @@
     transform: translateX(0.2rem);
   }
 
-  // Touch has no hover to reveal anything with, so the affordance is simply
-  // there — and the veil, which only exists to support it, is not.
+  // Touch has no hover to reveal anything with. The chip used to be simply
+  // there, permanently, in the middle of the frame — and the middle of the
+  // frame is the evidence: it sat on the mastheads of 42DS, on the finding row
+  // of the SPORT table and on the map (audited 06/12/2026 at 390px). The
+  // argument of this section is that the visual is the proof, so on touch the
+  // chip goes and the proof stays whole. The frame is still one link, and the
+  // title under it — same destination — takes the arrow, so the card keeps a
+  // visible way in. The veil, which only exists to support the chip, goes too.
   @media (hover: none) {
     .mol-project-card__enter {
-      opacity: 1;
-      transform: translate(-50%, -50%);
+      display: none;
     }
 
     .mol-project-card__frame::after {
       content: none;
+    }
+
+    .mol-project-card__body h3 a::after {
+      content: "\00a0→";
     }
   }
 

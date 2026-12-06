@@ -144,6 +144,30 @@
     }
   }
 
+  // Objetivo táctil. El enlace mide 26px de alto (23px el compacto) y en un
+  // móvil quedaba a 0–7px del objetivo siguiente (auditado el 06/12/2026).
+  // Subirle el alto movería cada composición donde vive —la barra de un
+  // registro, el pie del hero—, así que lo que crece es la zona que responde
+  // al dedo: un pseudo-elemento transparente del objetivo cómodo, centrado
+  // sobre el enlace. No ocupa sitio en el flujo y no pinta nada.
+  //
+  // Solo con puntero grueso: con ratón los 26px ya son precisos y una zona
+  // invisible mayor que el enlace robaría clics a lo que tenga al lado.
+  @media (pointer: coarse) {
+    .atom-text-link {
+      @include relative();
+    }
+
+    .atom-text-link::after {
+      @include absolute($top: 50%, $left: 0);
+
+      content: "";
+      inline-size: 100%;
+      block-size: var(--semantic-size-target-comfortable);
+      translate: 0 -50%;
+    }
+  }
+
   // `.atom-text-link--accent` vivía aquí: la variante en azul que usaba el hero.
   // Desde el 05/09/2026 esa acción es `.atom-cta` y ningún marcado la pide.
 

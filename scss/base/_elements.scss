@@ -37,6 +37,21 @@
     );
   }
 
+  // Lo mismo por abajo, y por la misma razón. La barra de LAIYA es `fixed` al
+  // pie y le come su franja a la ventana: al tabular, el navegador daba por
+  // visible un enlace que quedaba debajo de ella (auditado el 06/12/2026:
+  // cuatro paradas de tabulación de la home con el foco tapado, que es
+  // WCAG 2.2 SC 2.4.11, Focus Not Obscured). Con el descuento, el foco se
+  // desplaza hasta quedar por encima de la barra.
+  //
+  // Solo cuando la barra existe: la inyecta `js/laiya.js`, y sin script no
+  // hay nada que librar.
+  html:has(.org-laiya-dock) {
+    scroll-padding-bottom: calc(
+      var(--component-laiya-dock-clearance) + var(--semantic-space-component-xs)
+    );
+  }
+
   body {
     background: var(--semantic-color-surface);
     color: var(--semantic-color-text);

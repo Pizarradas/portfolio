@@ -440,6 +440,30 @@
     }
   }
 
+  // Objetivo táctil, como en `.atom-text-link` y por la misma razón: la zona
+  // que responde al dedo crece al objetivo cómodo sin mover el enlace. Aquí
+  // los enlaces se apilan, así que además la fila se abre un escalón, E(2):
+  // con el hueco de E(-6) las zonas de dos enlaces vecinos se pisaban y cada
+  // una se quedaba en unos 30px útiles.
+  @media (pointer: coarse) {
+    .org-footer__contact {
+      row-gap: var(--semantic-space-component-lg);
+    }
+
+    .org-footer__contact a {
+      @include relative();
+    }
+
+    .org-footer__contact a::after {
+      @include absolute($top: 50%, $left: 0);
+
+      content: "";
+      inline-size: 100%;
+      block-size: var(--semantic-size-target-comfortable);
+      translate: 0 -50%;
+    }
+  }
+
   @include until($bp-md) {
     // One column: the link goes back under the lede it belongs to.
     .org-hero__footer .atom-text-link {
@@ -473,6 +497,17 @@
 
     .org-footer {
       flex-direction: column;
+    }
+
+    // Apilado, el pie termina justo donde vive la barra de LAIYA, que quedaba
+    // encima de los enlaces de contacto al llegar al final de la página
+    // (auditado el 06/12/2026 a 390px: el correo a 0px de «Ask LAIYA»). El pie
+    // le deja su franja debajo. En fila no hace falta: el nombre va a un lado,
+    // los enlaces al otro y la barra cae en el hueco del centro.
+    html:has(.org-laiya-dock) .org-footer {
+      padding-block-end: calc(
+        var(--semantic-space-component-xl) + var(--component-laiya-dock-clearance)
+      );
     }
   }
 

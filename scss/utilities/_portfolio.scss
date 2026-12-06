@@ -476,17 +476,18 @@
   // -------------------------------------------------------------------------
   // Migrado desde hojas sueltas de css/ — ver la nota en organisms/_portfolio.scss.
   //
-  // 520px, 850px y 1200px no son ninguno de los cinco breakpoints del sistema,
-  // así que se quedan como media query literal en lugar de forzarlos a $bp-sm o
+  // 850px y 1200px no son ninguno de los cinco breakpoints del sistema, así
+  // que se quedan como media query literal en lugar de forzarlos a $bp-sm o
   // $bp-xl, que moverían el punto de corte. Quedan marcados para normalizar.
+  //
+  // El tercero, 520px, ya no existe. Era `.org-new-work { padding-inline:
+  // 1rem }` (portfolio-v10.css) y por estar en esta capa ganaba al registro
+  // `.syx-span-survey` de la propia sección: por debajo de 520px los proyectos
+  // propios tenían 16px de borde y el resto de la página 21,25px, así que sus
+  // tres tarjetas se salían 5px por cada lado de la línea que siguen todas
+  // las demás (auditado el 06/12/2026 a 390px). Sin la regla, el borde lo
+  // pone el registro, como en cualquier otra sección.
   // -------------------------------------------------------------------------
-
-  // portfolio-v10.css
-  @media (max-width: 520px) {
-    .org-new-work {
-      padding-inline: 1rem;
-    }
-  }
 
   // timeline-v29.css
   @include from($bp-md) {
