@@ -17,4 +17,16 @@ export {
   AdditiveBlending,
   NormalBlending,
   ColorManagement,
+  // La cabeza 3D de la portada (js/cover-head.js): una malla iluminada.
+  Mesh,
+  MeshStandardMaterial,
+  DirectionalLight,
+  HemisphereLight,
+  DoubleSide,
+  MeshPhysicalMaterial,
+  PMREMGenerator,
+  ACESFilmicToneMapping,
+  PCFSoftShadowMap,
+  Vector2,
 } from 'three';
+export { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';

@@ -174,6 +174,9 @@
   // Variant — the compact link, for chrome bars and captions where the rest of
   // the furniture is set in the eyebrow size.
   .atom-text-link--compact {
+    // En línea, el relleno vertical no mueve el texto y sube el área de toque
+    // por encima de 24 px (WCAG 2.2, 2.5.8).
+    padding-block: var(--semantic-space-component-3xs);
     font-size: var(--semantic-font-size-eyebrow);
     font-family: var(--semantic-font-family-label);
     letter-spacing: var(--semantic-letter-spacing-eyebrow);

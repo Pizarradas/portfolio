@@ -158,19 +158,18 @@ export const previewImage = file => `assets/previews/${file}`;
 // declared with its own unicode-range, so the browser fetches it if and only if
 // the page paints a character that needs it — preloading it would spend ~94 KB
 // on glyphs no page reaches.
-// Source Serif 4 is a trial (06/12/2026): the prose of one case, 42DS, is set
-// in it to judge an editorial serif against Inter. Not preloaded — no page
-// outside that case paints a glyph from it, so the browser never fetches it
-// elsewhere. If the trial is dropped, remove it here, from CSS_URL in
-// build-fonts.mjs and from assets/fonts/, and re-run build:fonts.
+// Three families since 06/12/2026: Instrument Sans (display, body, UI),
+// JetBrains Mono (labels) and Source Serif 4 (long prose in cases and the
+// bio). Inter left with the redesign. Only Instrument Sans is preloaded: it
+// paints the LCP on every page; the serif and the mono are fetched when a
+// page paints a glyph from them.
 export const FONT_FAMILIES = {
   'Instrument Sans': 'instrument-sans',
-  Inter: 'inter',
   'JetBrains Mono': 'jetbrains-mono',
   'Source Serif 4': 'source-serif-4',
 };
 export const FONT_SUBSETS = ['latin', 'latin-ext'];
-export const FONT_PRELOAD = ['instrument-sans-latin.woff2', 'inter-latin.woff2'];
+export const FONT_PRELOAD = ['instrument-sans-latin.woff2'];
 export const fontFiles = () =>
   Object.values(FONT_FAMILIES).flatMap(slug => FONT_SUBSETS.map(s => `assets/fonts/${slug}-${s}.woff2`));
 

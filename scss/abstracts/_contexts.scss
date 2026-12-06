@@ -161,4 +161,13 @@
     border-radius: 0;
     box-shadow: none;
   }
+
+  // Sobre una banda azul (portada y cierre de la home, bandas de los casos)
+  // la barra es del mismo azul: con el navy quedaba una franja oscura encima
+  // de la portada. `data-ground` lo pone `js/header-context.js`.
+  .org-site-header[data-over="dark"][data-ground="brand"],
+  .mol-case-toc[data-over="dark"][data-ground="brand"] {
+    --semantic-color-surface: var(--semantic-color-surface-brand);
+    --semantic-color-on-primary: var(--primitive-color-brand-500);
+  }
 }

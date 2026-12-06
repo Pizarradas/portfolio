@@ -19,9 +19,6 @@
   // it would strip the padding from the header and the footer of six pages at
   // once, with nothing failing to say so.
   .org-site-header,
-  .org-hero,
-  .org-about,
-  .org-contact,
   .org-footer {
     padding-inline: var(--semantic-pad-content);
   }
@@ -41,280 +38,6 @@
     border-width: 0 0 var(--semantic-border-width);
     border-radius: 0;
     box-shadow: none;
-  }
-
-  // Tema «ma»: la portada mide su contenido. Sin `min-height`: el pliegue lo
-  // ocupa el índice de registros que viene debajo.
-  .org-hero {
-    @include relative();
-    padding-block: var(--semantic-space-section)
-      var(--semantic-space-section-compact);
-    display: flex;
-    flex-direction: column;
-    gap: var(--semantic-space-block);
-  }
-
-  // The lattice behind the hero. It is drawn by js/hero-field.js, which reads
-  // its ink from `color` here — so the field follows the palette of whatever
-  // context the hero is placed in and there is no colour literal in the script.
-  .org-hero__field {
-    @include absolute();
-    inset: 0;
-    z-index: var(--semantic-z-base);
-    display: block;
-    width: 100%;
-    height: 100%;
-    color: var(--semantic-color-text);
-    pointer-events: none;
-  }
-
-  // Everything the reader is actually here for sits above the texture.
-  //
-  // The accent bar that used to sit top-right (`.org-hero::before`) is gone:
-  // it was a third blue thing in a region that already spent the accent on
-  // the eyebrow and the link, and it pointed at nothing. `BRAND.md` §4: the
-  // accent is spent once. In the hero it is now spent on the way into the
-  // work — see `.atom-cta` — and the eyebrow steps down to secondary ink.
-  .org-hero > *:not(.org-hero__field) {
-    @include relative();
-    z-index: var(--semantic-z-raised);
-  }
-
-  .org-hero > .atom-eyebrow {
-    color: var(--semantic-color-text-secondary);
-  }
-
-  // Tema «ma»: la entradilla de la portada va un escalón por debajo de la de
-  // un caso. Al lado de un titular de 49 px, la de 24 px competía con él.
-  .org-hero .atom-lede {
-    font-size: var(--semantic-font-size-body-lg);
-  }
-
-  .org-hero__footer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--semantic-space-component-xl);
-    align-items: end;
-  }
-
-  // The actions sit at the right edge of the register, as the closing corner
-  // of the hero: the headline runs the diagonal from the eyebrow to the way
-  // into the work. Two links, one weight each — the solid one is the action
-  // the hero asks for, the text one is the detour for whoever wants the
-  // person before the work. Audited 05/09/2026: the single 14px text link in
-  // the corner was the only action above the fold and went unseen.
-  .org-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-self: end;
-    gap: var(--semantic-space-component-lg);
-    margin: 0;
-    max-width: none;
-  }
-
-  // The capability map: the first thing after the hero. Each row is a link
-  // to the case it names.
-  //
-  // Tema «ma»: deja de ser una franja de seis celdas y pasa a ser un índice,
-  // como el de un libro: una fila por registro, la etiqueta en la mono y el
-  // caso en la display, todo en el registro `survey` y con su filete. Seis
-  // columnas de 150 px partían «De principio a fin» en dos líneas y pedían
-  // `nowrap`; en filas, cada etiqueta tiene su pista y el caso respira.
-  //
-  // El hover tampoco pinta la fila de azul. El azul de esta región ya lo gasta
-  // la acción del hero (BRAND.md §4), así que aquí solo cambia de tinta el
-  // nombre del caso.
-  .org-capability-scan {
-    display: grid;
-    padding-inline: var(--semantic-pad-survey);
-  }
-
-  .org-capability-scan a {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--semantic-space-component-3xs);
-    padding-block: var(--semantic-space-component-sm);
-    text-decoration: none;
-    border-bottom: var(--semantic-border-width) solid
-      var(--semantic-color-border);
-  }
-
-  // El filete de apertura del índice va en tinta: es lo que dice que lo que
-  // viene es una tabla y no otra fila suelta.
-  .org-capability-scan a:first-child {
-    border-top: var(--semantic-border-width) solid var(--semantic-color-text);
-  }
-
-  .org-capability-scan b {
-    font-family: var(--semantic-font-family-label);
-    font-size: var(--semantic-font-size-eyebrow);
-    font-weight: var(--semantic-font-weight-body);
-    text-transform: uppercase;
-    letter-spacing: var(--semantic-letter-spacing-eyebrow);
-    line-height: var(--semantic-line-height-ui);
-    color: var(--semantic-color-text-muted);
-  }
-
-  // `body-lg`, no `title-sm`: es la lista que lleva a los casos, no sus
-  // titulares, y a ese cuerpo seis filas caben en el primer scroll.
-  .org-capability-scan span {
-    font-family: var(--semantic-font-family-display);
-    font-size: var(--semantic-font-size-body-lg);
-    font-weight: var(--semantic-font-weight-display);
-    letter-spacing: var(--semantic-letter-spacing-display);
-    line-height: var(--semantic-line-height-title);
-    color: var(--semantic-color-text);
-    @include transition(color var(--semantic-duration-hover) var(--semantic-ease));
-  }
-
-  // The affordance the row would otherwise lack at rest: nothing said it was a
-  // link before the pointer arrived. The arrow rides the case name, so it
-  // inherits the hover colour with it.
-  .org-capability-scan span::after {
-    content: "→";
-    margin-inline-start: var(--semantic-space-component-xs);
-    color: var(--semantic-color-text-muted);
-  }
-
-  @include pointer {
-    .org-capability-scan a:hover span,
-    .org-capability-scan a:hover span::after {
-      color: var(--semantic-color-primary);
-    }
-  }
-
-  // De tablet en adelante la etiqueta tiene su pista, la misma que la de
-  // `.mol-section-heading`, así que la etiqueta del índice y la de cada
-  // sección caen en la misma vertical.
-  @include from($bp-md) {
-    .org-capability-scan a {
-      grid-template-columns: var(--component-label-track) minmax(0, 1fr);
-      align-items: baseline;
-      gap: var(--semantic-space-component-lg);
-    }
-  }
-
-  @include reduced-motion {
-    .org-capability-scan span {
-      @include transition-off;
-    }
-  }
-
-  .org-work {
-    padding-block: var(--semantic-space-section);
-  }
-
-  .org-project-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--semantic-space-block);
-    margin-top: var(--semantic-space-section-compact);
-  }
-
-  // The one section on the page that opened with nothing. Contact has this
-  // border, the footer has it, every section heading has it; About came after
-  // Tools with two section paddings between them and not a single edge, so the
-  // read register looked less like a decision and more like the page running
-  // out. Same rule as Contact, at its own register width.
-  // About y Contact cierran la página en el mismo eje que el resto.
-  //
-  // Corrían en registro `read` —62rem, centrado— mientras la sección de arriba
-  // corre en `scan` —90rem—, así que su borde izquierdo caia 224px a la derecha
-  // del de todo lo demás y las dos últimas secciones de la home flotaban hacia
-  // el centro. Es el mismo defecto que se corrigió en los capitulos del caso, y
-  // con el mismo argumento: el registro decide el ancho de la caja, la medida
-  // decide el largo de la línea, y el eje se comparte. La prosa sigue topada a
-  // 66ch en `__copy`, así que la línea no se alarga: solo se mueve el borde.
-  //
-  // Y la pista de etiqueta pasa a ser la del sitio. Tenían una propia
-  // —2–7rem— que dejaba sus eyebrows en una vertical distinta de la de todas
-  // las bandas de encabezado de la página.
-  // About — the headline opens the band, it does not sit beside the prose.
-  //
-  // It used to be three columns of one row: label, headline, copy. With
-  // `align-items: start` the headline column held three lines and then stopped,
-  // while the copy column ran on for some 700px — about 45 % of the band was
-  // empty, and it was empty in the middle of the composition rather than at its
-  // edge.
-  //
-  // Worse, the copy column was the narrow one. At scan (1440px) it resolved to
-  // roughly 509px, which is ~48 characters at body-lg: the `measure-prose` cap
-  // below it never applied, because the column was already narrower than the
-  // 66ch it was capping to. The section was reading at the bottom edge of a
-  // comfortable measure while a third of the band went unused.
-  //
-  // So the headline now spans the content column as an opening band, and the
-  // body splits below it. Two rows, not three columns.
-  // El filete ya no es el `border-top` de la sección —que cruzaba la ventana
-  // mientras el de todos los encabezados se queda en el registro—: es el
-  // filete de apertura del sistema, en la cabeza del contenido.
-  .org-about {
-    padding-block: var(--semantic-space-section);
-
-    display: grid;
-    grid-template-columns: var(--component-heading-label-track) minmax(0, 1fr);
-    column-gap: var(--semantic-space-block);
-    row-gap: var(--semantic-space-block);
-    align-items: start;
-
-    @include section-rule(var(--semantic-space-section));
-  }
-
-  .org-about__head,
-  .org-about__body {
-    grid-column: 2;
-  }
-
-  // Aquí había un filete entre el titular y la prosa. Era el único `border-
-  // bottom` de una cabecera en la home y cerraba algo que la sección ya había
-  // abierto con su propio filete dos líneas más arriba: dos filetes
-  // paralelos con solo aire entre ellos (BRAND.md §4, regla 3). En el tema
-  // «ma» separa el aire: el mismo hueco, sin línea.
-  .org-about__head {
-    padding-bottom: var(--semantic-space-block);
-  }
-
-  .org-about h2 {
-    font-size: var(--semantic-font-size-title-lg);
-    margin-top: var(--semantic-space-component-3xs);
-    max-width: var(--semantic-measure-lede);
-  }
-
-  // φ, and it is the ratio that makes the measure work rather than a proportion
-  // chosen for looking right: the content column is ~1238px at scan, so 1.618fr
-  // gives the prose ~765px and the facts ~473px. 66ch at body-lg needs ~730px,
-  // so `measure-prose` on the prose finally bites instead of being dead code.
-  //
-  // Rejilla de 12 (06/12/2026): el reparto ya no es φ sobre lo que queda tras
-  // el raíl, sino 7/5 medido desde el registro, para que la ficha arranque en
-  // la columna 8 como las entradillas de sección y el texto de las tarjetas.
-  // La prosa se queda en ~636px a 1440 (unos 62 caracteres a body-lg) y en
-  // ~557px a 1280 (unos 55): dentro de la medida, y `measure-prose` sigue
-  // siendo el tope.
-  .org-about__body {
-    display: grid;
-    grid-template-columns:
-      grid-span(7, calc(var(--component-heading-label-track) + var(--semantic-grid-gap)))
-      minmax(0, 1fr);
-    gap: var(--semantic-grid-gap);
-    align-items: start;
-  }
-
-  .org-about__prose {
-    display: grid;
-    gap: var(--semantic-space-component-lg);
-    max-width: var(--semantic-measure-prose);
-    color: var(--semantic-color-text-secondary);
-    font-size: var(--semantic-font-size-body-lg);
-  }
-
-  // The three paragraphs live inside `.syx-fold`, so the grid gap above never
-  // reached them: it spaced the fold, the toggle and the facts list, and the
-  // bio ran as one unbroken wall of text. Nothing failed — the paragraphs were
-  // simply touching, on the desktop layout where the fold is inert.
-  .org-about__prose p + p {
-    margin-top: var(--semantic-space-component-lg);
   }
 
   .org-stack {
@@ -349,84 +72,6 @@
   @include from($bp-lg) {
     .org-stack {
       grid-template-columns: grid-span(7) minmax(0, 1fr);
-    }
-  }
-
-
-  // Contact — the ask on the left, the actions on the right.
-  //
-  // It was one column capped at `width-compact` (692px) inside a band 1238px
-  // wide, so ~590px sat empty to the right of the only call to action on the
-  // page, and the three links weighed the same although only one of them is
-  // what the section is asking for.
-  //
-  // Not a full-bleed band, tempting as it is for a closing section: the home
-  // already spends both of the bleed cuts BRAND.md §4 allows — `syx-on-night`
-  // on Role Evolution and `syx-on-brand` on the thesis band that follows it
-  // (it was Map Process until 05/09/2026). A third would make them a pattern
-  // instead of a rhythm.
-  //
-  // The φ split runs the other way here than in About: the actions take the
-  // wide column because the email address is a single unbreakable string set at
-  // display size, and the headline is the half that can afford to wrap.
-  .org-contact {
-    padding-block: var(--semantic-space-section-compact)
-      var(--semantic-space-section);
-
-    display: grid;
-    // Rejilla de 12 (06/12/2026): la lista arranca en la columna 7. El reparto
-    // φ la dejaba en una vertical fuera de la rejilla (667px a 1440). No va a
-    // la 8, como el resto de segundas columnas de la home, por la dirección de
-    // correo: es una cadena irrompible a tamaño de titular y cinco columnas a
-    // 1280 (~451px) no le dan sitio; seis (~553px), sí. El titular gana ancho
-    // —~521px a 1440 y ~455px a 1280, donde antes tenía 385—.
-    grid-template-columns: var(--component-heading-label-track)
-      calc(#{grid-span(6)} - var(--component-heading-label-track) - var(--semantic-grid-gap))
-      minmax(0, 1fr);
-    gap: var(--semantic-grid-gap);
-    align-items: start;
-
-    @include section-rule(var(--semantic-space-section-compact));
-  }
-
-  .org-contact__body {
-    display: grid;
-    gap: var(--semantic-space-component-md);
-  }
-
-  .org-contact h2 {
-    font-size: var(--semantic-font-size-title-lg);
-    margin-top: var(--semantic-space-component-3xs);
-  }
-
-  .org-contact__lede {
-    color: var(--semantic-color-text-secondary);
-    font-size: var(--semantic-font-size-body-lg);
-    max-width: var(--semantic-measure-lede);
-  }
-
-  // Both φ splits are gated at xl, and the number is why.
-  //
-  // At 1002px the scan band carries about 720px of content once the label track
-  // and the gap are paid for. Split by φ that leaves the About prose at ~445px,
-  // which is ~42 characters — below the 45 a measure needs, and the exact fault
-  // the three-column layout had in the first place. Contact is worse: its copy
-  // column would be ~275px, and a title-lg headline does not survive that.
-  //
-  // So between md and xl both sections stack their body. The prose keeps its
-  // own 66ch cap, so widening the column never widens the line.
-  @include until($bp-xl) {
-    .org-about__body {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .org-contact {
-      grid-template-columns: var(--component-heading-label-track) minmax(0, 1fr);
-    }
-
-    .org-contact__body,
-    .org-contact .mol-contact-list {
-      grid-column: 2;
     }
   }
 
@@ -497,36 +142,6 @@
   }
 
   @include until($bp-md) {
-    // One column: the link goes back under the lede it belongs to.
-    .org-hero__footer .atom-text-link {
-      justify-self: start;
-    }
-
-    .org-hero__footer,
-    .org-project-grid,
-    .org-about,
-    .org-contact {
-      grid-template-columns: 1fr;
-    }
-
-    // The label track is gone at this width, so nothing may still be pinned to
-    // the second column of a grid that now has one.
-    .org-about__head,
-    .org-about__body,
-    .org-contact__body,
-    .org-contact .mol-contact-list {
-      grid-column: auto;
-    }
-
-    .org-project-grid {
-      gap: var(--semantic-space-section-compact);
-    }
-
-    .org-about > .atom-index,
-    .org-contact > .atom-index {
-      display: none;
-    }
-
     .org-footer {
       flex-direction: column;
     }
@@ -543,17 +158,6 @@
     }
   }
 
-  // Self-directed registers — one per row
-  //
-  // This grid had six definitions across five stylesheets. Four of them said
-  // two columns, and the newest forced one column back with three !important
-  // declarations. One rule, no !important: each register is a full row because
-  // each one carries a live preview that has to stay legible.
-  .org-new-work__grid {
-    display: grid;
-    gap: var(--semantic-space-component-lg);
-  }
-
   // Interactive media map — product decision
   //
   // The brand-blue ground comes from `.syx-on-brand` on the section rather than
@@ -563,12 +167,6 @@
   // del mapa. El 05/09/2026 la figura (`.mol-map-shift`) pasó al caso del mapa,
   // que es donde el argumento se cuenta una sola vez; en la home el mapa
   // aparecía tres veces. El organismo se queda sin marcado y se borra.
-
-  @include until($bp-sm) {
-    .mol-project-card__meta {
-      flex-direction: column;
-    }
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -584,13 +182,6 @@
 // ---------------------------------------------------------------------------
 
 @layer syx.organisms {
-  // portfolio-v10.css
-  // Sin `border-bottom`: debajo empieza la banda nocturna y el cambio de fondo
-  // ya es el corte. Una línea clara de 1px contra navy no separaba nada.
-  .org-new-work {
-    padding: var(--semantic-space-section) var(--semantic-space-page-inline);
-  }
-
   // portfolio-v12.css
   // `.org-case-index` vivía aquí: el índice «Six projects» al final de la home.
   // Era la tercera lista de los mismos seis proyectos —barra de capacidades,
@@ -621,37 +212,6 @@
   // esta capa, con un `min-width:1200` mas abajo que la devolvia a su tamano.
   // Ahora es una sola regla con `until()` sobre la molecula consolidada.
 
-  .org-work h2 {
-    font-family: var(--component-section-title-font-family);
-    font-weight: var(--component-section-title-font-weight);
-    line-height: var(--component-section-title-line-height);
-    letter-spacing: var(--component-section-title-letter-spacing);
-  }
-
-  .org-about h2 {
-    font-family: var(--component-section-title-font-family);
-    font-weight: var(--component-section-title-font-weight);
-    line-height: var(--component-section-title-line-height);
-    letter-spacing: var(--component-section-title-letter-spacing);
-  }
-
-  // Una sola regla para el titular a cualquier ancho: el tamaño es el rol
-  // `hero`, que ya es fluido. La medida es la de un titular de frase entera
-  // (26ch), que lo deja en tres líneas en los dos idiomas.
-  .org-hero h1 {
-    font-family: var(--component-hero-title-font-family);
-    font-weight: var(--component-hero-title-font-weight);
-    line-height: var(--semantic-line-height-display);
-    letter-spacing: var(--component-hero-title-letter-spacing);
-    max-width: var(--semantic-measure-title);
-    font-size: var(--semantic-font-size-hero);
-  }
-
-  .org-hero__footer {
-    grid-template-columns: 1fr;
-    gap: var(--semantic-space-component-lg);
-  }
-
   // El alto lo dice el token, que por debajo de tablet vale 3.75rem: así el
   // índice de caso y el `scroll-padding` miden lo mismo que el header.
   .org-site-header {
@@ -674,10 +234,6 @@
   //    topaban en 9rem— mientras el resto topaba en 8rem: tres secciones con
   //    144px y seis con 128px, sin criterio.
   .org-tools {
-    padding: var(--semantic-space-section) var(--semantic-space-shell-inline);
-  }
-
-  .org-new-work {
     padding: var(--semantic-space-section) var(--semantic-space-shell-inline);
   }
 

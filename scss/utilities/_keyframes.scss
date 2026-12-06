@@ -9,6 +9,8 @@
 
   // LAIYA. El desplazamiento sale de la escala de espaciado, E(−3), no de
   // un número suelto.
+  @keyframes cover-in {from{opacity:0;transform:translateY(var(--semantic-space-component-md))}to{opacity:1;transform:none}}
+
   @keyframes laiya-in {from{opacity:0;transform:translateY(var(--semantic-space-component-xs))}to{opacity:1;transform:none}}
   @keyframes laiya-breathe {from{transform:scale(1)}to{transform:scale(1.06)}}
   // La pasada de escáner sobre el elemento aislado: de fuera a fuera.

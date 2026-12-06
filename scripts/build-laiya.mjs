@@ -132,12 +132,26 @@ function pageOf(file, lang) {
   };
 }
 
+const CAPABILITIES = {
+  'case-42ds.html': ['Scale', '42DS · multi-brand design system'],
+  'case-sport.html': ['Evidence', 'SPORT Cards · measured research'],
+  'case-map.html': ['End-to-end', 'Interactive Media Map'],
+  'case-worldcup.html': ['Build', 'World Cup 2026 · self-directed'],
+  'case-atlas.html': ['AI systems', 'ATLAS × SYX · governance · self-directed'],
+  'case-illustrations.html': ['Visual craft', 'SPORT Illustrations · art direction'],
+};
+
 function homeExtras(src, lang) {
   // Los seis registros de la home: qué demuestra cada caso, en sus palabras.
-  const scan = first(src, /<nav\b[^>]*class="org-capability-scan"[^>]*>([\s\S]*?)<\/nav>/i);
+  // Salían del mapa de capacidades de la portada. El rediseño del 06/12/2026
+  // lo retiró del marcado, así que el dato vive aquí: sin esto LAIYA perdía
+  // en silencio el registro de cada caso. El español sale del diccionario,
+  // como cualquier otra frase.
+  const es = lang === 'es' ? JSON.parse(readFileSync(join(ROOT, 'i18n', 'es.json'), 'utf8')) : null;
+  const tr = t => (es && typeof es[t] === 'string' ? es[t] : t);
   const capabilities = {};
-  for (const m of scan.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>\s*<b>([\s\S]*?)<\/b>\s*<span>([\s\S]*?)<\/span>/gi))
-    capabilities[m[1]] = { register: textOf(m[2]), label: textOf(m[3]) };
+  for (const [file, [register, label]] of Object.entries(CAPABILITIES))
+    capabilities[file] = { register: tr(register), label: tr(label) };
 
   const career = JSON.parse(decodeAll(first(src, /<script[^>]*id="career-tip-data"[^>]*>([\s\S]*?)<\/script>/i)) || '[]');
 
@@ -156,8 +170,7 @@ function homeExtras(src, lang) {
     value: textOf(m[2]),
   }));
 
-  const hero = first(src, /<section\b[^>]*class="org-hero[^"]*"[^>]*>([\s\S]*?)<\/section>/i);
-  const thesisSection = first(src, /(<section\b[^>]*aria-labelledby="thesis-title"[\s\S]*?)<section\b/i);
+  const hero = first(src, /<section\b[^>]*class="org-cover[^"]*"[^>]*>([\s\S]*?)<\/section>/i);
 
   return {
     capabilities,
@@ -166,7 +179,7 @@ function homeExtras(src, lang) {
     tools,
     facts,
     lede: textOf(first(hero, /<p\b[^>]*class="atom-lede"[^>]*>([\s\S]*?)<\/p>/i)),
-    thesis: textOf(first(thesisSection, /<h2\b[^>]*>([\s\S]*?)<\/h2>/i)),
+    thesis: textOf(first(src, /<p\b[^>]*class="mol-quote"[^>]*>([\s\S]*?)<\/p>/i)),
     contact: {
       email: SITE.email,
       linkedin: SITE.sameAs[0],

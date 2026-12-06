@@ -336,3 +336,12 @@
     }
   }
 }
+
+// La prosa de los casos va en serif (BRAND.md §4, «Tipografía»). Solo el texto
+// corrido: la entradilla de la portada, el párrafo de cada encabezado y los de
+// cada apartado. Titulares, etiquetas, cifras y demos siguen en sus familias.
+@layer syx.organisms {
+  :is(.org-case, .org-case42) :is(.org-case-opener__lede, .mol-section-heading > p:not(.atom-index, .atom-eyebrow), .org-case__act > p) {
+    font-family: var(--semantic-font-family-prose);
+  }
+}

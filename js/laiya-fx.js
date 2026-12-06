@@ -252,7 +252,7 @@
     // Devuelve la función que lo reconstruye pieza a pieza, en orden inverso.
     function gravity() {
       const main = document.querySelector('main');
-      const pieces = [...main.querySelectorAll('h1, h2, h3, p, li, img, figure, .atom-cta, .mol-project-card, .mol-register, .mol-mark')]
+      const pieces = [...main.querySelectorAll('h1, h2, h3, p, li, img, figure, .atom-cta, .mol-feature, .mol-tile, .mol-mark')]
         .filter(n => inView(n) && !n.closest('.org-laiya-dock, .mol-laiya-caption') && n.getBoundingClientRect().height < innerHeight * 0.6)
         // Solo los de más fuera: si cae una tarjeta, su texto cae con ella.
         .filter((n, _, all) => !all.some(o => o !== n && o.contains(n)))

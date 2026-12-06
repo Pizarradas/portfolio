@@ -17,6 +17,9 @@
     // to sit under the header —the case index, `scroll-padding`— landed 8px
     // low on a phone (audited 05/09/2026).
     --component-header-height: 4.25rem;
+    // El retrato de la portada: 34rem es la medida `$cq-md`, y a ese ancho el
+    // render de 720px se sirve casi a tamaño real en pantallas 1×.
+    --component-cover-portrait: min(44rem, 56svh);
 
     --component-card-visual-bg: var(--semantic-color-surface-alt);
 

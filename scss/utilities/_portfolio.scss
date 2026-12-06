@@ -95,98 +95,10 @@
     }
   }
 
-  // The divider that was being drawn twice.
-  //
-  // A section opener carries a rule across the top of the page to separate it
-  // from what came before. The capability strip closes its own box with
-  // `border-block`, which is the same rule at the same width, and the two land
-  // about 140px apart with nothing between them but the section's padding —
-  // the same duplication the band openers had at their bottom edge, at the
-  // other end of the section.
-  //
-  // The strip keeps its border, because that is what closes its five cells.
-  // The opener drops the one it does not need: where a neighbour has already
-  // drawn the line, the section starts at its own eyebrow. Not gated at a
-  // breakpoint — both rules exist at every width, and so does the duplication.
-  .org-capability-scan + * > .mol-section-heading {
-    border-block-start: 0;
-  }
-
   // El apaño de `read` vivía aquí: About partía encabezado y prosa en dos
   // columnas y a 62rem la de prosa caía a unos 27 caracteres por línea, así que
   // había que apilarla. Con las dos secciones en `scan` la columna vuelve a dar
   // unos 60 caracteres y el reparto original se sostiene solo.
-
-  // Reading fold.
-  //
-  // A block of prose should not run past φ⁻¹ of the screen it is being read on.
-  // At the smallest supported viewport — 360×640, the floor the whole fluid
-  // scale is built from — that is 395px, about fifteen lines. Past it the block
-  // stops being an element on a page and becomes the page: About runs 29 lines
-  // and 789px on a phone, a screen and a quarter of unbroken text.
-  //
-  // Folded height is nine lines, φ⁻¹ of the threshold in turn. The clip is in
-  // lines and not in characters on purpose: the same source sets 7–12% longer
-  // in Spanish (measured, not assumed), so a character count would fold the two
-  // languages to different depths for no reason. Characters are only the
-  // authoring rule for deciding which block gets the class — over ~600 in the
-  // English source, which today is this one block and no other.
-  //
-  // The clip is CSS, so the folded height exists at first paint and nothing
-  // jumps; the script only wires the button. And it hangs off `.js`, set inline
-  // in <head>: with scripting off there is no fold, because a clipped text with
-  // no way to open it is worse than a long one. The text stays in the DOM and
-  // in the accessibility tree either way — this hides it from the eye, not from
-  // a screen reader or a crawler.
-  .syx-fold__toggle {
-    display: none;
-    background: none;
-    padding-inline: 0;
-    padding-block-start: 0;
-    border-block-start-width: 0;
-    border-inline-width: 0;
-    cursor: pointer;
-  }
-
-  // A symbol, so it is generated rather than translated. The label beside it is
-  // a text node and does get translated.
-  .syx-fold__toggle::after {
-    content: "↓";
-  }
-
-  .syx-fold__toggle[aria-expanded="true"]::after {
-    content: "↑";
-  }
-
-  @include until($bp-md) {
-    .js .syx-fold {
-      // `gap: inherit` rather than a value of its own: the wrapper is a fold,
-      // not a layout, and it has to keep whatever rhythm its parent was already
-      // giving the paragraphs it now contains.
-      display: grid;
-      gap: inherit;
-
-      // `black`/`transparent` here are an alpha ramp, not colours — the mask
-      // fades the last line and a half so the cut reads as "there is more"
-      // instead of as a paragraph that happens to end there.
-      max-height: calc(9 * var(--semantic-line-height-body) * 1em);
-      overflow: hidden;
-      mask-image: linear-gradient(
-        to bottom,
-        black calc(100% - 2.5em),
-        transparent
-      );
-    }
-
-    .js .syx-fold[data-open="true"] {
-      max-height: none;
-      mask-image: none;
-    }
-
-    .js .syx-fold__toggle {
-      display: inline-flex;
-    }
-  }
 
   // The opener as a band.
   //
@@ -265,165 +177,6 @@
     // derecho de la banda un borde en el que apoyarse cuando el de la banda era
     // un gris de 1px. Con el filete de capítulo ese borde ya existe, y los dos
     // quedaban paralelos a 32px con solo aire entre ellos.
-
-  }
-
-  // Selected work, in the register format.
-  //
-  // The same module as the self-directed section below it: one case per row,
-  // the evidence on one side and the argument on the other, alternating. The
-  // page was carrying two different ideas of what a project block is — a card
-  // with a picture on top, and a row with the preview beside it — which is two
-  // rhythms for the same kind of content.
-  //
-  // It also fixes the flagship the right way round. As a full-width banner the
-  // four mastheads were being blown up past their 1920px source; in a 1.4fr
-  // column they land at about their native width, so the strongest asset on the
-  // page is finally shown at the resolution it was captured at.
-  //
-  // Specificity, not order: v20 sets this grid from the same layer and loads
-  // after the compiled stylesheet.
-  @include from($bp-lg) {
-    .org-work .org-project-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--semantic-space-block);
-      margin-top: var(--semantic-space-block);
-    }
-
-    // El filete entre la evidencia y el texto es el fondo de la tarjeta
-    // asomando por un hueco de 1px, no un borde de uno de los dos paneles.
-    //
-    // Lo dibujaba el `border-inline-end` del marco con `height: 100%`. Un borde
-    // solo llega hasta donde llega su caja, así que cualquier cosa que deje al
-    // marco más corto que la fila —y el marco depende del alto de su
-    // contenido— deja el filete sin llegar al suelo de la tarjeta.
-    //
-    // Con el hueco, la separación no la dibuja nadie: es el fondo de la
-    // tarjeta, que por construcción mide la fila entera. Es el mismo mecanismo
-    // que usa la galería de código del caso 42DS. De paso, al invertir el orden
-    // de los paneles en las filas impares ya no hay que mover ningún borde de
-    // lado: el hueco está donde tiene que estar siempre.
-    .org-work .mol-project-card {
-      grid-template-columns: minmax(0, 1.4fr) minmax(24rem, 1fr);
-      gap: var(--semantic-border-width);
-      min-height: var(--component-register-min-height);
-      border: var(--semantic-border-width) solid var(--semantic-color-border);
-      background: var(--semantic-color-border);
-    }
-
-    .org-work .mol-project-card__frame,
-    .org-work .mol-project-card__body {
-      background: var(--semantic-color-surface);
-    }
-
-    // El marco deja de llevar proporción y llena su celda; el contorno lo pone
-    // la tarjeta.
-    .org-work .mol-project-card__frame {
-      aspect-ratio: auto;
-      border: 0;
-    }
-
-    .org-work .mol-project-card__body {
-      display: flex;
-      flex-direction: column;
-      padding: var(--component-register-pad);
-      // El panel es 7/5 sin hueco —el filete es el fondo asomando—, así que
-      // su texto no cae solo en la columna 8 de la rejilla: la diferencia
-      // entre repartir con hueco y sin él es 7/12 del hueco, y ese es el
-      // relleno que lo pone en la misma vertical que las entradillas de
-      // sección y la ficha de About.
-      padding-inline-start: calc(var(--semantic-grid-gap) * 7 / 12);
-    }
-
-    // La fila mide lo que mide su columna de texto, que casi siempre es la más
-    // alta. La pila de mastheads no puede estirarse para igualarla: cada banda
-    // lleva `aspect-ratio: 1920/110` justo para que el recorte quede clavado en
-    // la cabecera, y crecer en vertical es dejar entrar otra vez la publicidad
-    // que hay debajo. Así que la holgura tiene que ir al panel del titular.
-    //
-    // Antes se intentó eso mismo y abrió un hueco entre el titular y los
-    // mastheads que presenta: el panel crecía y el texto se quedaba centrado en
-    // mitad de la nada. La solución fue centrar el conjunto, pero eso reparte la
-    // holgura arriba y abajo y deja la evidencia flotando en dos bandas grises.
-    //
-    // Crece el panel y el titular se ancla a su base: el aire queda por encima
-    // del rótulo, donde un panel lo admite, y el titular sigue pegado a lo que
-    // introduce. La columna llena el 100 % de la altura y no hay banda gris.
-    // The claim is the headline of the visual, not a caption floating in the
-    // middle of it. In the register layout the frame is as tall as the body
-    // (≈ 33rem), the four mastheads are pinned to 110px each so the crop never
-    // shows advertising, and whatever is left goes to the meta: centred at
-    // `title-sm` that read as a half-empty box (audited 05/09/2026). Set at
-    // `title`, aligned to the top with the mark, it composes the space instead
-    // of sitting in it.
-    .org-work .mol-evidence-system__meta {
-      flex: none;
-      align-content: start;
-    }
-
-    .org-work .mol-evidence-system__meta strong {
-      font-size: var(--semantic-font-size-title);
-      max-width: var(--semantic-measure-title);
-    }
-
-    // The height goes to the stack, not to the claim: the four bands keep
-    // their 110px crop and spread evenly down the column, so the frame reads
-    // as four mastheads with air between them rather than as one claim over
-    // a blank field. `space-evenly`, so the first and last band keep the same
-    // distance from the meta and the foundation strip as from each other.
-    .org-work .mol-evidence-system__stack {
-      flex: 1;
-      align-content: space-evenly;
-      padding-block: var(--semantic-space-component-md);
-    }
-
-    // One title size for the three cases. The flagship earns its weight from
-    // the strip above it and from being first, not from four extra rem.
-    .org-work .mol-project-card--featured .mol-project-card__body h3 {
-      font-size: var(--semantic-font-size-title);
-    }
-
-    // The outcome sits at the foot of the column, so the copy meets the base of
-    // the evidence beside it instead of stopping two thirds of the way up.
-    .org-work .mol-project-card__takeaway {
-      margin-top: auto;
-    }
-
-    // Alternate which side the evidence sits on. The middle case flips, which
-    // is enough to read as a rhythm without turning into a zigzag — the same
-    // rule the registers use.
-    //
-    // The track sizes flip with it: reordering alone moved the evidence into
-    // the narrow column and handed the wide one to four lines of copy, which is
-    // the wrong way round in a section whose argument is the evidence.
-    // Las tres tarjetas leen igual: evidencia a la izquierda, argumento a la
-    // derecha. La alternancia (`:nth-of-type(odd)` giraba la segunda) hacía
-    // zigzag con tres filas y obligaba a buscar el titular en un lado distinto
-    // cada vez. Retirada el 05/09/2026.
-  }
-
-  // Where the showcase register goes, and where it does not.
-  //
-  // The two tracks are a ratio, so widening the section widened both: at 2304px
-  // the copy column reached 960px, and its outcome line is caption-sized, so
-  // that is about 140 characters a line — the register would have bought worse
-  // typography with the room it gained.
-  //
-  // The copy column stops at `--semantic-width-compact` and the evidence takes
-  // everything else. That is the right way round for this section anyway: the
-  // headline wants 16ch of display measure and gets about 29 inside this cap
-  // once the body padding is off, while the flagship frame is a 1920px source
-  // that survey was cropping to 1045. It ends up near 1610 — most of the asset,
-  // still under it, so nothing is scaled up.
-  //
-  // Gated at 2xl because below it `showcase` and `survey` resolve to the same
-  // gutter: there is no extra width to place, and capping the column there
-  // would narrow the copy on a laptop for nothing.
-  @include from($bp-2xl) {
-    .org-work .mol-project-card {
-      grid-template-columns: minmax(0, 1fr)
-        minmax(24rem, var(--semantic-width-compact));
-    }
   }
 
   // El apilado de móvil estaba aquí, forzando `1fr` desde la capa de utilidades
@@ -507,7 +260,6 @@
     }
   }
 
-
   // ── Ajustes que llegaban desde las hojas sueltas ──────────────────────
   //
   // Venían de typography-jlp, visual-jlp, mobile-first-v19 y
@@ -520,29 +272,6 @@
       font-size: var(--semantic-font-size-ui);
       gap: clamp(var(--semantic-space-component-md), 3vw, var(--semantic-space-component-xl));
     }
-
-  }
-
-  @include from($bp-xl) {
-    // `border-top` y `padding-top: 1.5rem` venían de aquí: en la retícula de
-    // registro (`.org-work .mol-project-card`, fondo del color del borde) ese
-    // relleno se veía como una franja gris de 24px sobre la tarjeta destacada
-    // y sobre ninguna otra. Retirados el 05/09/2026.
-    .mol-project-card--featured {
-      display: grid;
-      grid-template-columns: minmax(0,1fr);
-      gap: clamp(1.5rem,2.5vw,2.5rem);
-    }
-
-    .mol-project-card--featured .mol-project-card__body h3 {
-      font-size: clamp(3rem,3.4vw,4.6rem);
-      line-height: .95;
-    }
-
-    .mol-project-card__body h3 {
-      font-size: clamp(2rem,2.4vw,3.2rem);
-    }
-
   }
 
   // Las tres columnas, con una sola pista de etiqueta para toda la página.
@@ -619,39 +348,11 @@
     .mol-case-signature--flow > strong {
       font-size: var(--semantic-font-size-title);
     }
-
   }
 
   // Los dos `.org-work { padding-block: case-block }` que vivían aquí (768–1199
   // y ≥1200) se retiran: le daban a Work 144px cuando el resto de la home
   // corre en `--semantic-space-section`, que es lo que ya declara el organismo.
-
-  // Aquí vivían tres tramos del hero —`< 768`, `768–1199` y `≥ 1200`— con
-  // seis `clamp()` en crudo para el titular (de 52 a 144 px), un `:lang(es)`
-  // que lo bajaba un escalón para que cupiera en tres líneas, otro tamaño
-  // para la entradilla y un `min-height` de 88svh que estiraba la portada
-  // hasta el pliegue.
-  //
-  // El tema «ma» los retira. El titular lee `--semantic-font-size-hero`, que
-  // ya es una sola curva continua de 30 a 49 px (PROPORTIONS §1), así que no
-  // hacen falta tramos, ni la excepción del español. Y la portada mide lo que
-  // mide su contenido: lo que queda de pantalla lo ocupa el índice de los
-  // registros, que es lo que BRAND.md §1 pide en el primer scroll.
-  @include between($bp-md, $bp-xl) {
-    .org-hero__footer {
-      grid-template-columns: minmax(0,34rem) auto;
-      gap: var(--semantic-space-component-xl);
-    }
-
-  }
-  @include from($bp-xl) {
-    .org-hero__footer {
-      grid-template-columns: minmax(0,38rem) auto;
-      gap: var(--semantic-grid-gap);
-      align-items: end;
-    }
-
-  }
 
   @include from($bp-md) {
     .org-site-header {
@@ -661,7 +362,6 @@
     .org-site-header .atom-wordmark {
       font-size: 1.25rem;
     }
-
   }
 
   // Los `padding-block: case-block` de Tools y New work (768–1199 y ≥1200)
@@ -679,46 +379,9 @@
     border-block-start: 0;
   }
 
-  // La junta entre dos secciones del mismo fondo mide una sección, no dos.
-  //
-  // Cada sección declara `space-section` arriba y abajo, así que donde una
-  // sección de papel sigue a otra se sumaban: 240px a 1440 entre el último
-  // contenido de una y el filete que abre la siguiente (medido el
-  // 06/12/2026), más que `section-major`, el escalón mayor de la escala macro
-  // (PROPORTIONS §4.2). El corte ya lo hace el filete de apertura (BRAND.md
-  // §4, regla 1): la sección que termina no necesita además su propio pie.
-  //
-  // Se quita el pie de la que termina, no la cabeza de la que empieza: el
-  // filete de apertura cuelga de esa cabeza (`section-rule($at)`).
-  //
-  // Solo entre secciones de papel. Contra la banda navy y la azul el pie se
-  // queda: allí el corte es el cambio de fondo y el aire es de la sección.
-  :is(.org-work, .org-illustration-showcase, .org-tools, .org-about):has(
-      + :is(.org-illustration-showcase, .org-new-work, .org-about, .org-contact)
-    ) {
-    padding-block-end: 0;
-  }
-
-
   @include from($bp-xl) {
     .org-coded-hero {
       padding: clamp(2rem,4vw,4rem);
     }
-
-  }
-  @include between($bp-md, $bp-xl) {
-    .org-project-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-    }
-
-  }
-  @include from($bp-xl) {
-    .org-project-grid {
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(2rem,3vw,3.5rem);
-      margin-top: clamp(5rem,7vw,8rem);
-    }
-
   }
 }

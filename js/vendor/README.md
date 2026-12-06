@@ -11,3 +11,7 @@ and no missing `integrity` attribute.
 | `echarts.min.js` | echarts 6.1.0 | Apache-2.0 |
 
 Re-run `npm run vendor` after upgrading gsap or echarts.
+
+`three.laiya.min.js` is built by `npm run vendor:three` from
+`scripts/three-laiya.entry.mjs` (three, MIT): only the classes LAIYA's orb and
+the cover head (`js/cover-head.js`) import.

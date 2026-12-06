@@ -34,24 +34,27 @@ const caseSlug = href => (href || '').replace(/^case-|\.html$/g, '');
 
 export const HOME = [
   { find: { tag: 'section', has: 'id="top"' }, id: 'hero', kind: 'section', topic: 'person greet' },
-  { find: { tag: 'nav', has: 'class="org-capability-scan"' }, id: 'capabilities', kind: 'block', topic: 'projects' },
+  { find: { tag: 'ul', has: 'class="mol-fact-strip"' }, id: 'capabilities', kind: 'block', topic: 'projects' },
 
   // Trabajo profesional: el titular abre el recorrido y cada tarjeta es un paso.
-  { find: { tag: 'div', has: 'class="mol-section-heading', within: 'aria-labelledby="work-title"' }, id: 'projects', kind: 'block', topic: 'projects', tour: 'projects:0', fx: 'kinetic' },
+  { find: { tag: 'div', has: 'class="mol-head"', within: 'aria-labelledby="work-title"' }, id: 'projects', kind: 'block', topic: 'projects', tour: 'projects:0', fx: 'kinetic' },
+  // Rediseño del 06/12/2026: el caso destacado es `.mol-feature` y los otros
+  // dos son `.mol-tile`. Dos reglas, los mismos ids y el mismo orden de visita.
+  { find: { tag: 'article', has: 'class="mol-feature"' }, id: 'project.42ds', kind: 'card', topic: 'projects systems accessibility', tour: 'projects:1', fx: 'scatter marks tilt' },
   {
-    find: { tag: 'article', has: 'class="mol-project-card', each: true },
+    find: { tag: 'article', has: 'class="mol-tile"', each: true, within: 'aria-labelledby="work-title"' },
     id: n => `project.${caseSlug(n.href)}`,
     kind: 'card',
-    topic: n => (n.href === 'case-42ds.html' ? 'projects systems accessibility' : 'projects'),
-    tour: n => `projects:${n.i + 1}`,
+    topic: 'projects',
+    tour: n => `projects:${n.i + 2}`,
     fx: 'scatter marks tilt',
   },
   { find: { tag: 'section', has: 'aria-labelledby="illustration-showcase-title"' }, id: 'project.illustrations', kind: 'card', topic: 'projects', tour: 'projects:9', fx: 'scatter tilt' },
 
   // Proyectos propios.
-  { find: { tag: 'div', has: 'class="mol-section-heading', within: 'aria-labelledby="new-work-title"' }, id: 'self-directed', kind: 'block', topic: 'selfDirected', tour: 'selfDirected:0', fx: 'kinetic' },
+  { find: { tag: 'div', has: 'class="mol-head"', within: 'aria-labelledby="new-work-title"' }, id: 'self-directed', kind: 'block', topic: 'selfDirected', tour: 'selfDirected:0', fx: 'kinetic' },
   {
-    find: { tag: 'article', has: 'class="mol-register"', each: true },
+    find: { tag: 'article', has: 'class="mol-tile"', each: true, within: 'aria-labelledby="new-work-title"' },
     id: n => `project.${caseSlug(n.href)}`,
     kind: 'card',
     // ATLAS tiene dos reportajes en la home; el primero es el que representa
@@ -62,7 +65,7 @@ export const HOME = [
   },
 
   // Trayectoria: la introducción y cada etapa, con su año hecho de partículas.
-  { find: { tag: 'header', has: 'class="org-role-evolution-v22__intro"' }, id: 'career', kind: 'block', topic: 'career', tour: 'career:0', fx: 'kinetic' },
+  { find: { tag: 'header', has: 'class="mol-head"' }, id: 'career', kind: 'block', topic: 'career', tour: 'career:0', fx: 'kinetic' },
   {
     find: { tag: 'li', has: 'class="mol-career-role"', each: true },
     id: n => `career.${n.slug}`,
@@ -74,7 +77,7 @@ export const HOME = [
   },
 
   // Postura sobre IA.
-  { find: { tag: 'div', has: 'class="mol-role-thesis"' }, id: 'thesis', kind: 'block', topic: 'ai', tour: 'ai:0', fx: 'kinetic' },
+  { find: { tag: 'p', has: 'class="mol-quote"' }, id: 'thesis', kind: 'block', topic: 'ai', tour: 'ai:0', fx: 'kinetic' },
 
   // Herramientas.
   { find: { tag: 'section', has: 'aria-labelledby="tools-title"' }, id: 'tools', kind: 'section', topic: 'tools', tour: 'tools:0', fx: 'kinetic' },
@@ -94,7 +97,7 @@ export const HOME = [
   },
 
   // Contacto.
-  { find: { tag: 'div', has: 'class="org-contact__body"' }, id: 'contact', kind: 'block', topic: 'contact hire', tour: 'contact:0', fx: 'kinetic' },
+  { find: { tag: 'div', has: 'class="org-close__body"' }, id: 'contact', kind: 'block', topic: 'contact hire', tour: 'contact:0', fx: 'kinetic' },
   { find: { tag: 'ul', has: 'class="mol-contact-list"' }, id: 'contact.links', kind: 'list', topic: 'contact hire cv', tour: 'contact:1', shape: 'text:@', fx: 'tilt' },
   {
     find: { tag: 'li', has: '', each: true, within: 'class="mol-contact-list"' },

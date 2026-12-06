@@ -25,30 +25,8 @@
 // ---------------------------------------------------------------------------
 
 @layer syx.utilities {
-  // 1. Titular a dos voces -------------------------------------------------
-  //
-  // La medida sube de `title` (26ch) a `display`-ancho: a 26ch del cuerpo hero
-  // «I studied journalism.» se partía en dos y la primera voz dejaba de ser
-  // una línea. La entradilla tiene su propia medida, la de un titular.
-  .org-hero h1 {
-    max-width: none;
-  }
-
-  .org-hero__deck {
-    display: block;
-    max-width: var(--semantic-measure-title);
-    margin-top: var(--semantic-space-component-sm);
-    font-size: var(--semantic-font-size-title);
-    line-height: var(--semantic-line-height-title);
-    letter-spacing: var(--semantic-letter-spacing-display);
-    color: var(--semantic-color-text-secondary);
-  }
-
   // 2. Etiquetas en vertical ------------------------------------------------
   @include from($bp-md) {
-    .org-about > .atom-index,
-    .org-contact > .atom-index,
-    .org-role-evolution-v22__intro > .atom-index,
     .org-case__chapter > .atom-index {
       @include rail;
     }
@@ -89,88 +67,12 @@
     }
   }
 
-  // Un solo cuerpo para los titulares de los tres casos, a todo ancho. Había
-  // tres reglas compitiendo —el rol `title` para la destacada, un clamp de
-  // 2.4vw desde 1200px y el `h3` base por debajo— y a 1024px la tarjeta 02
-  // ponía su titular a 50px en una columna de 320: ocho líneas. Con el
-  // numeral de figura encima, el titular ya no tiene que gritar.
-  .org-work .mol-project-card .mol-project-card__body h3 {
-    font-size: var(--semantic-font-size-title);
-    line-height: var(--semantic-line-height-title);
-  }
-
-  // 3. Numerales como figura -----------------------------------------------
-  //
-  // La fila de metadatos ya es una columna: el número va encima, a la
-  // izquierda, como el folio de una página.
-  .mol-project-card__meta {
-    align-items: flex-start;
-  }
-
-  .mol-project-card__meta b {
-    display: block;
-    margin: 0 0 var(--semantic-space-component-3xs);
-    font-family: var(--semantic-font-family-display);
-    font-size: var(--semantic-font-size-figure);
-    font-weight: var(--semantic-font-weight-display);
-    line-height: var(--semantic-line-height-flat);
-    letter-spacing: var(--semantic-letter-spacing-hero);
-    color: var(--semantic-color-text);
-  }
-
-  // El azul lo gasta un solo número: el del caso destacado.
-  .mol-project-card--featured .mol-project-card__meta b {
-    color: var(--semantic-color-primary);
-  }
-
-  // Los proyectos propios llevan el número un escalón por debajo: son el
-  // segundo capítulo de la home y no compiten con los tres casos.
-  .mol-register__ref b {
-    font-size: var(--semantic-font-size-title-lg);
-    line-height: var(--semantic-line-height-flat);
-    letter-spacing: var(--semantic-letter-spacing-hero);
-  }
-
   // Las tiras de cifras de los casos (17 MB · 57 MB · 2; 11 · 28 · 8) suben
   // a `title-lg`: son cifras de figura, no rótulos, y a `title` quedaban por
   // debajo de los titulares de su propia sección.
   .mol-case-metrics dd {
     font-size: var(--semantic-font-size-title-lg);
     letter-spacing: var(--semantic-letter-spacing-hero);
-  }
-
-  // El número de cada caso en su portada. Va encima del titular, en el azul
-  // de la marca: es la única nota de color de la portada.
-  .org-case-opener__number {
-    margin: 0 0 var(--semantic-space-component-md);
-    font-family: var(--semantic-font-family-display);
-    font-size: var(--semantic-font-size-numeral);
-    font-weight: var(--semantic-font-weight-display);
-    line-height: var(--semantic-line-height-flat);
-    letter-spacing: var(--semantic-letter-spacing-hero);
-    color: var(--semantic-color-primary);
-    font-variant-numeric: tabular-nums;
-  }
-
-  // 4. Índice con puntos guía ------------------------------------------------
-  @include from($bp-md) {
-    .org-capability-scan b {
-      display: flex;
-      align-items: baseline;
-      gap: var(--semantic-space-component-xs);
-    }
-
-    .org-capability-scan b::after {
-      content: "";
-      flex: 1 1 auto;
-      min-width: var(--semantic-space-component-sm);
-      border-bottom: var(--semantic-border-width) dotted
-        var(--semantic-color-text-muted);
-    }
-
-    .org-capability-scan span {
-      font-size: var(--semantic-font-size-title-sm);
-    }
   }
 
   // Cinco empleos, cinco columnas desde `lg`. Con `auto-fit` de 13rem, entre
@@ -180,7 +82,6 @@
     .mol-career-list {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
-
   }
 
   // Las celdas se estiran a la más alta de la fila y su retícula interna

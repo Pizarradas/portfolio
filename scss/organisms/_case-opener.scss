@@ -25,36 +25,61 @@
 // como el mismo sitio.
 
 @layer syx.organisms {
-  .org-case-opener {
-    max-width: var(--component-case-opener-max-width);
-    margin-inline: auto;
-    padding: var(--component-case-opener-pad-block-start)
-      var(--component-case-opener-pad-inline)
-      var(--component-case-opener-pad-block-end);
+  // Rediseño del 06/12/2026. La portada son dos pisos: una banda azul a sangre
+  // con el argumento —eyebrow, titular, entradilla— y una pieza real del
+  // proyecto, y debajo, sobre blanco, el resumen y la ficha. El numeral de
+  // cartel se retira: la pieza dice de qué va el caso y el número ya está en
+  // el eyebrow. El fondo y la tinta de la banda los pone `.syx-on-brand`; el
+  // ancho y el margen de los dos pisos, `.syx-span-survey`.
+  .org-case-opener__band {
+    display: grid;
+    align-items: center;
+    gap: var(--semantic-space-block) var(--semantic-grid-gap);
+    padding-block: var(--component-case-opener-pad-block-start) var(--semantic-space-section-compact);
+  }
+
+  .org-case-opener__sheet {
+    padding-block: var(--semantic-space-block) var(--component-case-opener-pad-block-end);
+  }
+
+  .org-case-opener__sheet > :first-child {
+    margin-block-start: 0;
+  }
+
+  // La pieza. Una captura va con su filete; una ilustración, que es un SVG
+  // sin fondo dibujado para papel blanco, va sobre su placa.
+  .org-case-opener__visual {
+    width: 100%;
+    height: auto;
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  .org-case-opener__visual--plate {
+    aspect-ratio: 4 / 3;
+    padding: var(--semantic-space-component-xl);
+    object-fit: contain;
+    background: var(--component-case-opener-plate);
+  }
+
+  @include from($bp-lg) {
+    .org-case-opener__band {
+      grid-template-columns: #{grid-span(7)} minmax(0, 1fr);
+    }
   }
 
   // El eyebrow es la etiqueta del titular, no un bloque aparte: va pegado a él.
-  // El resto del ritmo sigue §5.2 de `PROPORTIONS.md` —el hueco que separa el
-  // texto de la ficha es mayor que los huecos de dentro del texto—, así que la
-  // portada se lee como dos cosas (el argumento y los datos) y no como cuatro
-  // elementos sueltos.
-  .org-case-opener > .atom-eyebrow {
+  .org-case-opener__copy > .atom-eyebrow {
     margin: 0 0 var(--semantic-space-component-sm);
   }
 
-  // Del `h1` base solo cambian dos cosas: el cuerpo, que baja un escalón, y la
-  // medida. `display` son 16ch —la medida de una palabra suelta— y el titular de
-  // un caso es una frase entera: a 16ch se parte en seis líneas. `title` son los
-  // 26ch que `PROPORTIONS.md` §6.2 dejaba reservados para justo este hueco.
-  //
-  // El peso se declaraba aparte porque el `h1` base corría en negra y estas
-  // portadas iban a `emphasis`. Con el tema «ma» el rol `display` ya es 500,
-  // así que la portada de un caso vuelve a hablar como el resto de titulares.
+  // Mismo cuerpo que el titular de la home (`title-lg`): una página interior
+  // no es más grande que la portada del sitio.
   .org-case-opener h1 {
     max-width: var(--component-case-opener-title-measure);
     margin: 0 0 var(--semantic-space-component-lg);
     font-weight: var(--semantic-font-weight-display);
     font-size: var(--component-case-opener-title-size);
+    text-wrap: balance;
   }
 
   // La entradilla vuelve a la izquierda. Dos de las tres portadas la empujaban a
@@ -62,10 +87,10 @@
   // composición sino como un párrafo que se ha caído hacia ese lado.
   .org-case-opener__lede {
     max-width: var(--semantic-measure-lede);
-    margin: 0 0 var(--semantic-space-block);
+    margin: 0;
     font-size: var(--component-case-opener-lede-size);
     line-height: var(--semantic-line-height-title);
-    color: var(--semantic-color-text-muted);
+    color: var(--semantic-color-text-secondary);
   }
 
   // El repositorio, cuando lo hay.
@@ -82,39 +107,12 @@
   }
 
   // Cuando la sigue el índice (`.mol-case-toc`), la portada cierra en él: el
-  // hueco de sección que separaba la ficha del primer acto se lo queda la
-  // barra, y entre la ficha y la barra va un hueco de bloque, no de sección.
-  // Sin el índice —sin script la lista no tiene `li`— la portada conserva su
-  // cierre de siempre.
-  .org-case-opener:has(+ .mol-case-toc li) {
+  // hueco de sección se lo queda la barra.
+  .org-case-opener:has(+ .mol-case-toc li) > .org-case-opener__sheet {
     padding-bottom: var(--semantic-space-block);
-  }
-
-  // Caso destacado. La diferencia con una portada normal no es que sea más
-  // grande: es que se anuncia. Y para anunciarse le basta el eyebrow en el
-  // color de marca, sin mover un número de la escala.
-  //
-  // Llevaba además una regla de acento de 2px sobre el titular. Se retira: la
-  // página ya abre con la línea inferior de la cabecera fija justo encima, así
-  // que la regla azul aparecía a unos píxeles de otra línea horizontal y se
-  // leía como un borde doble del armazón, no como el distintivo de un caso. El
-  // eyebrow, que está a la izquierda y en azul, dice lo mismo sin duplicar una
-  // arista que ya existe.
-  .org-case-opener--flagship > .atom-eyebrow {
-    color: var(--component-case-opener-accent);
   }
 
   // Aquí vivía `.org-case-opener--visual`, la variante a sangre de la página de
   // ilustraciones. Esa página ya corre en `survey` como las otras cinco, así
   // que la variante se quedó sin usuarios: seis portadas, un solo eje.
-
-  // En móvil la ficha de datos es una lista vertical larga y empuja el contenido
-  // real de la página fuera de la primera pantalla. Sigue ahí —es información
-  // del caso, no decoración— pero con el hueco de arriba reducido a un escalón
-  // de componente en vez de uno de bloque.
-  @include until($bp-md) {
-    .org-case-opener__lede {
-      margin-bottom: var(--semantic-space-component-xl);
-    }
-  }
 }

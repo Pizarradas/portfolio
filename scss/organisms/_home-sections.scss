@@ -1,109 +1,214 @@
 @use "../abstracts/breakpoints" as *;
 @use "../abstracts/mixins" as *;
 
-// `.org-live-project-showcase` vivía aquí: la sección de evidencia en vivo de
-// ATLAS y del Mundial. Era otra copia de la banda de encabezado —tres pistas a
-// mano, `align-items: end`— con un `h2` a `clamp(3rem, 6vw, 6.5rem)`: hasta
-// 104px, más que la portada del propio caso. Las dos secciones corren ahora
-// `.org-case__act` en registro `showcase` con `.mol-section-heading`, que es
-// donde ese titular vale 44px y la evidencia se lleva el ancho.
+// Organismos de la home (rediseño del 06/12/2026).
 //
-// Su tope de 108rem tampoco era un escalón de la escala: `showcase` son 144 y
-// `survey` 112. Y el lavado gris se retira por el criterio de `BRAND.md` §4.
-//
-// La única pieza que sobrevive es la parrilla de dos previsualizaciones de
-// ATLAS, que es una molécula —dos figuras una al lado de la otra— y vive con
-// las demás en `molecules/_live-preview.scss`.
-
+// Aquí vivían `.org-thesis` y la cabecera de `.org-role-evolution-v22` sobre
+// navy. La tesis es ahora la cita que cierra la trayectoria (`.mol-quote`) y
+// la trayectoria va sobre la banda gris, con el encabezado común (`.mol-head`).
 @layer syx.organisms {
-  // La tesis, en banda azul.
-  //
-  // «I started using AI to help me write code…» cerraba la sección navy del
-  // recorrido como un `div` más. El 05/09/2026 la home perdió su banda azul —el
-  // before/after del mapa se fue a su caso— y `BRAND.md` §4 pide dos cortes de
-  // ritmo, navy y azul. Este es el azul: la única frase de la home que expresa
-  // la tesis sin repetir un proyecto, y la que merece el corte. Navy y azul
-  // quedan pegadas a propósito: recorrido y conclusión.
-  //
-  // La medida y el tamaño los pone `.mol-role-thesis`; aquí solo el ritmo de
-  // sección y el carril de la etiqueta, como en el resto de la home.
-  .org-thesis {
-    padding: var(--semantic-space-section) var(--semantic-space-page-inline);
-  }
-
-  .org-thesis .mol-role-thesis {
-    margin-top: var(--semantic-space-block);
-  }
-
-  .org-role-evolution-v22 {
-    background: var(--component-art-night);
-    color: #fff;
-    padding: var(--semantic-space-section) var(--semantic-space-page-inline);
-  }
-
-  .org-role-evolution-v22__intro {
+  // Portada: la única superficie azul de la página junto con el cierre. El
+  // fondo y la tinta los pone `.syx-on-brand`; el retrato está renderizado
+  // sobre ese mismo azul, así que no lleva recorte.
+  .org-cover {
     display: grid;
-    gap: 1rem;
+    // El argumento y el retrato se reparten el alto libre y van centrados en
+    // él; los datos cierran abajo. Con `align-content: end`, en una pantalla
+    // alta la mitad superior de la portada se quedaba vacía.
+    grid-template-rows: 1fr auto;
+    column-gap: var(--semantic-grid-gap);
+    min-height: calc(100svh - var(--component-header-height));
+    padding-block-start: var(--semantic-space-section-compact);
   }
 
-  // Tema «ma»: el titular de la banda navy era el último que se escribía sus
-  // propios números —600, hasta 104 px, −0,06em— y lee ahora el mismo rol que
-  // cualquier titular de sección. La entradilla deja la opacidad (que también
-  // apagaba el texto del enlace o la cifra que algún día lleve dentro) y toma
-  // la tinta secundaria del contexto navy.
-  .org-role-evolution-v22__intro h2 {
-    font-family: var(--component-section-title-font-family);
-    font-weight: var(--component-section-title-font-weight);
-    font-size: var(--semantic-font-size-section);
-    line-height: var(--component-section-title-line-height);
-    letter-spacing: var(--component-section-title-letter-spacing);
-    max-width: var(--semantic-measure-title);
-    margin: 0;
+  .org-cover__copy {
+    display: grid;
+    gap: var(--semantic-space-component-lg);
+    padding-block-end: var(--semantic-space-block);
   }
 
-  .org-role-evolution-v22__intro p {
-    max-width: var(--semantic-measure-lede);
-    font-family: var(--semantic-font-family-ui);
-    font-size: var(--semantic-font-size-ui);
-    line-height: var(--semantic-line-height-ui);
+  .org-cover h1 {
+    font-family: var(--semantic-font-family-display);
+    font-size: var(--semantic-font-size-title-lg);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-display);
+    letter-spacing: var(--semantic-letter-spacing-hero);
+    text-wrap: balance;
+  }
+
+  .org-cover__deck {
     color: var(--semantic-color-text-secondary);
   }
 
-  // `.org-role-evolution-v22__conclusion` vivía aquí: el cierre de la sección
-  // navy. Desde el 05/09/2026 la tesis es su propia banda (`.org-thesis`).
+  .org-cover__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--semantic-space-component-md) var(--semantic-space-component-xl);
+  }
 
-}
-@layer syx.utilities {
+  // El escenario del retrato. La imagen es el retrato; encima, cuando se
+  // puede, `js/cover-head.js` monta el mismo modelo en 3D en la misma pose y
+  // releva a la imagen (`data-live`). El lienzo sobresale un 15 % por cada
+  // lado —el `BLEED` del script— para que nada se corte al girar la cabeza.
+  .org-cover__stage {
+    @include relative;
+    justify-self: center;
+    align-self: center;
+    width: 100%;
+    max-width: var(--component-cover-portrait);
+    aspect-ratio: 1;
+  }
+
+  .org-cover__portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .org-cover__canvas {
+    @include absolute($top: -15%, $left: -15%);
+    width: 130%;
+    // El reset limita `canvas` al ancho de su caja; este sobresale adrede.
+    max-width: none;
+    height: 130%;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    @include transition(opacity var(--semantic-duration-transition) var(--semantic-ease));
+  }
+
+  .org-cover__stage[data-live] .org-cover__canvas {
+    opacity: 1;
+  }
+
+  // Relevo cruzado: la imagen se apaga mientras el lienzo se enciende.
+  .org-cover__portrait {
+    @include transition(opacity var(--semantic-duration-transition) var(--semantic-ease));
+  }
+
+  .org-cover__stage[data-live] .org-cover__portrait {
+    opacity: 0;
+  }
+
+  .org-cover__stage[data-grab] .org-cover__canvas {
+    cursor: grabbing;
+  }
+
+  .org-cover .mol-fact-strip {
+    grid-column: 1 / -1;
+  }
+
+  .org-showcase,
+  .org-role-evolution-v22,
+  .org-bio,
+  .org-close {
+    padding-block: var(--semantic-space-section);
+  }
+
+  .org-tile-row {
+    display: grid;
+    gap: var(--semantic-grid-gap);
+  }
+
+  .mol-feature + .org-tile-row {
+    margin-block-start: var(--semantic-space-section-compact);
+  }
+
+  // About: la prosa en la serif, la ficha a su derecha.
+  .org-bio {
+    display: grid;
+    column-gap: var(--semantic-grid-gap);
+  }
+
+  .org-bio__prose {
+    display: grid;
+    align-content: start;
+    gap: var(--semantic-space-stack);
+    margin-block-end: var(--semantic-space-block);
+  }
+
+  .org-bio__prose p {
+    max-width: var(--semantic-measure-prose);
+    font-family: var(--semantic-font-family-prose);
+    font-size: var(--semantic-font-size-body-lg);
+    line-height: var(--semantic-line-height-body);
+  }
+
+  // Cierre: la segunda superficie azul.
+  .org-close {
+    display: grid;
+    gap: var(--semantic-space-block) var(--semantic-grid-gap);
+  }
+
+  .org-close__body {
+    display: grid;
+    align-content: start;
+    gap: var(--semantic-space-component-lg);
+  }
+
+  .org-close h2 {
+    max-width: var(--semantic-measure-title);
+    font-family: var(--semantic-font-family-display);
+    font-size: var(--semantic-font-size-title-lg);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-display);
+    letter-spacing: var(--semantic-letter-spacing-hero);
+    text-wrap: balance;
+  }
+
+  // El pie cierra en el mismo azul: sin filete propio, el del cierre basta.
+  .org-footer.syx-on-brand {
+    border-block-start: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
   @include from($bp-md) {
-    // La etiqueta corre en la misma pista que la de `.mol-section-heading`:
-    // a 3rem «Trayectoria» se partía en tres trozos en cuanto la etiqueta pasó
-    // a la mono.
-    .org-role-evolution-v22__intro {
-      grid-template-columns: var(--component-heading-label-track) minmax(0,1.4fr) minmax(18rem,.6fr);
-      align-items: start;
+    .org-tile-row--pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @include from($bp-lg) {
+    .org-cover,
+    .org-bio,
+    .org-close {
+      grid-template-columns: #{grid-span(7)} minmax(0, 1fr);
     }
 
-    .org-role-evolution-v22__intro p {
+    .org-cover__copy {
+      align-self: center;
+    }
+
+    .org-cover__stage {
       justify-self: end;
     }
 
+    .org-bio .mol-head {
+      grid-column: 1 / -1;
+    }
+
+    .org-tile-row--trio {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
-  // Desde `lg`, el mismo reparto que `.mol-section-heading`: titular hasta el
-  // final de la columna 7 y entradilla desde la 8. Con `gap: 1rem` y la
-  // entradilla empujada al borde derecho, este encabezado era el único de la
-  // home con su titular y su entradilla en verticales propias (123 y 1004px
-  // a 1440; los demás, 168 y 897).
-  @include from($bp-lg) {
-    .org-role-evolution-v22__intro {
-      grid-template-columns: var(--component-heading-label-track)
-        calc(#{grid-span(7)} - var(--component-heading-label-track) - var(--semantic-grid-gap))
-        minmax(0, 1fr);
-      column-gap: var(--semantic-grid-gap);
+  // La portada entra una vez, al cargar. Nada más se mueve por el scroll.
+  @media (prefers-reduced-motion: no-preference) {
+    .org-cover__copy > *,
+    .org-cover__stage {
+      animation: cover-in var(--semantic-duration-reveal) var(--semantic-ease) both;
     }
 
-    .org-role-evolution-v22__intro p {
-      justify-self: start;
-    }
+    .org-cover__copy > :nth-child(2) { animation-delay: var(--semantic-duration-hover); }
+    .org-cover__copy > :nth-child(n + 3) { animation-delay: var(--semantic-duration-transition); }
+    .org-cover__stage { animation-delay: var(--semantic-duration-transition); }
+  }
+}
+
+@layer syx.utilities {
+  // La banda gris que alterna con la página. Solo el fondo: la tinta y los
+  // filetes del tema claro ya se leen sobre ella (check-contrast lo mide).
+  .syx-surface-alt {
+    background: var(--semantic-color-surface-alt);
   }
 }

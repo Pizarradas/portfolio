@@ -32,7 +32,7 @@
       animationDuration: 850,
       animationEasing: 'cubicOut',
       aria: { enabled: true },
-      textStyle: { fontFamily: 'Inter, sans-serif', color: ink },
+      textStyle: { fontFamily: '"Instrument Sans", sans-serif', color: ink },
       grid: { left: 18, right: 52, top: 26, bottom: 22, containLabel: true },
       xAxis: {
         type: 'value', max: 80,

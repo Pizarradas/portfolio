@@ -100,7 +100,6 @@
     font-size: var(--semantic-font-size-caption);
     color: var(--semantic-color-text-muted);
   }
-
 }
 @layer syx.utilities {
   // La escalera de columnas. Había tres tramos escritos hacia abajo —900 y 580
@@ -120,7 +119,6 @@
     .mol-foundation-map__brand {
       grid-column: 1/-1;
     }
-
   }
   // La entrada del mapa. La regla que apaga lleva `.js` —tres clases— y la que
   // enciende no llevaba ninguna referencia a `.js`: dos clases contra tres, así
@@ -161,7 +159,6 @@
   .mol-foundation-map.is-visible>div:nth-of-type(5) {
     transition-delay: .36s;
   }
-
 }
 @layer syx.utilities {
   @include from($bp-xl) {
@@ -192,7 +189,6 @@
     .mol-foundation-map__brand {
       grid-column: 5;
     }
-
   }
 }
 @layer syx.molecules {
@@ -241,20 +237,17 @@
     color: var(--semantic-color-text-muted);
     font-weight: 400;
   }
-
 }
 @layer syx.utilities {
   @include until($bp-lg) {
     .mol-brand-tree__branches {
       grid-template-columns: 1fr 1fr;
     }
-
   }
   @include until($bp-md) {
     .mol-brand-tree__branches {
       grid-template-columns: 1fr;
     }
-
   }
   .js .mol-brand-tree.js-reveal .mol-brand-tree__branches span {
     opacity: 0;
@@ -283,20 +276,17 @@
   .mol-brand-tree.is-visible .mol-brand-tree__branches span:nth-child(5) {
     transition-delay: .36s;
   }
-
 }
 @layer syx.organisms {
   .mol-brand-tree__branches {
     grid-template-columns: 1fr;
   }
-
 }
 @layer syx.utilities {
   @include from($bp-xl) {
     .mol-brand-tree__branches {
       grid-template-columns: repeat(5,1fr);
     }
-
   }
 }
 @layer syx.molecules {
@@ -326,34 +316,29 @@
   .mol-targets small {
     color: var(--semantic-color-text-muted);
   }
-
 }
 @layer syx.utilities {
   @include until($bp-lg) {
     .mol-targets {
       grid-template-columns: 1fr 1fr;
     }
-
   }
   @include until($bp-md) {
     .mol-targets {
       grid-template-columns: 1fr;
     }
-
   }
 }
 @layer syx.organisms {
   .mol-targets {
     grid-template-columns: 1fr;
   }
-
 }
 @layer syx.utilities {
   @include from($bp-xl) {
     .mol-targets {
       grid-template-columns: repeat(4,1fr);
     }
-
   }
 }
 @layer syx.molecules {
@@ -388,7 +373,6 @@
     font-style: normal;
     color: var(--semantic-color-primary);
   }
-
 }
 @layer syx.utilities {
   @include until($bp-lg) {
@@ -400,7 +384,6 @@
       transform: rotate(90deg);
       justify-self: center;
     }
-
   }
   .js .mol-pipeline.js-reveal span {
     opacity: 0;
@@ -425,7 +408,6 @@
   .mol-pipeline.is-visible span:nth-of-type(4) {
     transition-delay: .27s;
   }
-
 }
 // La restauración a medias, y la más visible de todas.
 //
@@ -484,14 +466,12 @@
     margin: 0;
     color: var(--semantic-color-text-secondary);
   }
-
 }
 @layer syx.utilities {
   @include until($bp-lg) {
     .mol-inventory-visual__summary {
       grid-template-columns: 1fr;
     }
-
   }
 }
 // `.mol-ai-metrics` vivía aquí: la tira de 13 / 1 / REUSE-FIRST. Sus tres
@@ -707,7 +687,6 @@
     text-align: center;
     color: var(--semantic-color-text-muted);
   }
-
 }
 @layer syx.utilities {
   @include until($bp-lg) {
@@ -718,7 +697,6 @@
     .mol-ai-layers__layer--modes div {
       grid-column: auto;
     }
-
   }
   @include reduced-motion {
     .mol-ai-layers__layer {
@@ -726,7 +704,6 @@
       @include transition-off;
       opacity: 1;
     }
-
   }
 }
 // Lo mismo con las capas: la retícula de tres pistas —`.7fr 1fr 1.6fr`, que es

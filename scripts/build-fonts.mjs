@@ -40,7 +40,7 @@ const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36';
 
 const CSS_URL =
-  'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&family=Source+Serif+4:wght@400..600&display=swap';
+  'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400..700&family=Source+Serif+4:wght@400..600&display=swap';
 
 // Which families, which subsets and which of them get preloaded all live in
 // site.config.mjs: build-i18n.mjs writes the preload tags and must not import

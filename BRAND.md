@@ -150,11 +150,11 @@ reaparece, es un error.
 
 | Rol | Valor | Uso |
 |---|---|---|
-| Azul de marca | `#1E3AFF` | acento, un solo elemento por región |
-| Navy | `#080f2f` | bandas a sangre, secciones invertidas |
+| Azul de marca | `#1E3AFF` | acento, y superficie en dos sitios: portada y cierre |
 | Tinta | `#080f1a` | texto |
-| Kinari | `#F1EEE6` | papel de la página |
-| Neutros | rampa **kinari** (crudo cálido) y **sumi** (gris tinta) | superficies, texto secundario y bordes |
+| Blanco | `#FFFFFF` | papel de la página |
+| Navy | `#080f2f` | bandas invertidas de los casos (no aparece en la home) |
+| Neutros | rampa **gris fría**: `#F7F8FB` `#EEF1F6` `#DCE1EA` `#CBD2DD` `#6B7280`, y tinta 700 `#374151` | superficies alternas, texto secundario y bordes |
 
 Los complementarios (cian, violeta, fucsia) existen como acento y **nunca** como
 superficie dominante.
@@ -181,50 +181,42 @@ Son color de partícula, no superficie ni texto: no se usan fuera del enjambre
 sobre papel; es aceptable porque nunca llevan información sola: el ánimo
 también se ve en el movimiento.
 
-**El acento se gasta una vez.** Si en una sección hay dos cosas en azul de marca,
-una de las dos no es la importante.
+**El azul es superficie dos veces por página y acento el resto.** La portada y
+el cierre van a sangre en azul de marca con tinta blanca (`.syx-on-brand`);
+entre medias, la página es blanca y el azul vuelve a ser acento: un índice, un
+enlace, una barra. Si una sección intermedia tiene dos cosas en azul, una de
+las dos no es la importante. El azul no inunda una tercera superficie.
 
 ### Tipografía
 
-**Instrument Sans** para display, **Inter** para cuerpo e interfaz y
-**JetBrains Mono** para las etiquetas —índices, fechas, muestras, metadatos—,
-nunca para texto corrido. Los titulares van en 500: el sitio no grita, el aire
-alrededor del titular hace la jerarquía. Los tamaños, interlineados y tracking
-no se eligen: se calculan. Ver [`scss/PROPORTIONS.md`](scss/PROPORTIONS.md).
+**Instrument Sans** para titulares, cuerpo e interfaz; **Source Serif 4** para
+la prosa larga de los casos —entradilla de portada y párrafos de cada apartado—
+y la biografía de la home (`--semantic-font-family-prose`); y **JetBrains
+Mono** solo para metadatos —índices, fechas, muestras, etiquetas—, nunca para
+texto corrido. Inter salió el 06/12/2026: una sola sans. Los titulares van en
+500: el sitio no grita. Los tamaños, interlineados y tracking no se eligen: se
+calculan. Ver [`scss/PROPORTIONS.md`](scss/PROPORTIONS.md).
 
-**En prueba desde el 06/12/2026: una serif para la prosa larga.** El texto
-corrido del caso 42DS —la entradilla de la portada y los párrafos de cada
-apartado— va en **Source Serif 4** (`--semantic-font-family-prose`). Es una
-prueba en un solo caso, no una cuarta familia de la marca: titulares, interfaz
-y etiquetas siguen en las tres de arriba, y ninguna otra página descarga la
-fuente. Se decide viéndola: si se adopta, este párrafo pasa a ser regla y los
-demás casos leen el mismo rol; si no, se retira la regla de
-`organisms/_case-42ds.scss`, el rol y la familia.
+### Rediseño del 06/12/2026
 
-### Tema «ma», edición revista
+Aprobado sobre prototipo y aplicado por etapas. Sustituye al tema «ma»,
+edición revista (papel kinari, numerales de cartel, etiquetas en vertical).
 
-Desde octubre de 2026 el sitio corre en el tema «ma» (間, el intervalo). La
-primera versión puso papel con sesgo azul, titulares contenidos (el hero en
-49 px), etiquetas en mono y LAIYA en tinta. La edición revista se queda con todo
-eso y cambia dos cosas:
+- **Hecho — tema:** página blanca, neutros fríos, una sola sans y la serif
+  adoptada en todos los casos.
+- **Hecho — home:** portada azul con el retrato 3D y cuatro datos; un solo
+  formato de proyecto (un destacado y tarjetas iguales); cierre azul. De trece
+  pantallas a nueve en escritorio.
+- **Hecho — casos:** la apertura es una banda azul con el argumento y una
+  pieza real del proyecto (captura, medición o ilustración), y debajo, sobre
+  blanco, el resumen y la ficha. El numeral de cartel se retiró. La primera
+  banda tras el índice pasó de azul a gris 50, y el cierre («siguiente caso»)
+  y el pie van en azul, como en la home.
+- **Pendiente:** las etiquetas en vertical de los encabezados de sección de
+  los casos (`scss/utilities/_revista.scss`) y la longitud de 42DS.
 
-- **El papel es kinari** (生成り, el crudo del algodón sin teñir), `#F1EEE6`, y
-  los neutros dejan el sesgo azul por una rampa cálida. El azul de marca y la
-  tinta no cambian; sobre crudo el azul se lee más como sello.
-- **La jerarquía la hace el contraste de escala**, no solo el aire: etiquetas
-  de 12 px en la mono contra una portada de hasta 110 px y numerales de cartel
-  —01, 02…— en la cabecera de cada caso y de cada tarjeta.
-
-Y añade cuatro recursos de revista impresa, todos en
-`scss/utilities/_revista.scss`: el titular a dos voces (la segunda frase del
-`h1` baja a entradilla), las etiquetas de sección en vertical colgadas de un
-filete de tinta (`@include rail`), los numerales como figura y el índice con
-puntos guía. El azul se sigue gastando una vez: en la home, el número del caso
-destacado; en un caso, su numeral.
-
-La paleta de marca, las dos bandas y los cuatro niveles de filete no cambian.
-Lo que el tema mueve vive en los tokens; ningún componente sabe en qué tema
-está.
+LAIYA no cambia: tinta sobre papel, y sus ánimos como única excepción a la
+paleta.
 
 ### Imagen
 
@@ -235,7 +227,12 @@ está.
   construye con código.
 - **Las ilustraciones de SPORT son el único registro desenfadado** del sitio, y
   se presentan como oficio, no como decoración.
-- Si algún día hay foto suya, es un retrato sobrio, no un plano de agencia.
+- **El retrato es el 3D modelado por él**, sobre el azul de marca exacto, y
+  vive en la portada. Es oficio, no avatar: no se repite en otras secciones.
+  Con puntero y WebGL, `js/cover-head.js` releva la imagen por el mismo modelo
+  en 3D: mira hacia el puntero y se deja girar. Sin movimiento perpetuo, y
+  nunca en móvil, con ahorro de datos o con `prefers-reduced-motion`: ahí se
+  queda la imagen, que es el mismo render.
 
 ### Composición
 
@@ -243,11 +240,13 @@ está.
 - **Doce columnas, un solo hueco.** Todo bloque de dos columnas de la home y
   todo encabezado de sección reparten sobre la misma rejilla
   (`grid-span()`, PROPORTIONS §6.4), para que las segundas columnas caigan en
-  la misma vertical: la columna 8 —entradillas, texto de tarjetas y registros,
-  ficha de About, herramientas—. La única excepción declarada es Contact, que
-  arranca en la 7 porque la dirección de correo no cabe en cinco columnas.
+  la misma vertical: la columna 8 —entradillas, retrato de la portada, texto
+  del caso destacado, ficha de About, herramientas, lista de contacto y la
+  pieza de cada apertura de caso—.
   Un reparto nuevo se elige contando columnas, no con `fr` a ojo.
-- Las dos bandas a sangre —navy y azul— son los cortes de ritmo. Dos, no cinco.
+- Las dos superficies azules —portada y cierre— abren y cierran la página;
+  entre medias el ritmo lo marca la alternancia de blanco y gris 50
+  (`.syx-surface-alt`). En los casos sigue habiendo banda navy.
 - El ancho de una sección lo decide su registro (`read` / `scan` / `survey`), no
   el capricho del bloque.
 

@@ -8,9 +8,12 @@
   // portfolio is built on. All of them ride the same fluid curve.
 
   :root {
-    --primitive-font-family-sans: Inter, ui-sans-serif, system-ui, -apple-system,
-      BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --primitive-font-family-display: "Instrument Sans", Inter, ui-sans-serif,
+    // Una sola sans desde el 06/12/2026: Instrument Sans lleva titulares,
+    // cuerpo e interfaz. Inter salió —eran dos sans casi iguales compitiendo—
+    // y con ella una descarga de fuente por página.
+    --primitive-font-family-sans: "Instrument Sans", ui-sans-serif, system-ui,
+      -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --primitive-font-family-display: "Instrument Sans", ui-sans-serif,
       system-ui, -apple-system, sans-serif;
     // La mono de las etiquetas: índices, fechas, muestras, metadatos. Se sirve
     // propia (scripts/build-fonts.mjs) porque la mono del sistema cambia de
@@ -20,9 +23,9 @@
     --primitive-font-family-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular",
       Menlo, Consolas, monospace;
 
-    // La serif de prosa. En prueba desde el 06/12/2026 y solo en un caso
-    // (ver `--semantic-font-family-prose`). Georgia es la caída: es la serif
-    // de pantalla que más se le parece en ojo medio y ancho.
+    // La serif de prosa: el texto largo de los casos y la biografía (ver
+    // `--semantic-font-family-prose`). Georgia es la caída: es la serif de
+    // pantalla que más se le parece en ojo medio y ancho.
     --primitive-font-family-serif: "Source Serif 4", Georgia, "Times New Roman",
       serif;
 

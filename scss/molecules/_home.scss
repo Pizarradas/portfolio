@@ -1,0 +1,355 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// Moléculas de la home (rediseño del 06/12/2026).
+//
+// Un solo formato de proyecto: `.mol-tile`. Antes un proyecto salía como línea
+// de índice, tarjeta, registro y collage, y los seis aparecían dos veces. El
+// caso destacado (`.mol-feature`) es la única excepción, y lo es por la
+// evidencia que lleva: cuatro cabeceras reales a todo el ancho.
+@layer syx.molecules {
+  // Encabezado de sección: etiqueta arriba, titular en siete columnas y
+  // entradilla en las cinco restantes, sobre la rejilla de doce (BRAND.md §4).
+  .mol-head {
+    display: grid;
+    gap: var(--semantic-space-component-md) var(--semantic-grid-gap);
+    margin-block-end: var(--semantic-space-block);
+  }
+
+  .mol-head h2 {
+    max-width: var(--semantic-measure-title);
+    font-family: var(--semantic-font-family-display);
+    font-size: var(--semantic-font-size-title);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-display);
+    letter-spacing: var(--semantic-letter-spacing-display);
+    text-wrap: balance;
+  }
+
+  .mol-head > p:not(.atom-index) {
+    max-width: var(--semantic-measure-lede);
+    font-size: var(--semantic-font-size-body-lg);
+    line-height: var(--semantic-line-height-ui);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  // Cifras de la portada.
+  .mol-fact-strip,
+  .mol-ill-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mol-fact-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--semantic-grid-gap);
+    border-block-start: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  .mol-fact-strip li {
+    padding-block: var(--semantic-space-component-lg);
+  }
+
+  .mol-fact-strip li:nth-child(n + 3) {
+    border-block-start: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  .mol-fact-strip b {
+    display: block;
+    font-family: var(--semantic-font-family-display);
+    font-size: var(--semantic-font-size-title-sm);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+  }
+
+  .mol-fact-strip span {
+    display: block;
+    font-size: var(--semantic-font-size-ui);
+    line-height: var(--semantic-line-height-ui);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  // Caso destacado.
+  .mol-feature {
+    display: grid;
+    gap: var(--semantic-space-component-xl) var(--semantic-grid-gap);
+  }
+
+  .mol-feature h3,
+  .mol-tile h3 {
+    font-family: var(--semantic-font-family-display);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+    text-wrap: balance;
+  }
+
+  .mol-feature h3 {
+    margin-block: var(--semantic-space-component-sm);
+    font-size: var(--semantic-font-size-title);
+  }
+
+  .mol-feature h3 a,
+  .mol-tile h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .mol-feature__copy > p {
+    font-size: var(--semantic-font-size-body-lg);
+    line-height: var(--semantic-line-height-ui);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  .mol-feature .atom-index b,
+  .mol-tile .atom-index b {
+    color: var(--semantic-color-primary);
+    font-weight: var(--semantic-font-weight-strong);
+  }
+
+  // Las cuatro cabeceras reales, apiladas. Cada captura mide 1440×225 y la
+  // cabecera ocupa sus 76 primeras filas: de ahí la proporción del recorte,
+  // que deja fuera la publicidad de debajo. La de La Nueva España empieza más
+  // abajo en su captura, y se desplaza lo que le falta.
+  .mol-mastheads {
+    display: grid;
+    gap: var(--semantic-border-width);
+    overflow: hidden;
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+    background: var(--semantic-color-border);
+  }
+
+  .mol-mastheads img {
+    // En móvil la tira entera es ilegible: se amplía al doble y se centra en
+    // la zona de los logotipos, que en las cuatro capturas cae en el primer
+    // 60 % del ancho.
+    width: 206%;
+    max-width: none;
+    margin-inline-start: -22%;
+    aspect-ratio: 1440 / 76;
+    object-fit: cover;
+    object-position: top;
+    @include transition(transform var(--semantic-duration-reveal) var(--semantic-ease));
+  }
+
+  .mol-mastheads img:nth-child(3) {
+    object-position: 0 19%;
+  }
+
+  .mol-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--semantic-space-component-sm) var(--semantic-space-component-xl);
+    margin-block-start: var(--semantic-space-component-lg);
+    padding-block-start: var(--semantic-space-component-md);
+    border-block-start: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  .mol-proof > div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .mol-proof dd {
+    font-family: var(--semantic-font-family-display);
+    font-size: var(--semantic-font-size-title-sm);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+  }
+
+  .mol-proof dt {
+    font-size: var(--semantic-font-size-ui);
+    color: var(--semantic-color-text-muted);
+  }
+
+  // Tarjeta de proyecto.
+  .mol-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+    background: var(--semantic-color-sheet);
+    @include transition(
+      translate var(--semantic-duration-hover) var(--semantic-ease),
+      border-color var(--semantic-duration-hover) var(--semantic-ease)
+    );
+  }
+
+  .mol-tile__visual {
+    display: block;
+    overflow: hidden;
+    border-block-end: var(--semantic-border-width) solid var(--semantic-color-border);
+    background: var(--semantic-color-surface-alt);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .mol-tile__visual img {
+    width: 100%;
+    height: auto;
+    @include transition(transform var(--semantic-duration-reveal) var(--semantic-ease));
+  }
+
+  .mol-tile__copy {
+    display: grid;
+    align-content: start;
+    gap: var(--semantic-space-component-sm);
+    padding: var(--semantic-space-component-lg);
+  }
+
+  .mol-tile h3 {
+    font-size: var(--semantic-font-size-title-sm);
+  }
+
+  .mol-tile__copy > p:not(.atom-index) {
+    color: var(--semantic-color-text-secondary);
+  }
+
+  @include pointer {
+    .mol-tile:hover {
+      translate: 0 calc(var(--semantic-border-width-strong) * -1);
+      border-color: var(--semantic-color-text);
+    }
+
+    .mol-tile:hover .mol-tile__visual img,
+    .mol-feature:hover .mol-mastheads img {
+      transform: scale(1.02);
+    }
+  }
+
+  // Las tres medidas del estudio de SPORT, reconstruidas en código (BRAND.md
+  // §4, «La evidencia es real o es código»). Misma proporción que la captura
+  // del mapa con la que comparte fila.
+  .mol-meter {
+    display: grid;
+    align-content: center;
+    gap: var(--semantic-space-component-lg);
+    aspect-ratio: 16 / 9;
+    padding: var(--semantic-space-component-lg);
+  }
+
+  .mol-meter > span {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--semantic-space-component-xs) var(--semantic-space-component-md);
+  }
+
+  .mol-meter b {
+    font-family: var(--semantic-font-family-display);
+    font-size: var(--semantic-font-size-title);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-flat);
+    letter-spacing: var(--semantic-letter-spacing-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mol-meter small {
+    font-size: var(--semantic-font-size-ui);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  .mol-meter i {
+    grid-column: 1 / -1;
+    height: var(--semantic-space-component-xs);
+    background: var(--semantic-color-surface-muted);
+  }
+
+  .mol-meter i::after {
+    content: "";
+    display: block;
+    width: var(--value);
+    height: 100%;
+    background: var(--semantic-color-text);
+  }
+
+  .mol-meter > span:last-child i::after {
+    background: var(--semantic-color-primary);
+  }
+
+  // Ilustraciones: una grande y seis pequeñas. Sin pie: el nombre de cada una
+  // va en su `alt`.
+  .mol-ill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--semantic-space-component-md);
+  }
+
+  .mol-ill-grid li {
+    aspect-ratio: 1;
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+    background: var(--semantic-color-sheet);
+  }
+
+  .mol-ill-grid li:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .mol-ill-grid img {
+    width: 100%;
+    height: 100%;
+    padding: var(--semantic-space-component-lg);
+    object-fit: contain;
+  }
+
+  // La tesis sobre la IA, como cierre de la trayectoria.
+  .mol-quote {
+    margin-block-start: var(--semantic-space-block);
+    font-family: var(--semantic-font-family-display);
+    font-size: var(--semantic-font-size-title);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+    text-wrap: balance;
+  }
+
+  .mol-quote em {
+    font-style: normal;
+    color: var(--semantic-color-primary);
+  }
+
+  @include from($bp-md) {
+    .mol-fact-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .mol-fact-strip li:nth-child(n + 3) {
+      border-block-start: 0;
+    }
+
+    .mol-mastheads img {
+      width: 100%;
+      margin-inline-start: 0;
+    }
+
+    .mol-ill-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--semantic-space-component-lg);
+    }
+  }
+
+  @include from($bp-lg) {
+    .mol-head,
+    .mol-feature {
+      grid-template-columns: #{grid-span(7)} minmax(0, 1fr);
+    }
+
+    .mol-head .atom-index,
+    .mol-mastheads {
+      grid-column: 1 / -1;
+    }
+
+    .mol-head > p:not(.atom-index) {
+      align-self: end;
+    }
+
+    .mol-quote {
+      max-width: #{grid-span(9)};
+    }
+  }
+}

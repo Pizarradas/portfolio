@@ -77,7 +77,10 @@
   // que no usa nadie es una clase muerta, y `check-css.mjs` la delata. El día
   // que una imagen tenga que llegar intacta —una prueba de color, una captura
   // citada como evidencia— se añade el `:not()` y ya está.
-  img,
+  // Primera puerta de salida (06/12/2026): el retrato de la portada está
+  // renderizado sobre el azul de marca exacto, y atenuado dejaba ver su
+  // cuadro sobre el fondo.
+  img:not(.org-cover__portrait, .org-case-opener__visual),
   video {
     filter: var(--semantic-media-filter);
   }

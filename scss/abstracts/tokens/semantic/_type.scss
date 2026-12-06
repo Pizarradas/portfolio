@@ -16,12 +16,9 @@
     // muestras— es la mono. Un rol propio, no `mono` a secas, para que un tema
     // pueda devolverlas a la sans sin tocar el código de muestra.
     --semantic-font-family-label: var(--primitive-font-family-mono);
-    // La voz de la prosa larga: los párrafos de un caso, no la interfaz ni
-    // las entradillas de la home. EN PRUEBA (06/12/2026): solo la consume el
-    // caso 42DS, en `organisms/_case-42ds.scss`, para juzgar una serif
-    // editorial frente a la Inter antes de decidir nada en BRAND.md. Si se
-    // adopta, el resto de casos la leen de aquí; si no, se borra el rol y la
-    // familia (ver `FONT_FAMILIES` en scripts/site.config.mjs).
+    // La voz de la prosa larga: los párrafos de un caso y la biografía de la
+    // home, no la interfaz ni las entradillas. La consumen los seis casos
+    // (`organisms/_case-template.scss`) y `.org-about` (`organisms/_home.scss`).
     --semantic-font-family-prose: var(--primitive-font-family-serif);
 
     // Roles

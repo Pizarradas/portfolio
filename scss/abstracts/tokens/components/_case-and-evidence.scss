@@ -59,14 +59,15 @@
     // filetes de la ficha y de los encabezados no caían en la misma vertical.
     // `pad-survey` se resuelve contra el ancho del propio elemento, que en los
     // tres casos es el de la ventana: el tope lo pone el padding, no el ancho.
-    --component-case-opener-max-width: none;
     --component-case-opener-pad-block-start: var(--semantic-space-section);
     --component-case-opener-pad-block-end: var(--semantic-space-section-compact);
-    --component-case-opener-pad-inline: var(--semantic-pad-survey);
     --component-case-opener-title-size: var(--semantic-font-size-section);
     --component-case-opener-title-measure: var(--semantic-measure-title);
     --component-case-opener-lede-size: var(--semantic-font-size-lede);
+    --component-case-opener-max-width: none;
+    --component-case-opener-pad-inline: var(--semantic-pad-survey);
     --component-case-opener-accent: var(--semantic-color-primary);
+    --component-case-opener-plate: var(--primitive-color-white);
 
     // Caso 42DS. Aquí estaba el segundo de los tres topes inventados que
     // describe el comentario de arriba; se apuntó a `survey` y después resultó
@@ -131,7 +132,6 @@
 @layer syx.tokens {
   :root {
     --primitive-font-family-instrument: "Instrument Sans","Helvetica Neue",Arial,sans-serif;
-    --primitive-font-family-inter: "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     // Aquí se volvía a declarar `--primitive-font-family-mono` con otra pila,
     // y como este bloque va después de los primitivos ganaba él: la mono del
     // sistema la decidía un fichero de componentes. Se fue con el tema «ma»,
@@ -141,8 +141,8 @@
     --primitive-font-weight-semibold: 600;
     --primitive-font-weight-bold: 700;
     --semantic-font-family-display: var(--primitive-font-family-instrument);
-    --semantic-font-family-body: var(--primitive-font-family-inter);
-    --semantic-font-family-ui: var(--primitive-font-family-inter);
+    --semantic-font-family-body: var(--primitive-font-family-sans);
+    --semantic-font-family-ui: var(--primitive-font-family-sans);
     --semantic-font-family-code: var(--primitive-font-family-mono);
     --component-hero-title-font-family: var(--semantic-font-family-display);
     // Tema «ma»: los titulares de la home dejan de llevar sus propios números

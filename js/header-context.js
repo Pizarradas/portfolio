@@ -55,6 +55,10 @@
         bars.forEach((bar) => {
           if (covering.size) bar.dataset.over = 'dark';
           else delete bar.dataset.over;
+          // Sobre una banda azul la barra toma ese azul, no el navy.
+          const brand = [...covering].some((el) => el.classList.contains('syx-on-brand'));
+          if (brand) bar.dataset.ground = 'brand';
+          else delete bar.dataset.ground;
         });
       },
       { rootMargin: `-${h}px 0px -${Math.max(0, window.innerHeight - h - 1)}px 0px` }

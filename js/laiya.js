@@ -329,7 +329,7 @@
   // navegador tiene que desplazar la página para enseñar el foco; esto cubre
   // el caso que queda, el del elemento que ya estaba a la vista debajo de la
   // barra. Solo con `:focus-visible`: un clic de ratón no mueve nada.
-  const AVOID = '.org-capability-scan';
+  const AVOID = '.mol-fact-strip';
   const avoid = [...document.querySelectorAll(AVOID)];
   dock.style.setProperty('--laiya-lift', '0px');
   {
@@ -351,7 +351,9 @@
         // dos alturas de barra (en un móvil el mapa son seis filas apiladas),
         // subir taparía otra cosa —el botón del hero—; se queda donde está.
         const max = (bottom - top) * 2;
-        if (px > max) px = 0;
+        // El hueco entra en la cuenta: la franja de datos de la portada mide
+        // justo dos barras, y sin él se quedaba a un píxel de librarla.
+        if (px > max + pad) px = 0;
         // El foco de teclado. Aquí sí cuenta el solape horizontal: un enlace
         // enfocado a un lado de la barra no está tapado. El mismo tope de dos
         // alturas, por otra razón: si el elemento enfocado es mucho más alto
