@@ -8,7 +8,7 @@
 // mano. Ahora es un acto como los otros seis: la pregunta que abre el caso
 // arriba, la tarjeta de evidencia debajo, las dos a ancho de registro.
 @layer syx.utilities {
-  @media (max-width:560px) {
+  @include until($bp-md) {
     .org-card-comparison {
       grid-template-columns: 1fr;
     }
@@ -25,7 +25,7 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .org-card-comparison {
       grid-template-columns: 1fr 1fr;
     }

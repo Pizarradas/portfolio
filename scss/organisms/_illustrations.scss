@@ -69,7 +69,7 @@
     }
   }
 
-  @media(min-width:1200px) {
+  @include from($bp-xl) {
     .org-illustration-showcase {
       padding-left: var(--semantic-pad-content);
       padding-right: var(--semantic-pad-content);
@@ -152,7 +152,7 @@
     }
 
   }
-  @media(min-width:1200px) {
+  @include from($bp-xl) {
     .org-illustration-collage {
       grid-auto-rows: 9.5rem;
     }

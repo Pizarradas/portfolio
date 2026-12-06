@@ -227,12 +227,36 @@
 }
 
 @layer syx.molecules {
+  // Cada celda es un contenedor: su pie pregunta cuánto mide LA CELDA, no la
+  // ventana. Es el primer uso de las consultas de contenedor del sistema
+  // (`abstracts/_breakpoints.scss`) y el caso que las justifica: en la misma
+  // ventana conviven la celda grande del collage, de 400px, y las pequeñas,
+  // de 76. Ninguna media query distingue una de otra.
+  //
+  // Vale como contenedor porque su ancho lo fijan las pistas de la rejilla
+  // del collage, no su contenido.
   .mol-ill-collage {
     @include relative();
+    @include contain(ill-cell);
     margin: 0;
     min-width: 0;
     overflow: hidden;
     background: var(--semantic-color-surface);
+  }
+
+  // En una celda de menos de `$cq-xs` (139px) el título no cabe ni solo
+  // —«Newsletter» mide 98px— y se salía del pie. Ahí queda el número; el
+  // título sigue en el árbol de accesibilidad, recortado y no borrado, y la
+  // imagen ya lo lleva en su `alt`.
+  @include within($cq-xs, ill-cell) {
+    .mol-ill-collage figcaption b {
+      @include absolute();
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   // El apagado va detrás de `.js`, como el resto del sitio: sin script —o sin

@@ -2,6 +2,9 @@
 //
 // The codebase mixed 520 / 768 / 800 / 900 / 1002 / 1200 / 1280 / 1720 with no
 // rule about which meant what. These five are the only ones this system uses.
+// Since 06/12/2026 that is literally true: the last literal width queries
+// (560, 580, 600, 800, 850, 900, 1200) were folded into them, each to the
+// next breakpoint up, so a layout stacks a little sooner rather than later.
 // They are Sass variables, not custom properties, because media queries cannot
 // read custom properties.
 
@@ -11,14 +14,94 @@ $bp-lg: 62.625rem !default; // 1002px — small laptop (kept from the 42DS grid)
 $bp-xl: 80rem !default; // 1280px — desktop
 $bp-2xl: 107.5rem !default; // 1720px — large desktop, content stops widening
 
+// Sintaxis de rango (Media Queries 4) desde el 06/12/2026: `width >= a` y
+// `width < b` en lugar de `min-width` / `max-width`. No es cosmética:
+//
+//   - `until` restaba 1px a mano (`$bp - 0.0625rem`) para no pisar a `from`.
+//     Con zoom o con una pantalla de densidad fraccionaria existen anchos
+//     como 767,5px, que caían en el hueco entre los dos y no recibían
+//     ninguna de las dos reglas. `<` y `>=` son complementarios exactos.
+//   - `between` deja de necesitar dos condiciones y su propio píxel restado.
+//
+// Soporte: Chrome 104, Firefox 63, Safari 16.4.
 @mixin from($bp) {
-  @media (min-width: $bp) {
+  @media (width >= #{$bp}) {
     @content;
   }
 }
 
 @mixin until($bp) {
-  @media (max-width: ($bp - 0.0625rem)) {
+  @media (width < #{$bp}) {
+    @content;
+  }
+}
+
+// Un tramo: desde `$from` incluido hasta `$until` sin incluir.
+//
+// @example
+//   @include between($bp-md, $bp-xl) { … }   // 768 ≤ ancho < 1280
+@mixin between($from, $until) {
+  @media (#{$from} <= width < #{$until}) {
+    @content;
+  }
+}
+
+// ── Consultas de contenedor ────────────────────────────────────────────────
+//
+// Los cinco breakpoints de arriba responden a una pregunta: ¿cuánto mide la
+// VENTANA? Sirven para la maqueta de página —cuántas columnas, qué registro—.
+//
+// Un componente casi nunca quiere saber eso. Quiere saber cuánto sitio le han
+// dado A ÉL: la misma tarjeta vive en una columna de 300px y en una de 900 en
+// la misma ventana, y con una media query hay que adivinar el ancho de la
+// columna a partir del de la ventana. De ahí salieron los umbrales sueltos
+// —560, 580, 600, 800, 850, 900— que este sistema tuvo que recoger.
+//
+// La regla desde ahora:
+//
+//   maqueta de página      →  from / until / between con `$bp-*`
+//   interior de un bloque  →  contain + within / beyond con `$cq-*`
+//
+// Los umbrales de contenedor salen de las escalas de PROPORTIONS, no de un
+// número medido a ojo: los estrechos de `E(n) = √φⁿ` (§4) y los anchos de los
+// registros `W(n) = 34 × √φⁿ` (§6.1).
+$cq-xs: 8.719rem !default; //  139px — E(9): una celda, una miniatura
+$cq-sm: 21.01rem !default; //  336px — W(−2): una tarjeta estrecha
+$cq-md: 34rem !default; //  544px — W(0): una columna de texto
+$cq-lg: 55rem !default; //  880px — W(2): el registro `read`
+
+// Declara el elemento como contenedor de tamaño en el eje horizontal.
+//
+// Cuidado con dónde se pone: un contenedor no puede tomar su ancho de su
+// contenido (es lo que significa «contención»). Vale en cualquier cosa cuyo
+// ancho venga de fuera —un bloque, una celda de rejilla con pistas definidas—
+// y rompe en lo que se ajusta a su contenido: un `inline-block`, un hijo flex
+// sin base, una pista `auto`.
+//
+// @example
+//   .mol-card { @include contain(card); }
+@mixin contain($name: null) {
+  container-type: inline-size;
+
+  @if $name {
+    container-name: $name;
+  }
+}
+
+// El contenedor mide menos de `$size`.
+//
+// @example
+//   @include within($cq-xs) { .mol-card__title { … } }
+//   @include within($cq-md, card) { … }      // contra un contenedor con nombre
+@mixin within($size, $name: null) {
+  @container #{$name} (width < #{$size}) {
+    @content;
+  }
+}
+
+// El contenedor mide `$size` o más.
+@mixin beyond($size, $name: null) {
+  @container #{$name} (width >= #{$size}) {
     @content;
   }
 }
@@ -72,7 +155,7 @@ $bp-2xl: 107.5rem !default; // 1720px — large desktop, content stops widening
 //     .atom-text-link:hover { border-bottom-color: currentColor; }
 //   }
 @mixin pointer {
-  @media (hover: hover) and (pointer: fine) and (min-width: $bp-lg) {
+  @media (hover: hover) and (pointer: fine) and (width >= #{$bp-lg}) {
     @content;
   }
 }

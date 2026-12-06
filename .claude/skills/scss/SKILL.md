@@ -71,13 +71,37 @@ la migración entera.
 **Breakpoints** — los cinco del sistema:
 
 ```scss
-@include from($bp-md)    // ≥ 768px        $bp-sm 480 · $bp-md 768
-@include until($bp-sm)   // < 480px        $bp-lg 1002 · $bp-xl 1280 · $bp-2xl 1720
+@include from($bp-md)             // ancho ≥ 768px     $bp-sm 480 · $bp-md 768
+@include until($bp-sm)            // ancho < 480px     $bp-lg 1002 · $bp-xl 1280
+@include between($bp-md, $bp-xl)  // 768 ≤ ancho < 1280              $bp-2xl 1720
 @include reduced-motion
 ```
 
-Un valor fuera de esa lista se escribe como `@media` literal y se marca para
-normalizar. Quedan dos pendientes: 850 y 1200 (el de 520 se retiró).
+Compilan a sintaxis de rango (`width >= 48rem`, `width < 30rem`): `from` y
+`until` son complementarios exactos, sin píxel restado a mano.
+
+**No queda ningún `@media` de ancho literal** (06/12/2026: los de 560, 580,
+600, 800, 850, 900 y 1200 se plegaron a los cinco). Un ancho nuevo no se
+escribe como literal «para normalizar luego»: o es uno de los cinco, o no es
+un breakpoint de ventana.
+
+**Ventana o contenedor** — la pregunta decide la herramienta:
+
+| El bloque quiere saber… | Se usa |
+|---|---|
+| cuánto mide la ventana (maqueta de página, registros, columnas) | `from` / `until` / `between` con `$bp-*` |
+| cuánto sitio le han dado a él (interior de un componente) | `contain` + `within` / `beyond` con `$cq-*` |
+
+```scss
+.mol-card { @include contain(card); }          // declara el contenedor
+@include within($cq-xs, card) { .mol-card b { … } }   // contenedor < 139px
+```
+
+`$cq-xs 139 · $cq-sm 336 · $cq-md 544 · $cq-lg 880`, de las escalas de
+`PROPORTIONS.md`. Un contenedor no puede tomar su ancho de su contenido: vale
+en un bloque o en una celda de rejilla con pistas definidas, no en un
+`inline-block` ni en una pista `auto`. Primer uso: los pies del collage
+(`molecules/_illustrations.scss`).
 
 **Columnas** — un reparto en dos columnas no se escribe con `fr` a ojo: se
 cuentan columnas de la rejilla de 12 con `grid-span($n)` y

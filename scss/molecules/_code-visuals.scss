@@ -61,7 +61,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:850px) {
+  @include until($bp-lg) {
     .mol-token-flow {
       grid-template-columns: 1fr;
     }
@@ -72,7 +72,7 @@
     }
 
   }
-  @media(max-width:600px) {
+  @include until($bp-md) {
     .mol-token-flow {
       font-size: .6rem;
     }
@@ -254,7 +254,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:850px) {
+  @include until($bp-lg) {
     .mol-form-system {
       grid-template-columns: 1fr;
     }
@@ -315,7 +315,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:850px) {
+  @include until($bp-lg) {
     .mol-nav-system a {
       display: none;
     }
@@ -384,7 +384,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:600px) {
+  @include until($bp-md) {
     .mol-anatomy-card {
       grid-template-columns: 1fr;
     }
@@ -410,7 +410,7 @@
   // de contenido— que es lo que se está anotando. Su pareja real es el bloque
   // `max-width:600` de arriba; lo único que no estaba allí es el padding
   // reducido del contenido, que baja aquí.
-  @media(max-width:600px) {
+  @include until($bp-md) {
     .mol-anatomy-card__content {
       padding: 1.2rem;
     }
@@ -545,7 +545,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:900px) {
+  @include until($bp-lg) {
     .mol-token-lab__header {
       align-items: flex-start;
       flex-direction: column;
@@ -556,7 +556,7 @@
     }
 
   }
-  @media(max-width:600px) {
+  @include until($bp-md) {
     .mol-token-lab__switcher {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -583,13 +583,13 @@
 // como un bloque de 2×2 al 40 % del ancho y colgando debajo del titular, en vez
 // de como una fila de cuatro botones a la derecha, alineados con su línea base.
 @layer syx.utilities {
-  @media (min-width:768px) and (max-width:1199px) {
+  @include between($bp-md, $bp-xl) {
     .mol-token-lab__stage {
       grid-template-columns: .65fr 1.35fr;
     }
 
   }
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .mol-token-lab__stage {
       grid-template-columns: .65fr 1.35fr;
     }
@@ -791,7 +791,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:900px) {
+  @include until($bp-lg) {
     .mol-grid-lab__header {
       align-items: flex-start;
       flex-direction: column;
@@ -802,7 +802,7 @@
     }
 
   }
-  @media(max-width:600px) {
+  @include until($bp-md) {
     .mol-grid-lab__switcher {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -830,13 +830,13 @@
 // selector de breakpoint clavados en su composición de móvil a cualquier ancho.
 // Las métricas sí volvían a cuatro columnas por el `min-width` de abajo.
 @layer syx.utilities {
-  @media (min-width:768px) and (max-width:1199px) {
+  @include between($bp-md, $bp-xl) {
     .mol-grid-lab__metrics {
       grid-template-columns: repeat(4,1fr);
     }
 
   }
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .mol-grid-lab__metrics {
       grid-template-columns: repeat(4,1fr);
     }
@@ -927,13 +927,13 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:900px) {
+  @include until($bp-lg) {
     .mol-token-groups {
       grid-template-columns: 1fr 1fr;
     }
 
   }
-  @media(max-width:600px) {
+  @include until($bp-md) {
     .mol-token-groups {
       grid-template-columns: 1fr;
     }
@@ -947,13 +947,13 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:768px) and (max-width:1199px) {
+  @include between($bp-md, $bp-xl) {
     .mol-token-groups {
       grid-template-columns: repeat(3,1fr);
     }
 
   }
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .mol-token-groups {
       grid-template-columns: repeat(3,1fr);
     }
@@ -1096,7 +1096,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:600px) {
+  @include until($bp-md) {
     .mol-grid-columns {
       min-height: 31rem;
     }

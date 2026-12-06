@@ -169,7 +169,7 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .org-architecture-atlas {    }
 
     .org-architecture-atlas>* {
@@ -273,7 +273,7 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .org-operating-model {    }
 
     .org-operating-model>* {
@@ -302,7 +302,7 @@
     animation-delay: .24s;
   }
 
-  @media(max-width:850px) {
+  @include until($bp-lg) {
     .org-code-gallery {
       grid-template-columns: 1fr;
     }
@@ -335,13 +335,13 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:768px) and (max-width:1199px) {
+  @include between($bp-md, $bp-xl) {
     .org-code-gallery {
       grid-template-columns: 1fr 1fr;
     }
 
   }
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .org-code-gallery {
       grid-template-columns: 1fr 1fr;
     }
@@ -408,7 +408,7 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .org-header-system {    }
 
     // La única sección de la página en el registro `showcase`, y por la misma
@@ -477,7 +477,7 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .org-foundation-showcase {    }
 
     .org-foundation-showcase>* {

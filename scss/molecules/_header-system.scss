@@ -110,7 +110,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:850px) {
+  @include until($bp-lg) {
     .mol-header-architecture__brands {
       grid-template-columns: 1fr;
     }
@@ -128,7 +128,7 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .mol-header-architecture__brands {
       grid-template-columns: 1fr 1fr;
     }
@@ -276,7 +276,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:560px) {
+  @include until($bp-md) {
     .mol-brand-header__bar nav {
       display: none;
     }
@@ -343,13 +343,13 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:850px) {
+  @include until($bp-lg) {
     .mol-header-rule-strip {
       grid-template-columns: 1fr 1fr;
     }
 
   }
-  @media(max-width:560px) {
+  @include until($bp-md) {
     .mol-header-rule-strip {
       grid-template-columns: 1fr;
     }
@@ -360,7 +360,7 @@
 // viene detrás la tira volvía a cuatro columnas en pantalla grande, así que
 // esta solo hacía daño entre 851 y 1199: dos columnas donde caben cuatro.
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .mol-header-rule-strip {
       grid-template-columns: repeat(4,1fr);
     }

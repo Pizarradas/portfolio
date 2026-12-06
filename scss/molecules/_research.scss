@@ -37,13 +37,13 @@
 
 }
 @layer syx.utilities {
-  @media (max-width:900px) {
+  @include until($bp-lg) {
     .mol-stat-strip {
       grid-template-columns: 1fr 1fr;
     }
 
   }
-  @media (max-width:560px) {
+  @include until($bp-md) {
     .mol-stat-strip {
       grid-template-columns: 1fr;
     }
@@ -107,7 +107,7 @@
 
 }
 @layer syx.utilities {
-  @media (max-width:560px) {
+  @include until($bp-md) {
     .mol-chart-card__head {
       flex-direction: column;
     }
@@ -326,7 +326,7 @@
     }
 
   }
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .mol-research-model__criteria {
       grid-template-columns: repeat(3,1fr);
     }

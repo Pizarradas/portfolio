@@ -33,13 +33,13 @@
 
 }
 @layer syx.utilities {
-  @media (max-width: 900px) {
+  @include until($bp-lg) {
     .mol-case-facts {
       grid-template-columns: 1fr 1fr;
     }
 
   }
-  @media (max-width: 600px) {
+  @include until($bp-md) {
     .mol-case-facts {
       grid-template-columns: 1fr;
     }
@@ -169,7 +169,7 @@
 
 }
 @layer syx.utilities {
-  @media (max-width: 600px) {
+  @include until($bp-md) {
     .org-case-next {
       grid-template-columns: 1fr;
     }

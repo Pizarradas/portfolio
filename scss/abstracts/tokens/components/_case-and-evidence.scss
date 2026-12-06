@@ -105,14 +105,14 @@
     }
 
   }
-  @media (min-width:768px) and (max-width:1199px) {
+  @include between($bp-md, $bp-xl) {
     :root {
       --semantic-space-case-inline: clamp(2rem,4vw,3.5rem);
       --semantic-space-case-block: clamp(5rem,8vw,7rem);
     }
 
   }
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     :root {
       --semantic-space-case-inline: clamp(2.5rem,3vw,5rem);
       --semantic-space-case-block: clamp(6rem,8vw,9rem);

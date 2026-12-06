@@ -164,7 +164,7 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .mol-foundation-map {
       grid-template-columns: repeat(5,1fr);
     }
@@ -244,13 +244,13 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:900px) {
+  @include until($bp-lg) {
     .mol-brand-tree__branches {
       grid-template-columns: 1fr 1fr;
     }
 
   }
-  @media(max-width:580px) {
+  @include until($bp-md) {
     .mol-brand-tree__branches {
       grid-template-columns: 1fr;
     }
@@ -292,7 +292,7 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .mol-brand-tree__branches {
       grid-template-columns: repeat(5,1fr);
     }
@@ -329,13 +329,13 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:900px) {
+  @include until($bp-lg) {
     .mol-targets {
       grid-template-columns: 1fr 1fr;
     }
 
   }
-  @media(max-width:580px) {
+  @include until($bp-md) {
     .mol-targets {
       grid-template-columns: 1fr;
     }
@@ -349,7 +349,7 @@
 
 }
 @layer syx.utilities {
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .mol-targets {
       grid-template-columns: repeat(4,1fr);
     }
@@ -391,7 +391,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:900px) {
+  @include until($bp-lg) {
     .mol-pipeline {
       grid-template-columns: 1fr;
     }
@@ -487,7 +487,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:800px) {
+  @include until($bp-lg) {
     .mol-inventory-visual__summary {
       grid-template-columns: 1fr;
     }
@@ -710,7 +710,7 @@
 
 }
 @layer syx.utilities {
-  @media(max-width:800px) {
+  @include until($bp-lg) {
     .mol-ai-layers__layer {
       grid-template-columns: 1fr;
     }

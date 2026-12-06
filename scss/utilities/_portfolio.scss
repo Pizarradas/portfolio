@@ -523,7 +523,7 @@
 
   }
 
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     // `border-top` y `padding-top: 1.5rem` venían de aquí: en la retícula de
     // registro (`.org-work .mol-project-card`, fondo del color del borde) ese
     // relleno se veía como una franja gris de 24px sobre la tarjeta destacada
@@ -598,7 +598,7 @@
     }
   }
 
-  @media (min-width: 1200px) {
+  @include from($bp-xl) {
     .mol-section-heading {
       margin-bottom: var(--semantic-space-section-compact);
     }
@@ -637,14 +637,14 @@
   // hacen falta tramos, ni la excepción del español. Y la portada mide lo que
   // mide su contenido: lo que queda de pantalla lo ocupa el índice de los
   // registros, que es lo que BRAND.md §1 pide en el primer scroll.
-  @media (min-width:768px) and (max-width:1199px) {
+  @include between($bp-md, $bp-xl) {
     .org-hero__footer {
       grid-template-columns: minmax(0,34rem) auto;
       gap: var(--semantic-space-component-xl);
     }
 
   }
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .org-hero__footer {
       grid-template-columns: minmax(0,38rem) auto;
       gap: var(--semantic-grid-gap);
@@ -700,20 +700,20 @@
   }
 
 
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .org-coded-hero {
       padding: clamp(2rem,4vw,4rem);
     }
 
   }
-  @media (min-width:768px) and (max-width:1199px) {
+  @include between($bp-md, $bp-xl) {
     .org-project-grid {
       grid-template-columns: 1fr 1fr;
       gap: 1.5rem;
     }
 
   }
-  @media (min-width:1200px) {
+  @include from($bp-xl) {
     .org-project-grid {
       grid-template-columns: 1fr 1fr;
       gap: clamp(2rem,3vw,3.5rem);
