@@ -254,6 +254,12 @@ paleta.
   pieza del sitio con ese registro. Las frases del bocadillo
   siguen §3: secas, cortas, sin exclamaciones ni preguntas, y solo con cifras
   que ya están en la página.
+  Como objeto 3D (06/12/2026 en adelante, valores en `LAMP`, `PUSH`, `SPIN` y
+  `ENTER` de `js/cover-head.js`): la luz principal se desplaza con el puntero
+  y mueve las sombras; se acerca a la cámara con el puntero encima y más al
+  mantenerla pulsada; el arrastre inclina además de girar, sigue con inercia
+  al soltarla y vuelve con un muelle; y al relevar a la imagen hace una
+  entrada, una sola vez. Sin zoom con la rueda ni órbita de cámara.
   Nada se mueve por su cuenta de forma continua. La trama responde al
   puntero (los puntos cercanos crecen) y, mientras la cabeza está despierta,
   lleva una onda lenta que sale de ella hacia fuera; cuando la cabeza se

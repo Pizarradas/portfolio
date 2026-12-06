@@ -170,6 +170,22 @@ const BOW = { head: 0.26, eyes: 0.14 };
 // la pausa entre uno y otro y `hold` lo que dura una mirada o un ladeo antes
 // de volver (ms, mínimo y máximo); el resto, cuánto se mueve cada cosa.
 const FIDGET = { every: [3000, 6000], hold: [600, 1500], eyes: 0.09, yaw: 0.05, tilt: 0.035, brow: 0.3 };
+// Lo que la hace un objeto y no un vídeo.
+// `LAMP`: cuánto se desplaza la luz principal con el puntero (unidades de la
+// escena, a los lados y en vertical); las sombras de cejas, nariz y gafas se
+// mueven con ella.
+const LAMP = { x: 9, y: 5 };
+// `PUSH`: cuánto se acerca a la cámara (unidades; la cámara está a 14,5) con
+// el puntero encima y al mantenerla pulsada, mientras bizquea.
+const PUSH = { near: 0.3, press: 1.3 };
+// `SPIN`: el arrastre. `px` son los píxeles por radián a los lados y en
+// vertical y `tip` el tope de la inclinación. Al soltarla sigue girando con
+// la velocidad que llevaba (`max`, rad/s) y se frena (`drag`); por debajo de
+// `slow` un muelle (`pull`, `damp`) la devuelve a su sitio con un rebote.
+const SPIN = { px: [160, 240], tip: 0.42, max: 16, drag: 2.4, slow: 2.6, pull: 46, damp: 7.5 };
+// `ENTER`: la entrada, una vez, al relevar a la imagen: se echa atrás y a un
+// lado (`turn`, `back`) y vuelve al frente pasándose un poco. `time` en s.
+const ENTER = { time: 1.5, turn: 0.55, back: 1.6, wind: 0.22 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 async function model(url) {
@@ -599,6 +615,7 @@ async function start() {
     l.position.set(x, y, z);
     l.target.position.set(0, 1.2, 0);
     lights.add(l, l.target);
+    l.userData.at = [x, y, z];
     if (shadow) {
       l.castShadow = true;
       l.shadow.mapSize.set(2048, 2048);
@@ -612,8 +629,9 @@ async function start() {
       l.shadow.normalBias = 0.02;
       l.shadow.radius = shadow;
     }
+    return l;
   };
-  light(0xfff1e2, LIGHT.key, -11, 15, 9, 5);
+  const key = light(0xfff1e2, LIGHT.key, -11, 15, 9, 5);
   light(0xffffff, LIGHT.fill, 13, 2, 10);
   light(0xffffff, LIGHT.front, 0, 0.5, 19.7);
   light(0xcfdcff, LIGHT.rim, 9, 6, -10);
@@ -624,6 +642,7 @@ async function start() {
 
   const { pose, neck, eyes, lids, brows } = build(T, file, envMap);
   scene.add(pose);
+  const depth = pose.position.z;
 
   /* ----------------------------------------------------------- movimiento */
 
@@ -632,8 +651,16 @@ async function start() {
   // `gaze` es adónde miran los ojos, medido desde la cámara: en reposo, a
   // quien mira la página. `lid` y `brow` son la expresión: 0 es la del modelo.
   // `mood` es la expresión del momento (ver MOOD) y se suma a todo lo demás.
-  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, cross: 0, bow: 0, sway: 0, lean: 0 };
-  const want = { yaw: 0, pitch: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, bow: 0, sway: 0, lean: 0 };
+  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, tip: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, cross: 0, bow: 0, sway: 0, lean: 0, lx: 0, ly: 0, push: 0 };
+  const want = { yaw: 0, pitch: 0, drag: 0, tip: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, bow: 0, sway: 0, lean: 0, lx: 0, ly: 0, push: 0 };
+  // La velocidad del giro a mano (rad/s) en cada eje: con ella sigue girando
+  // al soltarla. `coasting` es ese rato, antes de que el muelle la recoja.
+  const spin = { x: 0, y: 0 };
+  let coasting = false;
+  // El puntero está encima de la cabeza.
+  let over = false;
+  // La entrada: desde cuándo (ms), o -1 si no hay.
+  let enterAt = -1;
   // Lo que suma el microgesto en curso: mirada, giro, ladeo y cejas.
   const idle = { gx: 0, gy: 0, sway: 0, lean: 0, brow: 0 };
   const base = { lid: 0, brow: 0 };
@@ -666,16 +693,40 @@ async function start() {
     want.skew = mood.skew;
     want.nod = mood.nod;
     want.tilt = mood.tilt;
-    for (const key of ['yaw', 'pitch', 'drag', 'lid', 'brow', 'skew', 'nod', 'tilt', 'bow', 'sway', 'lean']) {
+    for (const key of ['yaw', 'pitch', 'lid', 'brow', 'skew', 'nod', 'tilt', 'bow', 'sway', 'lean', 'lx', 'ly', 'push']) {
       const d = want[key] - now[key];
-      now[key] += d * (key === 'drag' && dragging ? 1 : k);
+      now[key] += d * k;
       if (Math.abs(d) > 0.0006) moving = true;
     }
+    // El giro a mano. Cogida, va donde la llevan; suelta, primero sigue con
+    // la velocidad que llevaba y luego un muelle la devuelve al frente.
+    if (dragging) {
+      now.drag = want.drag;
+      now.tip = want.tip;
+    } else {
+      if (coasting) {
+        now.drag += spin.x * dt;
+        spin.x *= Math.exp(-dt * SPIN.drag);
+        if (Math.abs(spin.x) < SPIN.slow) {
+          coasting = false;
+          // La vuelta más corta: pasada media vuelta, la termina.
+          now.drag = ((((now.drag + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+        }
+      } else {
+        spin.x += (-SPIN.pull * now.drag - SPIN.damp * spin.x) * dt;
+        now.drag += spin.x * dt;
+      }
+      spin.y += (-SPIN.pull * now.tip - SPIN.damp * spin.y) * dt;
+      now.tip += spin.y * dt;
+      if (coasting || Math.abs(now.drag) + Math.abs(now.tip) > 0.0006 || Math.abs(spin.x) + Math.abs(spin.y) > 0.004) moving = true;
+      else now.drag = now.tip = spin.x = spin.y = 0;
+    }
+    const loose = dragging || coasting;
     // Los ojos ponen lo que le falta a la cabeza para llegar a la mirada, hasta
     // donde dan de sí.
     // Mientras se la gira a mano mira al frente: la mirada no persigue nada.
-    const ex = dragging || asleep ? 0 : clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]) + idle.gx;
-    const ey = dragging || asleep ? 0 : clamp(gaze.y - now.pitch + now.bow * (BOW.eyes / BOW.head), -LIMIT.eye[1], LIMIT.eye[1]) + idle.gy;
+    const ex = loose || asleep ? 0 : clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]) + idle.gx;
+    const ey = loose || asleep ? 0 : clamp(gaze.y - now.pitch + now.bow * (BOW.eyes / BOW.head), -LIMIT.eye[1], LIMIT.eye[1]) + idle.gy;
     if (Math.abs(ex - now.ex) + Math.abs(ey - now.ey) > 0.0006) moving = true;
     now.ex += (ex - now.ex) * ke;
     now.ey += (ey - now.ey) * ke;
@@ -726,7 +777,30 @@ async function start() {
       }
     }
 
-    neck.rotation.set(now.pitch + now.nod + now.bow + nodded, now.yaw + now.drag + now.sway + shaken, now.tilt + now.lean);
+    // La entrada: coge impulso hacia atrás y a un lado y vuelve pasándose.
+    let turnIn = 0;
+    let backIn = 0;
+    if (enterAt >= 0) {
+      const p = (t - enterAt) / 1000 / ENTER.time;
+      if (p >= 1) enterAt = -1;
+      else {
+        const wind = clamp(p / ENTER.wind, 0, 1);
+        const q = clamp((p - ENTER.wind) / (1 - ENTER.wind), 0, 1) - 1;
+        // Vuelta con rebote (easeOutBack): pasa de largo y se asienta.
+        const home = 1 + 2.4 * q * q * q + 1.4 * q * q;
+        const away = wind * wind * (3 - 2 * wind) * (1 - home);
+        turnIn = -away * ENTER.turn;
+        backIn = -away * ENTER.back;
+        moving = true;
+      }
+    }
+
+    want.push = asleep ? 0 : (over ? PUSH.near : 0) + now.cross * PUSH.press;
+    pose.position.z = depth + now.push + backIn;
+    const [kx, ky, kz] = key.userData.at;
+    key.position.set(kx + now.lx * LAMP.x, ky - now.ly * LAMP.y, kz);
+
+    neck.rotation.set(now.pitch + now.nod + now.bow + nodded + now.tip, now.yaw + now.drag + now.sway + shaken + turnIn, now.tilt + now.lean);
     for (const e of eyes) {
       const side = now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1);
       e.outer.rotation.set(now.ey + now.cross * CROSS.down, side - e.out * now.cross * CROSS.turn, 0);
@@ -905,13 +979,17 @@ async function start() {
     want.yaw = clamp(dx * 0.85 - REST_YAW * 0.55, LIMIT.yaw[0], LIMIT.yaw[1]);
     want.pitch = clamp(dy * 0.32, LIMIT.pitch[0], LIMIT.pitch[1]);
     base.brow = clamp(-dy * 1.6, -0.35, 1);
+    want.lx = clamp(dx, -1, 1);
+    want.ly = clamp(dy, -1, 1);
+    over = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < r.width * 0.42;
     wake();
   };
   const rest = () => {
     if (dragging) return;
     away = true;
+    over = false;
     gaze.x = gaze.y = 0;
-    want.yaw = want.pitch = base.brow = 0;
+    want.yaw = want.pitch = base.brow = want.lx = want.ly = 0;
     wake();
   };
   window.addEventListener('pointermove', look, { passive: true });
@@ -956,6 +1034,8 @@ async function start() {
   // Arrastrar para girarla. Al soltar vuelve sola y dice algo, según lo que
   // le hayan hecho: un toque, un giro, una vuelta entera o varias.
   let grabX = 0;
+  let grabY = 0;
+  let movedAt = 0;
   let turned = 0;
   let pokes = [];
   canvas.addEventListener('pointerdown', e => {
@@ -963,7 +1043,13 @@ async function start() {
     dragging = true;
     turned = 0;
     heldAt = performance.now();
-    grabX = e.clientX - now.drag * 160;
+    coasting = false;
+    spin.x = spin.y = 0;
+    want.drag = now.drag;
+    want.tip = now.tip;
+    grabX = e.clientX - now.drag * SPIN.px[0];
+    grabY = e.clientY - now.tip * SPIN.px[1];
+    movedAt = performance.now();
     canvas.setPointerCapture(e.pointerId);
     stage.dataset.grab = '';
     quiet();
@@ -973,8 +1059,17 @@ async function start() {
   });
   canvas.addEventListener('pointermove', e => {
     if (!dragging) return;
-    want.drag = (e.clientX - grabX) / 160;
-    turned = Math.max(turned, Math.abs(want.drag));
+    const drag = (e.clientX - grabX) / SPIN.px[0];
+    // La inclinación tiene tope, y llega a él frenando, no de golpe.
+    const tip = SPIN.tip * Math.tanh((e.clientY - grabY) / SPIN.px[1] / SPIN.tip);
+    const t = performance.now();
+    const dt = Math.max(0.008, (t - movedAt) / 1000);
+    spin.x += ((drag - want.drag) / dt - spin.x) * 0.5;
+    spin.y += ((tip - want.tip) / dt - spin.y) * 0.5;
+    movedAt = t;
+    want.drag = drag;
+    want.tip = tip;
+    turned = Math.max(turned, Math.abs(want.drag), Math.abs(want.tip) * 2);
     // En cuanto la giran deja de bizquear.
     if (turned > 0.12 && heldAt >= 0) {
       heldAt = -1;
@@ -989,12 +1084,18 @@ async function start() {
     heldAt = -1;
     stir();
     delete stage.dataset.grab;
-    // La vuelta más corta: si ha dado más de media vuelta, termina la vuelta.
-    now.drag = ((((now.drag + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
-    want.drag = 0;
+    const t = performance.now();
+    // Soltada en parado no lleva impulso; lanzada, sigue girando y lo que le
+    // queda por girar cuenta para el mareo.
+    if (t - movedAt > 90) spin.x = spin.y = 0;
+    spin.x = clamp(spin.x, -SPIN.max, SPIN.max);
+    spin.y = clamp(spin.y, -4, 4);
+    coasting = Math.abs(spin.x) > SPIN.slow;
+    if (coasting) turned += Math.abs(spin.x) / SPIN.drag;
+    else now.drag = ((((now.drag + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    want.drag = want.tip = 0;
     blink();
 
-    const t = performance.now();
     if (turned > 9) {
       feel('dizzy', 2600);
       say('dizzy');
@@ -1051,6 +1152,12 @@ async function start() {
   // parpadea.
   requestAnimationFrame(() => {
     stage.dataset.live = '';
+    // La entrada solo con la portada a la vista y arriba del todo.
+    if (visible && window.scrollY < 40) {
+      enterAt = performance.now();
+      blink();
+      wake();
+    }
   });
 }
 
