@@ -242,8 +242,11 @@ paleta.
   Con puntero y WebGL, `js/cover-head.js` releva la imagen por el mismo modelo
   en 3D: mira hacia el puntero —cabeza, ojos, párpados y cejas— y se deja
   girar. Detrás lleva un resplandor fijo y un campo de partículas muy tenue.
-  Tiene expresiones (sorpresa, escepticismo, enfado, mareo, sueño) y contesta
-  con un bocadillo cuando se la pincha o se la gira. Las frases del bocadillo
+  Tiene expresiones (sorpresa, escepticismo, enfado, mareo, sueño), bizquea
+  hacia la nariz si se la mantiene pulsada y contesta con un bocadillo cuando
+  se la pincha o se la gira. El bocadillo es un globo de tebeo de los ochenta
+  —papel blanco, contorno y sombra dura en navy, mayúsculas— y es la única
+  pieza del sitio con ese registro. Las frases del bocadillo
   siguen §3: secas, cortas, sin exclamaciones ni preguntas, y solo con cifras
   que ya están en la página.
   Nada se mueve por su cuenta de forma continua: parpadea cuando cambia la

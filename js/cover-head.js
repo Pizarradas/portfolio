@@ -21,6 +21,7 @@
  *     quieta hasta que el puntero la despierta.
  *   - En pantallas estrechas no hay cabeza: el SCSS oculta el escenario y el
  *     marcado no pide la imagen. Aquí se comprueba que el escenario se ve.
+ *   - Si la mantienen pulsada sin girarla, bizquea hacia la nariz.
  *   - Al pincharla o girarla contesta con un bocadillo. Es un guiño, no
  *     contenido: va con `aria-hidden` y no dice nada que no esté en la página.
  *   - Todo se pide con la página ya cargada y en reposo: three.js (el mismo
@@ -66,7 +67,17 @@ const LIMIT = { yaw: [-1.15, 0.5], pitch: [-0.3, 0.38], eye: [0.36, 0.24, 0.72] 
 // La cara: cuánto cierra el párpado en un parpadeo y cuánto se abre de
 // sorpresa (radianes sobre su eje; poco, o las pestañas se esconden), lo que dura el parpadeo y lo que suben
 // las cejas (unidades del modelo; la cabeza mide unas tres).
-const FACE = { blink: 1.25, cover: 0.45, wide: -0.05, blinkTime: 0.2, brow: 0.085 };
+const FACE = { blink: 1.25, wide: -0.05, blinkTime: 0.2, brow: 0.085 };
+// El párpado cerrado. El del modelo es un casquete corto: al bajar del todo
+// deja el ojo al aire por arriba. Detrás de él va una piel lisa, un trozo de
+// esfera sobre el centro del ojo, que baja con él. `reach` es cuánto se
+// extiende hacia atrás (radianes; algo más que el cierre mayor), `under` lo que
+// se mete bajo el párpado y `gap` lo que se separa de la córnea.
+const SHELL = { reach: 1.55, under: 0.3, gap: 0.012 };
+// Bizqueo: al mantenerla pulsada sin girarla, los ojos se van hacia el puente
+// de la nariz. `after` y `time` son la espera y lo que tarda en bizquear del
+// todo (ms); `turn` y `down`, lo que gira cada ojo hacia dentro y hacia abajo.
+const CROSS = { after: 350, time: 2200, turn: 0.4, down: 0.07 };
 // El acabado de cada material. El color y la rugosidad base salen del .blend;
 // esto añade lo que allí hace Cycles solo: el barniz del pelo, la humedad del
 // ojo, el reflejo de las gafas. `tint` corrige el color donde el resultado se
@@ -91,8 +102,9 @@ const MOOD = {
   sceptical: { lid: 0.12, brow: 0.25, skew: 0.75, nod: 0, tilt: 0.06 },
   annoyed: { lid: 0.3, brow: -0.6, skew: 0, nod: 0.06, tilt: 0 },
   dizzy: { lid: 0.42, brow: 0.2, skew: -0.6, nod: 0.05, tilt: -0.1 },
+  squint: { lid: 0.1, brow: -0.45, skew: 0, nod: 0.05, tilt: 0 },
   drowsy: { lid: 0.5, brow: -0.2, skew: 0, nod: 0.1, tilt: 0.04 },
-  asleep: { lid: FACE.blink, brow: -0.3, skew: 0, nod: 0.3, tilt: 0.13 },
+  asleep: { lid: 1.42, brow: -0.3, skew: 0, nod: 0.3, tilt: 0.13 },
 };
 // Segundos sin que nadie haga nada: primero se le caen los párpados, luego
 // se duerme.
@@ -119,6 +131,7 @@ const SAY = {
     dizzy: ['That is enough QA for one head.'],
     wake: ['I was awake. I was reviewing tokens.', 'Resting state. It is in the spec.'],
     annoyed: ['This is not the contact button.', 'Still me. Try the work section.'],
+    cross: ['That is a long press. There is no context menu.', 'I can see my own nose now. Thank you.', 'Long press detected. Nothing is mapped to it.'],
     asleep: ['Zzz'],
   },
   es: {
@@ -138,6 +151,7 @@ const SAY = {
     dizzy: ['Suficiente QA para una sola cabeza.'],
     wake: ['Estaba despierto. Repasaba tokens.', 'Estado de reposo. Está en la especificación.'],
     annoyed: ['Este no es el botón de contacto.', 'Sigo siendo yo. Prueba con los proyectos.'],
+    cross: ['Eso es una pulsación larga. No hay menú contextual.', 'Ya me veo la nariz. Gracias.', 'Pulsación larga detectada. No tiene nada asignado.'],
     asleep: ['Zzz'],
   },
 };
@@ -240,6 +254,7 @@ function build(T, file, envMap) {
   const eyes = [];
   const lids = [];
   const brows = [];
+  const bulge = {};
   for (const side of ['L', 'R']) {
     const p = head.pivots[side];
     if (!p) continue;
@@ -251,11 +266,6 @@ function build(T, file, envMap) {
       const [ax, ay, az] = head.lidAxis[side];
       const len = Math.hypot(ax, ay, az) || 1;
       lid.axis = { x: ax / len, y: ay / len, z: az / len };
-      // El párpado del modelo es un casquete corto: al cerrarse del todo
-      // dejaría el ojo al aire por arriba. Una copia un pelo más pequeña lo
-      // sigue con retraso y tapa ese hueco, como las lamas de una persiana.
-      lid.cover = hinge(p);
-      lid.cover.outer.scale.setScalar(0.985);
       lids.push(lid);
     }
     if (head.brows && head.brows[side]) {
@@ -272,11 +282,78 @@ function build(T, file, envMap) {
     else mesh.castShadow = mesh.receiveShadow = true;
     const group = groups[part.g];
     (group ? group.inner : skull).add(mesh);
-    if (group && group.cover && part.m === 'skin') {
-      const under = new T.Mesh(mesh.geometry, mesh.material);
-      under.castShadow = under.receiveShadow = true;
-      group.cover.inner.add(under);
+    if (group && group.axis && part.m === 'skin') group.skin = mesh;
+    if (part.g && part.g.startsWith('eye') && part.m !== 'eyeball') (bulge[part.g.slice(-1)] ||= []).push(mesh);
+  }
+
+  // La piel del párpado cerrado (ver SHELL). Se mide sobre el modelo: el
+  // ancho y el borde de arriba salen del párpado, y el radio, de lo que más
+  // sobresale del ojo —el iris y la pupila abomban la córnea—.
+  const far = (meshes, c) => {
+    let r = 0;
+    for (const m of meshes) {
+      const at = m.geometry.attributes.position.array;
+      for (let j = 0; j < at.length; j += 3) r = Math.max(r, Math.hypot(at[j] - c[0], at[j + 1] - c[1], at[j + 2] - c[2]));
     }
+    return r;
+  };
+  for (const side of ['L', 'R']) {
+    const lid = groups['lid' + side];
+    if (!lid || !lid.skin) continue;
+    const c = lid.at;
+    const a = [lid.axis.x, lid.axis.y, lid.axis.z];
+    // Base sobre el eje del párpado: `f` mira al frente y `d` hacia donde cierra.
+    const dot = a[2];
+    let f = [-dot * a[0], -dot * a[1], 1 - dot * a[2]];
+    const fl = Math.hypot(...f);
+    f = f.map(v => v / fl);
+    const d = [a[1] * f[2] - a[2] * f[1], a[2] * f[0] - a[0] * f[2], a[0] * f[1] - a[1] * f[0]];
+    const at = lid.skin.geometry.attributes.position.array;
+    const us = [];
+    const phis = [];
+    for (let j = 0; j < at.length; j += 3) {
+      const r = [at[j] - c[0], at[j + 1] - c[1], at[j + 2] - c[2]];
+      const len = Math.hypot(...r) || 1;
+      us.push(Math.asin((r[0] * a[0] + r[1] * a[1] + r[2] * a[2]) / len));
+      phis.push(Math.atan2(r[0] * d[0] + r[1] * d[1] + r[2] * d[2], r[0] * f[0] + r[1] * f[1] + r[2] * f[2]));
+    }
+    us.sort((x, y) => x - y);
+    phis.sort((x, y) => x - y);
+    const pick = (list, q) => list[Math.round(q * (list.length - 1))];
+    const u0 = pick(us, 0.04);
+    const u1 = pick(us, 0.96);
+    const top = pick(phis, 0.02);
+    const radius = far(bulge[side] || [], c) + SHELL.gap;
+    const U = 24;
+    const V = 28;
+    const position = new Float32Array((U + 1) * (V + 1) * 3);
+    const normal = new Float32Array(position.length);
+    const index = [];
+    for (let i = 0, n = 0; i <= U; i++) {
+      const u = u0 + ((u1 - u0) * i) / U;
+      for (let j = 0; j <= V; j++, n += 3) {
+        const phi = top - SHELL.reach + ((SHELL.reach + SHELL.under) * j) / V;
+        for (let k = 0; k < 3; k++) {
+          const dir = Math.sin(u) * a[k] + Math.cos(u) * (Math.cos(phi) * f[k] + Math.sin(phi) * d[k]);
+          normal[n + k] = dir;
+          position[n + k] = c[k] + dir * radius;
+        }
+        if (i < U && j < V) {
+          const p0 = i * (V + 1) + j;
+          const p1 = p0 + V + 1;
+          // En este orden la cara de fuera es la frontal: al revés, three da la
+          // vuelta a la normal y la piel salía a contraluz, lila.
+          index.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1);
+        }
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(position, 3));
+    g.setAttribute('normal', new T.BufferAttribute(normal, 3));
+    g.setIndex(index);
+    const shell = new T.Mesh(g, lid.skin.material);
+    shell.castShadow = shell.receiveShadow = true;
+    lid.inner.add(shell);
   }
   return { pose, neck, eyes, lids, brows };
 }
@@ -449,13 +526,15 @@ async function start() {
   // `gaze` es adónde miran los ojos, medido desde la cámara: en reposo, a
   // quien mira la página. `lid` y `brow` son la expresión: 0 es la del modelo.
   // `mood` es la expresión del momento (ver MOOD) y se suma a todo lo demás.
-  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0 };
+  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, cross: 0 };
   const want = { yaw: 0, pitch: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0 };
   const base = { lid: 0, brow: 0 };
   let mood = MOOD.neutral;
   let asleep = false;
   const gaze = { x: 0, y: 0 };
   let dragging = false;
+  // Pulsada y quieta: desde cuándo (ms), o -1 si no lo está.
+  let heldAt = -1;
   let frame = 0;
   let last = 0;
   let visible = true;
@@ -488,6 +567,15 @@ async function start() {
     now.ex += (ex - now.ex) * ke;
     now.ey += (ey - now.ey) * ke;
 
+    // El bizqueo crece con el tiempo que lleva pulsada y se deshace al soltar
+    // o al empezar a girarla.
+    const held = heldAt < 0 ? 0 : clamp((t - heldAt - CROSS.after) / CROSS.time, 0, 1);
+    const cross = held * held * (3 - 2 * held);
+    if (heldAt >= 0 && held < 1) moving = true;
+    if (Math.abs(cross - now.cross) > 0.0006) moving = true;
+    now.cross += (cross - now.cross) * (heldAt >= 0 ? 1 : k);
+    if (heldAt >= 0 && held > 0.25 && mood === MOOD.startled) feel('squint');
+
     let shut = 0;
     if (blinkAt >= 0) {
       const p = (t - blinkAt) / 1000 / FACE.blinkTime;
@@ -503,11 +591,11 @@ async function start() {
     const angle = lid + (FACE.blink - lid) * shut;
 
     neck.rotation.set(now.pitch + now.nod, now.yaw + now.drag, now.tilt);
-    for (const e of eyes) e.outer.rotation.set(now.ey, now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1), 0);
-    for (const l of lids) {
-      l.outer.quaternion.setFromAxisAngle(l.axis, angle);
-      l.cover.outer.quaternion.setFromAxisAngle(l.axis, Math.max(0, angle - FACE.cover));
+    for (const e of eyes) {
+      const side = now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1);
+      e.outer.rotation.set(now.ey + now.cross * CROSS.down, side - e.out * now.cross * CROSS.turn, 0);
     }
+    for (const l of lids) l.outer.quaternion.setFromAxisAngle(l.axis, angle);
     for (const b of brows) {
       const lift = clamp(now.brow + b.out * now.skew, -1, 1);
       const up = lift * FACE.brow;
@@ -587,8 +675,10 @@ async function start() {
       blinked = 0;
     } else if (mood === MOOD.drowsy) feel('neutral');
     if (!visible) return;
-    doze = setTimeout(() => feel('drowsy'), IDLE.drowsy * 1000);
+    // Mientras la tienen cogida no se duerme; al soltarla se vuelve a contar.
+    doze = setTimeout(() => dragging || feel('drowsy'), IDLE.drowsy * 1000);
     nap = setTimeout(() => {
+      if (dragging) return;
       asleep = true;
       feel('asleep');
       say('asleep', 0);
@@ -635,6 +725,7 @@ async function start() {
     if (e.button !== 0) return;
     dragging = true;
     turned = 0;
+    heldAt = performance.now();
     grabX = e.clientX - now.drag * 160;
     canvas.setPointerCapture(e.pointerId);
     stage.dataset.grab = '';
@@ -647,11 +738,19 @@ async function start() {
     if (!dragging) return;
     want.drag = (e.clientX - grabX) / 160;
     turned = Math.max(turned, Math.abs(want.drag));
+    // En cuanto la giran deja de bizquear.
+    if (turned > 0.12 && heldAt >= 0) {
+      heldAt = -1;
+      if (mood === MOOD.squint) feel('startled');
+    }
     wake();
   });
   const release = () => {
     if (!dragging) return;
     dragging = false;
+    const crossed = now.cross;
+    heldAt = -1;
+    stir();
     delete stage.dataset.grab;
     // La vuelta más corta: si ha dado más de media vuelta, termina la vuelta.
     now.drag = ((((now.drag + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
@@ -668,6 +767,9 @@ async function start() {
     } else if (turned > 0.12) {
       feel('sceptical', 2200);
       say('turn');
+    } else if (crossed > 0.5) {
+      feel('dizzy', 1800);
+      say('cross');
     } else if (t - wokeAt < 4000) {
       feel('neutral');
       say('wake');

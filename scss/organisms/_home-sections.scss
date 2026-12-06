@@ -132,43 +132,76 @@
   }
 
   // El bocadillo de la cabeza: lo crea `js/cover-head.js` y lo enseña al
-  // pincharla o girarla. Mismos colores que el botón de la portada, que ya
-  // pasan AA. El rabito es un cuadrado girado que asoma por la esquina.
+  // pincharla o girarla. Es un globo de tebeo de los ochenta: papel blanco,
+  // contorno grueso de tinta, sombra dura sin desenfoque, rotulado en
+  // mayúsculas y un poco torcido, y entra de golpe, pasándose y volviendo.
+  //
+  // La tinta es el navy del sistema, que no depende del contexto: dentro de
+  // la portada azul `text` es blanco y no serviría de contorno. Navy sobre
+  // blanco pasa AAA.
   .org-cover__say {
+    --cover-say-ink: var(--semantic-color-surface-night);
+    --cover-say-paper: var(--semantic-color-primary);
+    --cover-say-line: var(--semantic-border-width-heavy);
+    --cover-say-tail: var(--semantic-space-component-lg);
+
     // Encima del tupé, con el rabito hacia la cabeza, y por delante del lienzo.
-    @include absolute($right: 46%, $bottom: 92%);
+    @include absolute($right: 44%, $bottom: 94%);
     z-index: var(--semantic-z-raised);
     width: max-content;
     max-width: 26ch;
-    padding: var(--semantic-space-component-sm) var(--semantic-space-component-md);
-    border-radius: var(--semantic-radius-surface);
-    background: var(--semantic-color-primary);
-    color: var(--semantic-color-on-primary);
+    padding: var(--semantic-space-component-md) var(--semantic-space-component-lg);
+    border: var(--cover-say-line) solid var(--cover-say-ink);
+    border-radius: var(--semantic-radius-pill);
+    background: var(--cover-say-paper);
+    color: var(--cover-say-ink);
     font-family: var(--semantic-font-family-ui);
     font-size: var(--semantic-font-size-ui);
     font-weight: var(--semantic-font-weight-strong);
     line-height: var(--semantic-line-height-ui);
+    letter-spacing: var(--semantic-letter-spacing-eyebrow);
+    text-transform: uppercase;
+    text-align: center;
     text-wrap: balance;
-    box-shadow: var(--semantic-shadow-floating);
+    // La sombra dura de la imprenta barata: la misma forma, desplazada.
+    box-shadow: var(--semantic-space-component-xs) var(--semantic-space-component-xs) 0 var(--cover-say-ink);
     opacity: 0;
-    transform: translateY(var(--semantic-space-component-xs)) scale(0.96);
-    transform-origin: 100% 100%;
+    transform: rotate(-3deg) scale(0.4);
+    transform-origin: 85% 120%;
     pointer-events: none;
+    // Sale rápido y sin rebote; el rebote es solo de entrada (abajo).
     @include transition(opacity var(--semantic-duration-hover) var(--semantic-ease), transform var(--semantic-duration-hover) var(--semantic-ease));
   }
 
+  // El rabito: dos triángulos, uno de tinta y otro de papel un filete más
+  // pequeño encima, que tapa además el contorno del globo donde se unen.
+  .org-cover__say::before,
   .org-cover__say::after {
     content: '';
-    @include absolute($right: var(--semantic-space-component-md), $bottom: calc(var(--semantic-space-component-xs) * -1));
-    width: var(--semantic-space-component-md);
-    height: var(--semantic-space-component-md);
-    background: inherit;
-    transform: skewX(-28deg) rotate(45deg);
+    @include absolute($top: calc(100% - var(--cover-say-line)), $right: 18%);
+    width: var(--cover-say-tail);
+    height: var(--cover-say-tail);
+    background: var(--cover-say-ink);
+    clip-path: polygon(0 0, 100% 100%, 78% 0);
+  }
+
+  .org-cover__say::before {
+    // La punta del de tinta sobresale lo que mide el contorno, en diagonal.
+    width: calc(var(--cover-say-tail) + var(--cover-say-line) * 3);
+    height: calc(var(--cover-say-tail) + var(--cover-say-line) * 3);
+    translate: calc(var(--cover-say-line) * 2.4) var(--cover-say-line);
+  }
+
+  .org-cover__say::after {
+    background: var(--cover-say-paper);
   }
 
   .org-cover__say[data-on] {
     opacity: 1;
-    transform: none;
+    transform: rotate(-3deg);
+    // Curva con rebasamiento: el globo se pasa de tamaño y vuelve. La escala
+    // de motion del sitio no tiene ninguna curva que rebase.
+    @include transition(opacity var(--semantic-duration-hover) var(--semantic-ease), transform var(--semantic-duration-transition) cubic-bezier(0.34, 1.56, 0.64, 1));
   }
 
   .org-cover .mol-fact-strip {
