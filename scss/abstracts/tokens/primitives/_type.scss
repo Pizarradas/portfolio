@@ -27,8 +27,13 @@
       serif;
 
     // Text — reading sizes
-    --primitive-font-size-2xs: #{fluid(0.6875, 0.75)};
-    --primitive-font-size-xs: #{fluid(0.75, 0.8125)};
+    // `2xs` y `xs` son el mismo escalón, S(−2) → S(−1), que es lo que
+    // PROPORTIONS §1.2 da a `caption` y a `eyebrow`. Eran 11→12px y 12→13px:
+    // dos tamaños a un píxel de distancia que nadie distinguía, y el menor
+    // dejaba 66 textos de la home a 11px en un móvil (06/12/2026). Se
+    // conservan los dos nombres porque los leen dos roles semánticos.
+    --primitive-font-size-2xs: #{fluid(0.726, 0.852)};
+    --primitive-font-size-xs: #{fluid(0.726, 0.852)};
     --primitive-font-size-sm: #{fluid(0.8125, 0.9375)};
     --primitive-font-size-md: #{fluid(1, 1.0625)};
     --primitive-font-size-lg: #{fluid(1.0625, 1.25)};

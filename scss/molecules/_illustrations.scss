@@ -259,16 +259,20 @@
     height: 100%;
     object-fit: contain;
     display: block;
-    padding: clamp(.35rem,1vw,.9rem);
+    padding: clamp(var(--semantic-space-component-2xs), 1vw, var(--semantic-space-component-md));
   }
 
   .mol-ill-collage figcaption {
-    @include absolute($right: .65rem, $bottom: .55rem, $left: .65rem);
+    @include absolute($right: var(--semantic-space-component-xs), $bottom: var(--semantic-space-component-xs), $left: var(--semantic-space-component-xs));
     display: flex;
+    // En las celdas pequeñas del collage el número y el título no caben en
+    // una fila —60px de caja para 110 de texto a 1024— y el título se salía
+    // del pie. Ahí bajan a dos líneas.
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: end;
-    gap: .7rem;
-    padding: .42rem .5rem;
+    gap: var(--semantic-space-component-sm);
+    padding: var(--semantic-space-component-2xs) var(--semantic-space-component-xs);
     // El color de texto de este caption se hereda, así que el fondo tenía que
     // heredar con él. Con `rgba(255,255,255,.88)` fijo, en claro salía tinta
     // oscura sobre casi blanco y en oscuro blanco sobre casi blanco: el

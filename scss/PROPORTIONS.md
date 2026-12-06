@@ -100,6 +100,16 @@ escalones y el cuerpo gana 1, el contraste entre ambos crece exactamente `∛φ�
 | `section` | 6 | 8 | 2.618 → 3.608 | 57.7 |
 | `hero` | 7 | 12 | 3.073 → 6.854 | 109.7 |
 
+**Estado a 06/12/2026.** `caption` y `eyebrow` ya están en su escalón
+(`0.726 → 0.852`, un solo tamaño con dos nombres). `ui`, `body`, `body-lg` y
+`lede` siguen en los valores anteriores a esta tabla (`0.8125 → 0.9375`,
+`1 → 1.0625`, `1.0625 → 1.25`, `1.25 → 1.5`): moverlos desplaza toda la prosa
+y pide su propio pase con renders.
+
+**`caption` es para etiquetas, no para frases.** Un texto que se lee —una
+conclusión, una prueba, el valor de una ficha— va en `ui` como mínimo: en
+`caption` corre a menos de 12px en un móvil.
+
 ---
 
 ## 2. Interlineado

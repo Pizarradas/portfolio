@@ -649,7 +649,7 @@
 
   .org-hero__footer {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: var(--semantic-space-component-lg);
   }
 
   // El alto lo dice el token, que por debajo de tablet vale 3.75rem: así el

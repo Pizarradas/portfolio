@@ -298,9 +298,13 @@
   // Sin `border-top`: la lista arranca en su primera etiqueta. Cada fila ya
   // cierra con su filete, y el de arriba repetía el que abre la sección y el
   // que parte la cabecera de About —tres horizontales antes del primer dato—.
+  // `margin-block-end: 0`: es una `dl`, y el navegador le pone 1em por
+  // debajo —16,9px a 1440— que nadie declaró y que se sumaba a la junta con
+  // Contact.
   .mol-about-facts {
     display: grid;
     margin-top: var(--semantic-space-component-lg);
+    margin-block-end: 0;
   }
 
   // Stacked, not label-beside-value.
@@ -620,7 +624,7 @@
   .mol-career-tip__scope {
     justify-self: start;
     margin-top: var(--semantic-space-component-3xs);
-    padding: 0.2rem 0.5rem;
+    padding: var(--semantic-space-component-3xs) var(--semantic-space-component-xs);
     border: var(--semantic-border-width) solid var(--semantic-color-border);
     border-radius: var(--semantic-radius-pill);
     color: var(--semantic-color-primary);
@@ -708,7 +712,7 @@
 
   .mol-career-role__meta i {
     font-style: normal;
-    padding: 0.2rem 0.5rem;
+    padding: var(--semantic-space-component-3xs) var(--semantic-space-component-xs);
     border: var(--semantic-border-width) solid var(--semantic-color-border);
     border-radius: var(--semantic-radius-pill);
   }
@@ -1009,7 +1013,9 @@
     padding-top: var(--semantic-space-component-md);
     border-top: var(--semantic-border-width) solid
       var(--semantic-color-border);
-    font-size: var(--semantic-font-size-caption);
+    // Es una frase que se lee —la conclusión del caso—, no una etiqueta:
+    // tamaño de interfaz y no de pie. En `caption` corría a 11px en un móvil.
+    font-size: var(--semantic-font-size-ui);
     line-height: var(--semantic-line-height-body);
     color: var(--semantic-color-text-secondary);
   }
@@ -1951,15 +1957,17 @@
     color: var(--semantic-color-text-muted);
   }
 
+  // El valor de la ficha y la prueba del registro son contenido, igual que la
+  // conclusión de las tarjetas de Work: tamaño de interfaz, no de pie.
   .mol-register__spec dd {
     margin: 0;
-    font-size: var(--semantic-font-size-caption);
+    font-size: var(--semantic-font-size-ui);
     line-height: var(--semantic-line-height-body);
   }
 
   .mol-register__proof {
     margin: 0;
-    font-size: var(--semantic-font-size-caption);
+    font-size: var(--semantic-font-size-ui);
     line-height: var(--semantic-line-height-body);
     color: var(--semantic-color-text-secondary);
   }
@@ -2321,7 +2329,7 @@
   // ancho, estirando la sección entera.
   .mol-role-thesis {
     grid-column: 1/-1;
-    margin: 3.5rem 0 0 auto;
+    margin: var(--semantic-space-block) 0 0 auto;
   }
 
   // Es un `h2` desde el 05/09/2026: la frase da nombre a su propia sección
@@ -2338,7 +2346,7 @@
   // fondo y el contraste deja de poder calcularse (skill `case`). `text-muted`
   // dentro de `.syx-on-brand` es `alpha-light-78`, 4,65:1.
   .mol-role-thesis p {
-    margin: 1.2rem 0 0;
+    margin: var(--semantic-space-component-md) 0 0;
     max-width: 42rem;
     font-family: var(--semantic-font-family-ui);
     font-size: var(--semantic-font-size-eyebrow);
@@ -2423,7 +2431,7 @@
   // posición: van al final del bloque de la capa, detrás de la definición
   // base de cada componente.
   .mol-nav {
-    gap: .9rem;
+    gap: var(--semantic-space-component-sm);
     font-size: .72rem;
   }
 
@@ -2436,7 +2444,7 @@
 
   .mol-project-card__meta {
     flex-direction: column;
-    gap: .35rem;
+    gap: var(--semantic-space-component-2xs);
   }
 
   // La segunda declaración base de `.mol-section-heading` estaba aquí, en la

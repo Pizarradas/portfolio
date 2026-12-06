@@ -496,11 +496,10 @@
   // -------------------------------------------------------------------------
 
   // timeline-v29.css
-  @include from($bp-md) {
-    .mol-role-thesis {
-      margin-top: 5rem;
-    }
-  }
+  // `.mol-role-thesis { margin-top: 5rem }` (≥ md) vivía aquí y le ganaba al
+  // hueco de bloque que declara `.org-thesis` en su organismo. Se retira: la
+  // frase queda a un `block` de su etiqueta, como el contenido de cualquier
+  // otra sección bajo su encabezado.
 
   @include until($bp-md) {
     .mol-map-browser > footer {
@@ -519,7 +518,7 @@
   @include from($bp-md) {
     .mol-nav {
       font-size: var(--semantic-font-size-ui);
-      gap: clamp(1rem,3vw,2.75rem);
+      gap: clamp(var(--semantic-space-component-md), 3vw, var(--semantic-space-component-xl));
     }
 
   }
@@ -641,14 +640,14 @@
   @media (min-width:768px) and (max-width:1199px) {
     .org-hero__footer {
       grid-template-columns: minmax(0,34rem) auto;
-      gap: 2rem;
+      gap: var(--semantic-space-component-xl);
     }
 
   }
   @media (min-width:1200px) {
     .org-hero__footer {
       grid-template-columns: minmax(0,38rem) auto;
-      gap: 4rem;
+      gap: var(--semantic-grid-gap);
       align-items: end;
     }
 
