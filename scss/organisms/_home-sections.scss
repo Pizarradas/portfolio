@@ -55,8 +55,11 @@
   // puede, `js/cover-head.js` monta el mismo modelo en 3D en la misma pose y
   // releva a la imagen (`data-live`). El lienzo sobresale un 15 % por cada
   // lado —el `BLEED` del script— para que nada se corte al girar la cabeza.
+  // Solo existe con la portada a dos columnas. Por debajo no hay retrato: el
+  // marcado tampoco pide la imagen (`<source>` vacío) y el script no arranca.
   .org-cover__stage {
     @include relative;
+    display: none;
     justify-self: center;
     align-self: center;
     width: 100%;
@@ -126,6 +129,46 @@
 
   .org-cover__stage[data-grab] .org-cover__canvas {
     cursor: grabbing;
+  }
+
+  // El bocadillo de la cabeza: lo crea `js/cover-head.js` y lo enseña al
+  // pincharla o girarla. Mismos colores que el botón de la portada, que ya
+  // pasan AA. El rabito es un cuadrado girado que asoma por la esquina.
+  .org-cover__say {
+    // Encima del tupé, con el rabito hacia la cabeza, y por delante del lienzo.
+    @include absolute($right: 46%, $bottom: 92%);
+    z-index: var(--semantic-z-raised);
+    width: max-content;
+    max-width: 26ch;
+    padding: var(--semantic-space-component-sm) var(--semantic-space-component-md);
+    border-radius: var(--semantic-radius-surface);
+    background: var(--semantic-color-primary);
+    color: var(--semantic-color-on-primary);
+    font-family: var(--semantic-font-family-ui);
+    font-size: var(--semantic-font-size-ui);
+    font-weight: var(--semantic-font-weight-strong);
+    line-height: var(--semantic-line-height-ui);
+    text-wrap: balance;
+    box-shadow: var(--semantic-shadow-floating);
+    opacity: 0;
+    transform: translateY(var(--semantic-space-component-xs)) scale(0.96);
+    transform-origin: 100% 100%;
+    pointer-events: none;
+    @include transition(opacity var(--semantic-duration-hover) var(--semantic-ease), transform var(--semantic-duration-hover) var(--semantic-ease));
+  }
+
+  .org-cover__say::after {
+    content: '';
+    @include absolute($right: var(--semantic-space-component-md), $bottom: calc(var(--semantic-space-component-xs) * -1));
+    width: var(--semantic-space-component-md);
+    height: var(--semantic-space-component-md);
+    background: inherit;
+    transform: skewX(-28deg) rotate(45deg);
+  }
+
+  .org-cover__say[data-on] {
+    opacity: 1;
+    transform: none;
   }
 
   .org-cover .mol-fact-strip {
@@ -213,6 +256,7 @@
     }
 
     .org-cover__stage {
+      display: block;
       justify-self: end;
     }
 

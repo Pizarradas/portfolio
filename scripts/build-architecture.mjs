@@ -6,15 +6,10 @@
 //
 //   npm run build:arch
 //
-// Hay dos diagramas y comparten todo salvo el grafo y el algoritmo: el mismo
-// banco de cuerpos, el mismo padding, las mismas clases y por tanto los mismos
-// tokens. Es lo que hace que se lean como dos vistas de un sistema y no como dos
-// dibujos que coinciden en la misma página.
+// Hoy hay un diagrama —las capas del sistema, algoritmo `layered`, aristas
+// ortogonales—. Hubo un segundo, el modelo operativo, retirado el 06/12/2026.
 //
-//   architecture  capas del sistema, algoritmo `layered`, aristas ortogonales
-//   operating     núcleo y consumidores, algoritmo `radial`, radios rectos
-//
-// De cada uno salen dos renderizados:
+// De cada diagrama salen dos renderizados:
 //   wide    — el layout del algoritmo
 //   narrow  — una columna, para leerlo en móvil sin escalar el texto a 5px
 //
@@ -174,39 +169,12 @@ const ARCHITECTURE = {
   ],
 };
 
-// Diagrama 2 — el modelo operativo.
-//
-// Sustituye a `.mol-orbit-system`, que era una órbita en posiciones absolutas
-// dentro de un lienzo de 35rem, con las cinco coordenadas escritas a mano en
-// porcentajes y los cinco radios escritos a mano en un `<path d="M500 280 L160
-// 100">`. Nada de eso llegaba a verse: tres declaraciones en `@layer
-// syx.organisms` —`display: grid` en el contenedor, `display: none` en el SVG de
-// líneas y `position: static` en los nodos— ganaban a la capa de moléculas y de
-// átomos y lo aplanaban en una lista a todos los anchos. El `aria-label` seguía
-// describiendo a un lector de pantalla una órbita que nadie veía.
-//
-// Es un hub-and-spoke —un núcleo y cinco consumidores— así que el algoritmo es
-// `radial` y los radios salen rectos. Las coordenadas dejan de estar escritas a
-// mano: si mañana entra un sexto consumidor, se añade una línea y el dibujo se
-// recoloca solo.
-const OPERATING = {
-  id: 'operating',
-  algorithm: 'radial',
-  label: 'Operating model showing 42DS at the centre connected to Figma, front-end, ' +
-    'Storybook, Vue and AI Mind System.',
-  nodes: [
-    { id: '42ds', index: 'Shared architecture', label: '42DS', kind: 'primary' },
-    { id: 'figma', index: 'Design', label: 'Figma', kind: 'target' },
-    { id: 'canonical', index: 'Canonical layer', label: 'HTML / SCSS / JS', kind: 'target' },
-    { id: 'storybook', index: 'Documentation', label: 'Storybook', kind: 'target' },
-    { id: 'vue', index: 'Integration', label: 'Vue', kind: 'target' },
-    { id: 'ai', index: 'Context + governance', label: 'AI Mind System', kind: 'target' },
-  ],
-  edges: [
-    ['42ds', 'figma'], ['42ds', 'canonical'], ['42ds', 'storybook'],
-    ['42ds', 'vue'], ['42ds', 'ai'],
-  ],
-};
+// Diagrama 2 — el modelo operativo. Retirado el 06/12/2026 al acortar el caso:
+// su núcleo con cinco consumidores (Figma, HTML/SCSS/JS, Storybook, Vue, AI)
+// repetía el hand-off del Acto 04 y la banda de IA del Acto 05. Con él se fue el
+// algoritmo `radial`. El generador sigue recorriendo una lista: un diagrama
+// nuevo es un grafo más y sus marcadores `<!-- id:start -->` en la página.
+
 
 /* ---------------------------------------------------------------- retícula */
 
@@ -260,11 +228,6 @@ const OPTIONS = {
     'elk.spacing.edgeNode': '20',
     'elk.padding': '[top=10,left=10,bottom=10,right=10]',
   },
-  radial: {
-    'elk.algorithm': 'radial',
-    'elk.spacing.nodeNode': `${GAP}`,
-    'elk.padding': '[top=10,left=10,bottom=10,right=10]',
-  },
 };
 
 const layoutWide = async d => {
@@ -315,7 +278,7 @@ const layoutNarrow = d => {
 const file = join(ROOT, 'case-42ds.html');
 let html = readFileSync(file, 'utf8');
 
-for (const d of [ARCHITECTURE, OPERATING]) {
+for (const d of [ARCHITECTURE]) {
   const byId = Object.fromEntries(d.nodes.map(n => [n.id, n]));
   const [wide, narrow] = await Promise.all([layoutWide(d), layoutNarrow(d)]);
 

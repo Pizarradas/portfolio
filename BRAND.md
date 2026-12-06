@@ -212,8 +212,16 @@ edición revista (papel kinari, numerales de cartel, etiquetas en vertical).
   blanco, el resumen y la ficha. El numeral de cartel se retiró. La primera
   banda tras el índice pasó de azul a gris 50, y el cierre («siguiente caso»)
   y el pie van en azul, como en la home.
+- **Hecho — longitud de 42DS:** de 21 pantallas a 17,6 en escritorio y de
+  1.762 palabras a 1.606. Salieron cuatro secciones que repetían a otra: la
+  jerarquía de composición, el modelo operativo, «One core. Different
+  identities.» y las tarjetas «One system, several kinds of work.». El Acto 02
+  se queda con una sola sección.
+- **Hecho — LAIYA en la portada:** la barra ya no se sienta sobre los datos.
+  Sube si arriba hay sitio libre; si no (móvil), se esconde bajo el borde
+  hasta que los datos han pasado.
 - **Pendiente:** las etiquetas en vertical de los encabezados de sección de
-  los casos (`scss/utilities/_revista.scss`) y la longitud de 42DS.
+  los casos (`scss/utilities/_revista.scss`).
 
 LAIYA no cambia: tinta sobre papel, y sus ánimos como única excepción a la
 paleta.
@@ -229,13 +237,20 @@ paleta.
   se presentan como oficio, no como decoración.
 - **El retrato es el 3D modelado por él**, sobre el azul de marca exacto, y
   vive en la portada. Es oficio, no avatar: no se repite en otras secciones.
+  Solo existe con la portada a dos columnas (desde 1002 px): por debajo no hay
+  retrato ni se descarga, para que el móvil cargue antes.
   Con puntero y WebGL, `js/cover-head.js` releva la imagen por el mismo modelo
   en 3D: mira hacia el puntero —cabeza, ojos, párpados y cejas— y se deja
-  girar. Detrás lleva un resplandor fijo y, con el 3D, un campo de partículas
-  muy tenue. Nada se mueve por su cuenta: parpadea cuando cambia la mirada y
-  las partículas solo se desplazan con el puntero. Sin movimiento perpetuo, y
-  nunca en móvil, con ahorro de datos o con `prefers-reduced-motion`: ahí se
-  queda la imagen, que es el mismo render.
+  girar. Detrás lleva un resplandor fijo y un campo de partículas muy tenue.
+  Tiene expresiones (sorpresa, escepticismo, enfado, mareo, sueño) y contesta
+  con un bocadillo cuando se la pincha o se la gira. Las frases del bocadillo
+  siguen §3: secas, cortas, sin exclamaciones ni preguntas, y solo con cifras
+  que ya están en la página.
+  Nada se mueve por su cuenta de forma continua: parpadea cuando cambia la
+  mirada, las partículas solo se desplazan con el puntero y, tras medio
+  minuto sin actividad, se duerme una vez y se queda quieta. Nunca con ahorro
+  de datos o con `prefers-reduced-motion`: ahí se queda la imagen, que es el
+  mismo render.
 
 ### Composición
 
@@ -368,10 +383,10 @@ rellenarlos inventando:
   exactamente lo que provoca acreditar por cargo. Con una línea por persona el
   bloque
   mejora mucho.
-- **42DS se quedó en 1.900 palabras**, por encima incluso del tramo largo. El
-  bulto está en el Acto 03, que dedica nueve secciones a describir la solución.
-  Antes de recortar hay que decidir si alguna repite a otra; es la misma trampa
-  que ya costó una reconstrucción entera.
+- **42DS se quedó en 1.900 palabras**, por encima incluso del tramo largo.
+  Recortado el 06/12/2026 a unas 1.600 quitando las cuatro secciones que
+  repetían a otra (ver §4). El Acto 03 sigue siendo el más largo: seis
+  secciones.
 - Material de Brickee (Aliseda) para decidir si es tarjeta o caso corto.
 - El hueco laboral entre mayo 2011 y abril 2012. Se ve en el tooltip de la
   timeline, así que lo encuentra antes quien contrata que quien trabaja con él.

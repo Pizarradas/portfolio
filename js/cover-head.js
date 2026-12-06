@@ -16,7 +16,13 @@
  *   - No hay movimiento perpetuo (WCAG 2.2.2): la cabeza solo se mueve en
  *     respuesta al puntero y el bucle se detiene en cuanto llega a su sitio.
  *     Por eso no parpadea sola cada pocos segundos: parpadea cuando cambia
- *     la mirada de golpe, al entrar el puntero y al soltarla.
+ *     la mirada de golpe, al entrar el puntero y al soltarla. Si nadie hace
+ *     nada durante medio minuto se duerme: un gesto, una vez, y se queda
+ *     quieta hasta que el puntero la despierta.
+ *   - En pantallas estrechas no hay cabeza: el SCSS oculta el escenario y el
+ *     marcado no pide la imagen. Aquí se comprueba que el escenario se ve.
+ *   - Al pincharla o girarla contesta con un bocadillo. Es un guiño, no
+ *     contenido: va con `aria-hidden` y no dice nada que no esté en la página.
  *   - Todo se pide con la página ya cargada y en reposo: three.js (el mismo
  *     paquete que usa LAIYA, ~137 KB comprimido) y el modelo (~550 KB).
  *
@@ -31,7 +37,7 @@
 const stage = document.querySelector('.org-cover__stage');
 
 const can = () => {
-  if (!stage || !('DecompressionStream' in window)) return false;
+  if (!stage || !stage.offsetParent || !('DecompressionStream' in window)) return false;
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return false;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   if (navigator.connection && navigator.connection.saveData) return false;
@@ -76,6 +82,65 @@ const FINISH = {
   glass: { roughness: 0.06, opacity: 0.24, env: 0.7 },
 };
 const LIGHT = { exposure: 1.1, front: 0.18, key: 1.9, fill: 0.3, rim: 1.9, kick: 0.9, bounce: 0.3 };
+// Expresiones: lo que cada una suma a la cara neutra. `lid` cierra el párpado,
+// `brow` sube las cejas, `skew` sube una y baja la otra, `nod` agacha la
+// cabeza y `tilt` la ladea (radianes, salvo las cejas, que van de -1 a 1).
+const MOOD = {
+  neutral: { lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0 },
+  startled: { lid: FACE.wide, brow: 1, skew: 0, nod: -0.05, tilt: 0 },
+  sceptical: { lid: 0.12, brow: 0.25, skew: 0.75, nod: 0, tilt: 0.06 },
+  annoyed: { lid: 0.3, brow: -0.6, skew: 0, nod: 0.06, tilt: 0 },
+  dizzy: { lid: 0.42, brow: 0.2, skew: -0.6, nod: 0.05, tilt: -0.1 },
+  drowsy: { lid: 0.5, brow: -0.2, skew: 0, nod: 0.1, tilt: 0.04 },
+  asleep: { lid: FACE.blink, brow: -0.3, skew: 0, nod: 0.3, tilt: 0.13 },
+};
+// Segundos sin que nadie haga nada: primero se le caen los párpados, luego
+// se duerme.
+const IDLE = { drowsy: 20, asleep: 30 };
+
+// Lo que dice el bocadillo, según lo que le hayan hecho. Voz de BRAND.md §3:
+// frases cortas, secas, sin exclamaciones ni preguntas; las cifras son las de
+// la página.
+const SAY = {
+  en: {
+    poke: [
+      'That is my face. The work is further down.',
+      'Nineteen years of experience. Still clickable.',
+      'There are 134 component families below, and you chose my forehead.',
+      'Modelled in Blender. Poked on the web.',
+      'The case studies respond to clicks too.',
+    ],
+    turn: [
+      'Fine. Take your time with the ear.',
+      'Rotated without a design review.',
+      'I usually turn the components. Not the other way round.',
+    ],
+    spin: ['Full rotation. No regressions found.', 'The back is modelled too. You are welcome.', '360 degrees. The beard held.'],
+    dizzy: ['That is enough QA for one head.'],
+    wake: ['I was awake. I was reviewing tokens.', 'Resting state. It is in the spec.'],
+    annoyed: ['This is not the contact button.', 'Still me. Try the work section.'],
+    asleep: ['Zzz'],
+  },
+  es: {
+    poke: [
+      'Esa es mi cara. El trabajo está más abajo.',
+      'Diecinueve años de experiencia. Y sigo siendo clicable.',
+      'Hay 134 familias de componentes ahí abajo, y has elegido mi frente.',
+      'Modelado en Blender. Pinchado en la web.',
+      'Los casos también responden a los clics.',
+    ],
+    turn: [
+      'Vale. Mira la oreja con calma.',
+      'Girado sin design review.',
+      'Lo normal es que gire yo los componentes. No al revés.',
+    ],
+    spin: ['Vuelta completa. Sin regresiones.', 'La nuca también está modelada. De nada.', '360 grados. La barba ha aguantado.'],
+    dizzy: ['Suficiente QA para una sola cabeza.'],
+    wake: ['Estaba despierto. Repasaba tokens.', 'Estado de reposo. Está en la especificación.'],
+    annoyed: ['Este no es el botón de contacto.', 'Sigo siendo yo. Prueba con los proyectos.'],
+    asleep: ['Zzz'],
+  },
+};
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 async function model(url) {
@@ -383,8 +448,12 @@ async function start() {
   // está. El arrastre suma un giro propio que vuelve a cero al soltar.
   // `gaze` es adónde miran los ojos, medido desde la cámara: en reposo, a
   // quien mira la página. `lid` y `brow` son la expresión: 0 es la del modelo.
-  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, lid: 0, brow: 0 };
-  const want = { yaw: 0, pitch: 0, drag: 0, lid: 0, brow: 0 };
+  // `mood` es la expresión del momento (ver MOOD) y se suma a todo lo demás.
+  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0 };
+  const want = { yaw: 0, pitch: 0, drag: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0 };
+  const base = { lid: 0, brow: 0 };
+  let mood = MOOD.neutral;
+  let asleep = false;
   const gaze = { x: 0, y: 0 };
   let dragging = false;
   let frame = 0;
@@ -400,7 +469,12 @@ async function start() {
     const k = 1 - Math.exp(-dt * 7);
     const ke = 1 - Math.exp(-dt * 14);
     let moving = dragging;
-    for (const key of ['yaw', 'pitch', 'drag', 'lid', 'brow']) {
+    want.lid = base.lid + mood.lid;
+    want.brow = clamp(base.brow + mood.brow, -1, 1);
+    want.skew = mood.skew;
+    want.nod = mood.nod;
+    want.tilt = mood.tilt;
+    for (const key of ['yaw', 'pitch', 'drag', 'lid', 'brow', 'skew', 'nod', 'tilt']) {
       const d = want[key] - now[key];
       now[key] += d * (key === 'drag' && dragging ? 1 : k);
       if (Math.abs(d) > 0.0006) moving = true;
@@ -408,8 +482,8 @@ async function start() {
     // Los ojos ponen lo que le falta a la cabeza para llegar a la mirada, hasta
     // donde dan de sí.
     // Mientras se la gira a mano mira al frente: la mirada no persigue nada.
-    const ex = dragging ? 0 : clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]);
-    const ey = dragging ? 0 : clamp(gaze.y - now.pitch, -LIMIT.eye[1], LIMIT.eye[1]);
+    const ex = dragging || asleep ? 0 : clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]);
+    const ey = dragging || asleep ? 0 : clamp(gaze.y - now.pitch, -LIMIT.eye[1], LIMIT.eye[1]);
     if (Math.abs(ex - now.ex) + Math.abs(ey - now.ey) > 0.0006) moving = true;
     now.ex += (ex - now.ex) * ke;
     now.ey += (ey - now.ey) * ke;
@@ -428,16 +502,17 @@ async function start() {
     const lid = now.lid + now.ey * (now.ey > 0 ? 0.7 : 0.15);
     const angle = lid + (FACE.blink - lid) * shut;
 
-    neck.rotation.set(now.pitch, now.yaw + now.drag, 0);
+    neck.rotation.set(now.pitch + now.nod, now.yaw + now.drag, now.tilt);
     for (const e of eyes) e.outer.rotation.set(now.ey, now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1), 0);
     for (const l of lids) {
       l.outer.quaternion.setFromAxisAngle(l.axis, angle);
       l.cover.outer.quaternion.setFromAxisAngle(l.axis, Math.max(0, angle - FACE.cover));
     }
     for (const b of brows) {
-      const up = now.brow * FACE.brow;
+      const lift = clamp(now.brow + b.out * now.skew, -1, 1);
+      const up = lift * FACE.brow;
       b.outer.position.set(b.at[0], b.at[1] + up, b.at[2] - up * 0.3);
-      b.outer.rotation.z = -b.out * now.brow * 0.16;
+      b.outer.rotation.z = -b.out * lift * 0.16;
     }
     renderer.render(scene, camera);
     if (moving && visible) frame = requestAnimationFrame(draw);
@@ -464,6 +539,63 @@ async function start() {
     wake();
   };
 
+  /* ------------------------------------------------------------ expresión */
+
+  // El bocadillo. Decorativo: no entra en el árbol de accesibilidad.
+  const bubble = document.createElement('p');
+  bubble.className = 'org-cover__say';
+  bubble.setAttribute('aria-hidden', 'true');
+  stage.appendChild(bubble);
+  const lines = SAY[(document.documentElement.lang || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'];
+  const said = {};
+  let hush = 0;
+  const say = (kind, hold = 3600) => {
+    const list = lines[kind];
+    // En orden y sin repetir hasta agotarlas: a la segunda visita no sale lo mismo dos veces seguidas.
+    said[kind] = ((said[kind] ?? -1) + 1) % list.length;
+    bubble.textContent = list[said[kind]];
+    bubble.dataset.on = '';
+    clearTimeout(hush);
+    if (hold) hush = setTimeout(() => delete bubble.dataset.on, hold);
+  };
+  const quiet = () => {
+    clearTimeout(hush);
+    delete bubble.dataset.on;
+  };
+
+  let calm = 0;
+  const feel = (name, hold) => {
+    mood = MOOD[name];
+    clearTimeout(calm);
+    if (hold) calm = setTimeout(() => feel('neutral'), hold);
+    wake();
+  };
+
+  // Sin nadie al otro lado se adormila y se duerme. Cualquier gesto la
+  // despierta, con un respingo.
+  let doze = 0;
+  let nap = 0;
+  let wokeAt = -1e9;
+  const stir = () => {
+    clearTimeout(doze);
+    clearTimeout(nap);
+    if (asleep) {
+      asleep = false;
+      wokeAt = performance.now();
+      quiet();
+      feel('startled', 700);
+      blinked = 0;
+    } else if (mood === MOOD.drowsy) feel('neutral');
+    if (!visible) return;
+    doze = setTimeout(() => feel('drowsy'), IDLE.drowsy * 1000);
+    nap = setTimeout(() => {
+      asleep = true;
+      feel('asleep');
+      say('asleep', 0);
+    }, IDLE.asleep * 1000);
+  };
+  for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll']) window.addEventListener(type, stir, { passive: true });
+
   // Mirar al puntero. La cabeza gira hacia él y los ojos llegan antes y algo
   // más lejos, como en una mirada de verdad. Un cambio brusco de mirada trae
   // un parpadeo; mirar arriba levanta las cejas.
@@ -481,35 +613,40 @@ async function start() {
     gaze.y = gy;
     want.yaw = clamp(dx * 0.85 - REST_YAW * 0.55, LIMIT.yaw[0], LIMIT.yaw[1]);
     want.pitch = clamp(dy * 0.32, LIMIT.pitch[0], LIMIT.pitch[1]);
-    want.brow = clamp(-dy * 1.6, -0.35, 1);
+    base.brow = clamp(-dy * 1.6, -0.35, 1);
     wake();
   };
   const rest = () => {
     if (dragging) return;
     away = true;
     gaze.x = gaze.y = 0;
-    want.yaw = want.pitch = want.brow = 0;
+    want.yaw = want.pitch = base.brow = 0;
     wake();
   };
   window.addEventListener('pointermove', look, { passive: true });
   document.documentElement.addEventListener('pointerleave', rest, { passive: true });
 
-  // Arrastrar para girarla. Al soltar vuelve sola.
+  // Arrastrar para girarla. Al soltar vuelve sola y dice algo, según lo que
+  // le hayan hecho: un toque, un giro, una vuelta entera o varias.
   let grabX = 0;
+  let turned = 0;
+  let pokes = [];
   canvas.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     dragging = true;
+    turned = 0;
     grabX = e.clientX - now.drag * 160;
     canvas.setPointerCapture(e.pointerId);
     stage.dataset.grab = '';
+    quiet();
     // Cogida por sorpresa: ojos abiertos y cejas arriba mientras dure.
-    want.lid = FACE.wide;
-    want.brow = 1;
+    feel('startled');
     wake();
   });
   canvas.addEventListener('pointermove', e => {
     if (!dragging) return;
     want.drag = (e.clientX - grabX) / 160;
+    turned = Math.max(turned, Math.abs(want.drag));
     wake();
   });
   const release = () => {
@@ -519,8 +656,29 @@ async function start() {
     // La vuelta más corta: si ha dado más de media vuelta, termina la vuelta.
     now.drag = ((((now.drag + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
     want.drag = 0;
-    want.lid = want.brow = 0;
     blink();
+
+    const t = performance.now();
+    if (turned > 9) {
+      feel('dizzy', 2600);
+      say('dizzy');
+    } else if (turned > 2.4) {
+      feel('dizzy', 1600);
+      say('spin');
+    } else if (turned > 0.12) {
+      feel('sceptical', 2200);
+      say('turn');
+    } else if (t - wokeAt < 4000) {
+      feel('neutral');
+      say('wake');
+    } else {
+      pokes = pokes.filter(at => t - at < 6000);
+      pokes.push(t);
+      const fed = pokes.length >= 4;
+      if (fed) pokes = [];
+      feel(fed ? 'annoyed' : 'sceptical', fed ? 2800 : 2000);
+      say(fed ? 'annoyed' : 'poke');
+    }
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
@@ -528,6 +686,7 @@ async function start() {
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) wake();
+    stir();
   }).observe(stage);
   new ResizeObserver(resize).observe(stage);
 

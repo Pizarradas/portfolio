@@ -24,7 +24,7 @@
   // gastado— y con el rótulo del grupo en blanco frente al gris de los otros.
   //
   // Las líneas: contorno arriba e izquierda, y cada celda cierra por derecha y
-  // abajo. Es el patrón de `.org-case42-enabled__grid` y evita la doble línea
+  // abajo. Así se evita la doble línea
   // en el borde con cualquier número de columnas, así que no hacen falta reglas
   // de `:last-child` por tramo. Un solo grosor para toda la figura: los dos
   // literales anteriores eran .25 y .20, y este los recoge a un 1–4 %.
@@ -126,9 +126,8 @@
   // invisible** con JavaScript activo. Lo que se veía en la sección era el
   // borde de la caja y nada dentro.
   //
-  // Es la tercera de las «parejas rotas» que menciona el comentario de
-  // `.mol-composition-nest` más abajo, y se arregla igual: misma especificidad
-  // en las dos y la que enciende va después.
+  // Es la tercera de las «parejas rotas» de este fichero, y se arregla igual:
+  // misma especificidad en las dos y la que enciende va después.
   .js .mol-foundation-map.js-reveal>div {
     opacity: 0;
     transform: translateY(.8rem);
@@ -198,96 +197,6 @@
   // diagrama —«todo diagrama es una figura y toda figura lleva pie»— y que
   // además le pone la regla superior que lo ata al dibujo.
 
-  .mol-brand-tree {
-    margin: 2rem 0;
-  }
-
-  .mol-brand-tree__core {
-    padding: 1rem;
-    background: var(--semantic-color-primary);
-    color: #fff;
-    text-align: center;
-    font: 700 1rem/1 var(--semantic-font-family-ui);
-    letter-spacing: .1em;
-  }
-
-  .mol-brand-tree__branches {
-    display: grid;
-    grid-template-columns: repeat(5,1fr);
-    border-inline: var(--semantic-border-width) solid var(--semantic-color-border);
-  }
-
-  .mol-brand-tree__branches span {
-    min-height: 7rem;
-    padding: 1rem;
-    border-right: var(--semantic-border-width) solid var(--semantic-color-border);
-    border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    font: 600 .78rem/1.2 var(--semantic-font-family-ui);
-  }
-
-  .mol-brand-tree__branches span:last-child {
-    border-right: 0;
-  }
-
-  .mol-brand-tree__branches small {
-    margin-top: .3rem;
-    color: var(--semantic-color-text-muted);
-    font-weight: 400;
-  }
-}
-@layer syx.utilities {
-  @include until($bp-lg) {
-    .mol-brand-tree__branches {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  @include until($bp-md) {
-    .mol-brand-tree__branches {
-      grid-template-columns: 1fr;
-    }
-  }
-  .js .mol-brand-tree.js-reveal .mol-brand-tree__branches span {
-    opacity: 0;
-    transform: translateY(.8rem);
-    @include transition(opacity .5s ease,transform .5s ease);
-  }
-
-  // Misma pareja rota que la del mapa de fundaciones, y mismo arreglo.
-  .js .mol-brand-tree.is-visible .mol-brand-tree__branches span {
-    opacity: 1;
-    transform: none;
-  }
-
-  .mol-brand-tree.is-visible .mol-brand-tree__branches span:nth-child(2) {
-    transition-delay: .09s;
-  }
-
-  .mol-brand-tree.is-visible .mol-brand-tree__branches span:nth-child(3) {
-    transition-delay: .18s;
-  }
-
-  .mol-brand-tree.is-visible .mol-brand-tree__branches span:nth-child(4) {
-    transition-delay: .27s;
-  }
-
-  .mol-brand-tree.is-visible .mol-brand-tree__branches span:nth-child(5) {
-    transition-delay: .36s;
-  }
-}
-@layer syx.organisms {
-  .mol-brand-tree__branches {
-    grid-template-columns: 1fr;
-  }
-}
-@layer syx.utilities {
-  @include from($bp-xl) {
-    .mol-brand-tree__branches {
-      grid-template-columns: repeat(5,1fr);
-    }
-  }
 }
 @layer syx.molecules {
   .mol-targets {
@@ -482,122 +391,7 @@
 // `<i>` vacíos que dibujaban las conexiones con bordes CSS. Lo sustituye
 // `.mol-arch-map`, en `molecules/_case-glance.scss`, generado por
 // `scripts/build-architecture.mjs`.
-@layer syx.molecules {
-  // La jerarquía de composición, dibujada como lo que es: anidamiento.
-  //
-  // Antes era `.mol-hierarchy-pyramid`, cinco filas de anchos decrecientes. Tenía
-  // dos problemas, y el segundo es el que obliga a cambiar de forma y no solo de
-  // números.
-  //
-  // El primero era de capa, el mismo que ya tenían `.mol-architecture-stack` y
-  // las cuatro parejas de revelado de este fichero: los anchos se declaraban
-  // 100/86/70/54/38 % en `syx.molecules` y se volvían a declarar
-  // 100/94/88/82/76 % en `syx.organisms`, que gana. El escalonado que se veía
-  // tenía un recorrido de 24 puntos en vez de 62, así que la pirámide no
-  // estrechaba: se veía como cinco cajas casi iguales y mal alineadas.
-  //
-  // El segundo: los datos son 31 átomos, 71 moléculas y 32 organismos. Eso no es
-  // una pirámide, es un ensanchamiento en el centro. Cualquier forma que estreche
-  // de abajo arriba —con el recorrido corregido o no— afirma lo contrario de lo
-  // que dicen sus propios números, y encima contradice el pie del bloque, que ya
-  // avisa de que la jerarquía «no trata Atomic Design como dogma».
-  //
-  // Las cifras se van: viven en el gráfico de inventario del Acto 03, que es el
-  // que argumenta sobre tamaño. Aquí el argumento es la composición —lo dice el
-  // titular, «los primitivos pequeños se convierten en productos editoriales»— y
-  // la composición se dibuja anidando. Cada nivel contiene al anterior, que es
-  // literalmente la afirmación, y no hay ningún ancho que pueda mentir.
-  .mol-composition-nest {
-    max-width: var(--semantic-measure-lede);
-    margin-inline: auto;
-  }
 
-  .mol-composition-nest__level {
-    display: grid;
-    gap: var(--semantic-space-component-sm);
-    padding: var(--semantic-space-component-md);
-    border: var(--semantic-border-width) solid var(--semantic-color-border);
-    background: var(--semantic-color-surface);
-  }
-
-  // La fila de encabezado de cada nivel: el ordinal y el nombre en la misma
-  // línea de base. En la pirámide iban a los dos extremos con
-  // `justify-content: space-between`, y en la fila más estrecha —la de arriba,
-  // al 38 %— «EXPERIENCE» y «Product patterns» no cabían y se solapaban.
-  .mol-composition-nest__level > p {
-    display: flex;
-    align-items: baseline;
-    gap: var(--semantic-space-component-sm);
-    margin: 0;
-  }
-
-  .mol-composition-nest__level small {
-    font-family: var(--semantic-font-family-ui);
-    font-size: var(--semantic-font-size-caption);
-    font-weight: var(--semantic-font-weight-emphasis);
-    letter-spacing: var(--semantic-letter-spacing-eyebrow);
-    color: var(--semantic-color-text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  // Un solo cuerpo para los cinco niveles. La jerarquía ya la dice el
-  // anidamiento; decirla otra vez con el tamaño de letra sería escribir dos
-  // veces la misma cosa, y a cinco niveles de profundidad obligaría al de dentro
-  // a ser ilegible.
-  .mol-composition-nest__level b {
-    font-family: var(--semantic-font-family-display);
-    font-weight: var(--semantic-font-weight-emphasis);
-    font-size: var(--semantic-font-size-body-lg);
-    letter-spacing: var(--semantic-letter-spacing-display);
-  }
-
-  // El núcleo es el único nivel que no contiene a otro: es donde el anidamiento
-  // termina, así que es el que se marca.
-  .mol-composition-nest__level--core {
-    background: var(--semantic-color-primary);
-    border-color: var(--semantic-color-primary);
-  }
-
-  .mol-composition-nest__level--core b {
-    color: var(--semantic-color-on-primary);
-  }
-
-  // La opacidad aquí sí es calculable, a diferencia del caso que la hizo retirar
-  // de `.mol-case-facts dt`: lo que hay detrás no es «lo que toque», es siempre
-  // el relleno de este mismo nivel. Contra el azul de marca da 4,65:1, por
-  // encima del 4,5:1 de AA; a .72 se quedaba en 4,17:1.
-  .mol-composition-nest__level--core small {
-    color: var(--semantic-color-on-primary);
-    opacity: .78;
-  }
-}
-
-@layer syx.utilities {
-  // El escalonado de entrada va por `--delay` en el marcado, como
-  // `.mol-ill-collage` en la home: los niveles están anidados, no son hermanos,
-  // así que `nth-child` no puede contarlos.
-  //
-  // Las dos reglas llevan `.js` y la que enciende va después —misma
-  // especificidad, gana la última—. Es lo que no hacían las parejas rotas de
-  // este mismo fichero, donde la que apaga tiene un selector más específico y el
-  // estado `is-visible` no llega a aplicarse nunca.
-  .js .org-hierarchy-diagram.js-reveal .mol-composition-nest__level {
-    opacity: 0;
-    @include transition(opacity .5s ease);
-  }
-
-  .js .org-hierarchy-diagram.is-visible .mol-composition-nest__level {
-    opacity: 1;
-    transition-delay: var(--delay, 0ms);
-  }
-
-  @include reduced-motion {
-    .js .org-hierarchy-diagram.js-reveal .mol-composition-nest__level {
-      opacity: 1;
-      @include transition-off;
-    }
-  }
-}
 // `.mol-orbit-system` vivía aquí: un lienzo de 35rem con degradado radial y un
 // SVG de cinco radios con las coordenadas escritas a mano. Lo sustituye
 // `.mol-arch-map`, el mismo contenedor que usa el diagrama de capas.
@@ -710,3 +504,9 @@
 // la que separa el nombre de la capa de su contenido— quedaba anulada a
 // cualquier ancho por esta copia. Su pareja con guarda está en el
 // `max-width:800` de arriba.
+
+// Retirados el 06/12/2026 al acortar el caso 42DS, con sus secciones:
+// `.mol-brand-tree` —la barra «42DS CORE» con cinco setups, subconjunto del mapa
+// de fundaciones y de la sección de cabeceras— y `.mol-composition-nest` —el
+// anidamiento foundations → product patterns, que repetía el diagrama de
+// arquitectura y el inventario del Acto 03—.

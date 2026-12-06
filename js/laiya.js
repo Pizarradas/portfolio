@@ -316,11 +316,21 @@
 
   /* ----------------------------------------- no tapar navegación ni foco */
 
-  // Cerrada, la barra no se sienta encima de navegación: en la portada, el
-  // mapa de capacidades queda al pie del primer pantallazo, justo donde vive
-  // el lanzador. Mientras se solapan, la barra sube lo justo para quedar
-  // encima (`--laiya-lift`, con su transición en el SCSS); cuando ese bloque
-  // ya ha pasado por detrás, vuelve a su sitio.
+  // Cerrada, la barra no se sienta encima de los datos de la portada, que
+  // quedan al pie del primer pantallazo, justo donde vive el lanzador.
+  // Mientras se solapan hace una de dos cosas:
+  //
+  //  · sube lo justo para quedar encima (`--laiya-lift`), si arriba hay sitio
+  //    libre: ni el texto ni los botones de la portada, y sin pasar de media
+  //    pantalla;
+  //  · si no lo hay —un móvil, donde la portada llena la pantalla entera—, se
+  //    esconde bajo el borde (`data-ducked`) y vuelve en cuanto los datos han
+  //    pasado por detrás. Con el foco dentro no se esconde: quien llega a ella
+  //    con el teclado la ve.
+  //
+  // Antes subía como mucho dos alturas de barra y, si no bastaba, se quedaba
+  // encima: tapaba los datos a 390 y a 820 px, y a 360 px subía sobre los
+  // botones (visto el 06/12/2026).
   //
   // Y tampoco se sienta encima del foco de teclado, en ninguna página: al
   // tabular, un enlace podía quedar debajo de la barra con su contorno tapado
@@ -330,46 +340,67 @@
   // el caso que queda, el del elemento que ya estaba a la vista debajo de la
   // barra. Solo con `:focus-visible`: un clic de ratón no mueve nada.
   const AVOID = '.mol-fact-strip';
+  const LAND = '.org-cover__copy > :not(.org-cover__actions), .org-cover__actions > a';
   const avoid = [...document.querySelectorAll(AVOID)];
+  const land = [...document.querySelectorAll(LAND)];
   dock.style.setProperty('--laiya-lift', '0px');
   {
     let liftTick = 0;
+    let first = true;
     const lift = () => {
       liftTick = 0;
       let px = 0;
+      let duck = false;
       if (!open) {
-        const now = parseFloat(dock.style.getPropertyValue('--laiya-lift')) || 0;
         const d = dock.getBoundingClientRect();
-        // La posición de la barra sin el desplazamiento actual.
-        const top = d.top + now, bottom = d.bottom + now;
+        // Dónde descansa la barra, sin subida ni escondite: se calcula desde
+        // su `bottom`, no desde donde está ahora, que puede ser a medio camino.
+        const bottom = document.documentElement.clientHeight - (parseFloat(getComputedStyle(dock).bottom) || 0);
+        const top = bottom - d.height;
+        const left = (document.documentElement.clientWidth - d.width) / 2, right = left + d.width;
         const pad = parseFloat(getComputedStyle(dock).gap) || 8;
         for (const n of avoid) {
           const r = n.getBoundingClientRect();
           if (r.top < bottom && r.bottom > top) px = Math.max(px, bottom - r.top + pad);
         }
-        // Solo un saltito: si para librar el bloque hubiera que subir más de
-        // dos alturas de barra (en un móvil el mapa son seis filas apiladas),
-        // subir taparía otra cosa —el botón del hero—; se queda donde está.
-        const max = (bottom - top) * 2;
-        // El hueco entra en la cuenta: la franja de datos de la portada mide
-        // justo dos barras, y sin él se quedaba a un píxel de librarla.
-        if (px > max + pad) px = 0;
+        if (px) {
+          const t = top - px - pad, b = bottom - px + pad;
+          const busy =
+            t < document.documentElement.clientHeight / 2 ||
+            land.some(n => {
+              const r = n.getBoundingClientRect();
+              return r.top < b && r.bottom > t && r.left < right && r.right > left;
+            });
+          if (busy) {
+            px = 0;
+            duck = !dock.contains(document.activeElement);
+          }
+        }
         // El foco de teclado. Aquí sí cuenta el solape horizontal: un enlace
-        // enfocado a un lado de la barra no está tapado. El mismo tope de dos
-        // alturas, por otra razón: si el elemento enfocado es mucho más alto
-        // que la barra —el marco de una tarjeta— la barra solo le pisa una
-        // esquina, su contorno se sigue viendo y subirla hasta librarlo
-        // entero la mandaría a media pantalla.
+        // enfocado a un lado de la barra no está tapado. Con un tope de dos
+        // alturas de barra: si el elemento enfocado es mucho más alto —el
+        // marco de una tarjeta— la barra solo le pisa una esquina, su
+        // contorno se sigue viendo y subirla hasta librarlo entero la
+        // mandaría a media pantalla.
         const f = document.activeElement;
-        if (f && f !== document.body && !dock.contains(f) && f.matches(':focus-visible')) {
+        if (!duck && f && f !== document.body && !dock.contains(f) && f.matches(':focus-visible')) {
           const r = f.getBoundingClientRect();
-          if (r.top < bottom && r.bottom > top && r.left < d.right && r.right > d.left) {
+          if (r.top < bottom && r.bottom > top && r.left < right && r.right > left) {
             const need = bottom - r.top + pad;
-            if (need <= max) px = Math.max(px, need);
+            if (need <= (bottom - top) * 2) px = Math.max(px, need);
           }
         }
       }
+      // La primera vez se coloca sin transición: en un móvil nace escondida,
+      // no se la ve bajar.
+      if (first) dock.style.transition = 'none';
       dock.style.setProperty('--laiya-lift', `${Math.round(px)}px`);
+      dock.dataset.ducked = String(duck);
+      if (first) {
+        first = false;
+        void dock.offsetHeight;
+        dock.style.transition = '';
+      }
     };
     const queue = () => liftTick || (liftTick = requestAnimationFrame(lift));
     addEventListener('scroll', queue, { passive: true });
@@ -377,7 +408,7 @@
     document.addEventListener('focusin', queue);
     document.addEventListener('focusout', queue);
     dock.addEventListener('transitionend', e => e.propertyName === 'translate' && stage && stage.settle && stage.settle());
-    queue();
+    lift();
     new MutationObserver(queue).observe(dock, { attributes: true, attributeFilter: ['data-open'] });
   }
 
