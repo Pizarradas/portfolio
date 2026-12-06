@@ -159,7 +159,7 @@
     --component-metric-letter-spacing: var(--semantic-letter-spacing-hero);
     --component-body-font-family: var(--semantic-font-family-body);
     --component-body-font-weight: var(--primitive-font-weight-regular);
-    --component-body-line-height: 1.62;
+    --component-body-line-height: var(--semantic-line-height-body);
     --component-ui-font-family: var(--semantic-font-family-ui);
     --component-code-font-family: var(--semantic-font-family-code);
     // La pista de la etiqueta en `.mol-section-heading`. Fija y no `auto`:

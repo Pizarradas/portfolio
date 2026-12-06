@@ -16,6 +16,13 @@
     // muestras— es la mono. Un rol propio, no `mono` a secas, para que un tema
     // pueda devolverlas a la sans sin tocar el código de muestra.
     --semantic-font-family-label: var(--primitive-font-family-mono);
+    // La voz de la prosa larga: los párrafos de un caso, no la interfaz ni
+    // las entradillas de la home. EN PRUEBA (06/12/2026): solo la consume el
+    // caso 42DS, en `organisms/_case-42ds.scss`, para juzgar una serif
+    // editorial frente a la Inter antes de decidir nada en BRAND.md. Si se
+    // adopta, el resto de casos la leen de aquí; si no, se borra el rol y la
+    // familia (ver `FONT_FAMILIES` en scripts/site.config.mjs).
+    --semantic-font-family-prose: var(--primitive-font-family-serif);
 
     // Roles
     --semantic-font-size-caption: var(--primitive-font-size-2xs);
@@ -39,8 +46,8 @@
     --semantic-line-height-ui: var(--primitive-line-height-normal);
     // La entradilla corre en párrafos de tres y cuatro líneas, no en una: con
     // el interlineado de título (1.18) las líneas se tocaban en cuanto el
-    // titular de al lado dejó de ser enorme. `normal` es el escalón que hay
-    // entre `lh(2)` y `lh(3)` de PROPORTIONS §2.
+    // titular de al lado dejó de ser enorme. `normal` es `lh(2)` de
+    // PROPORTIONS §2, el escalón que la tabla da a la entradilla.
     --semantic-line-height-lede: var(--primitive-line-height-normal);
 
     --semantic-letter-spacing-hero: var(--primitive-letter-spacing-display-2xl);

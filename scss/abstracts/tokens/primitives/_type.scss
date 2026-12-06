@@ -20,6 +20,12 @@
     --primitive-font-family-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular",
       Menlo, Consolas, monospace;
 
+    // La serif de prosa. En prueba desde el 06/12/2026 y solo en un caso
+    // (ver `--semantic-font-family-prose`). Georgia es la caída: es la serif
+    // de pantalla que más se le parece en ojo medio y ancho.
+    --primitive-font-family-serif: "Source Serif 4", Georgia, "Times New Roman",
+      serif;
+
     // Text — reading sizes
     --primitive-font-size-2xs: #{fluid(0.6875, 0.75)};
     --primitive-font-size-xs: #{fluid(0.75, 0.8125)};
@@ -70,8 +76,14 @@
     --primitive-line-height-flat: 0.9;
     --primitive-line-height-tight: 1.02;
     --primitive-line-height-snug: 1.18;
-    --primitive-line-height-normal: 1.45;
-    --primitive-line-height-relaxed: 1.6;
+    // `normal` y `relaxed` son escalones de PROPORTIONS §2 —`lh(2)` y
+    // `lh(1)`—. Eran 1.45 y 1.6: el primero no estaba en la tabla y el
+    // segundo convivía con un 1.62 escrito a mano en el token de cuerpo, así
+    // que la prosa corría a dos interlineados casi iguales (06/12/2026).
+    // `tight` y `flat` siguen fuera de la tabla por la razón de arriba, y
+    // `snug` (1.18) queda entre `lh(3)` y `lh(4)`: sin tocar.
+    --primitive-line-height-normal: 1.382;
+    --primitive-line-height-relaxed: 1.618;
 
     // Tracking tightens as type grows, for the same reason: `ls(2)` para la
     // portada y los numerales, `ls(3)` para el resto de titulares

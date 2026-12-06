@@ -88,4 +88,22 @@
     }
 
   }
+
+  // Desde `lg`, el mismo reparto que `.mol-section-heading`: titular hasta el
+  // final de la columna 7 y entradilla desde la 8. Con `gap: 1rem` y la
+  // entradilla empujada al borde derecho, este encabezado era el único de la
+  // home con su titular y su entradilla en verticales propias (123 y 1004px
+  // a 1440; los demás, 168 y 897).
+  @include from($bp-lg) {
+    .org-role-evolution-v22__intro {
+      grid-template-columns: var(--component-heading-label-track)
+        calc(#{grid-span(7)} - var(--component-heading-label-track) - var(--semantic-grid-gap))
+        minmax(0, 1fr);
+      column-gap: var(--semantic-grid-gap);
+    }
+
+    .org-role-evolution-v22__intro p {
+      justify-self: start;
+    }
+  }
 }

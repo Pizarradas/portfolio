@@ -192,6 +192,15 @@ nunca para texto corrido. Los titulares van en 500: el sitio no grita, el aire
 alrededor del titular hace la jerarquía. Los tamaños, interlineados y tracking
 no se eligen: se calculan. Ver [`scss/PROPORTIONS.md`](scss/PROPORTIONS.md).
 
+**En prueba desde el 06/12/2026: una serif para la prosa larga.** El texto
+corrido del caso 42DS —la entradilla de la portada y los párrafos de cada
+apartado— va en **Source Serif 4** (`--semantic-font-family-prose`). Es una
+prueba en un solo caso, no una cuarta familia de la marca: titulares, interfaz
+y etiquetas siguen en las tres de arriba, y ninguna otra página descarga la
+fuente. Se decide viéndola: si se adopta, este párrafo pasa a ser regla y los
+demás casos leen el mismo rol; si no, se retira la regla de
+`organisms/_case-42ds.scss`, el rol y la familia.
+
 ### Tema «ma», edición revista
 
 Desde octubre de 2026 el sitio corre en el tema «ma» (間, el intervalo). La
@@ -231,6 +240,13 @@ está.
 ### Composición
 
 - Retícula visible: el sitio va de sistemas, así que la estructura se enseña.
+- **Doce columnas, un solo hueco.** Todo bloque de dos columnas de la home y
+  todo encabezado de sección reparten sobre la misma rejilla
+  (`grid-span()`, PROPORTIONS §6.4), para que las segundas columnas caigan en
+  la misma vertical: la columna 8 —entradillas, texto de tarjetas y registros,
+  ficha de About, herramientas—. La única excepción declarada es Contact, que
+  arranca en la 7 porque la dirección de correo no cabe en cinco columnas.
+  Un reparto nuevo se elige contando columnas, no con `fr` a ojo.
 - Las dos bandas a sangre —navy y azul— son los cortes de ritmo. Dos, no cinco.
 - El ancho de una sección lo decide su registro (`read` / `scan` / `survey`), no
   el capricho del bloque.
@@ -264,6 +280,13 @@ Cinco reglas:
 5. **El color lo pone el contexto.** Dentro de `.syx-on-night` o
    `.syx-on-brand` el mismo token ya es blanco translúcido. Un filete sobre un
    fondo oscuro pintado a mano necesita su contexto en el marcado.
+
+**La junta entre dos secciones del mismo fondo mide una sección, no dos.**
+Consecuencia de la regla 1: si la sección se abre con su filete, la anterior no
+necesita además su propio pie. Entre dos secciones de papel, la que termina
+pierde el `padding` inferior y el intervalo lo pone la cabeza de la que empieza
+(PROPORTIONS §5.4). Contra una banda navy o azul el pie se queda: allí el corte
+es el cambio de fondo.
 
 ---
 

@@ -1,0 +1,32 @@
+// La rejilla de 12 columnas, como cálculo y no como contenedor.
+//
+// La home partía el ancho de cinco maneras —1.4fr/1fr, 1.618fr/1fr al derecho
+// y al revés, .9fr/1.1fr, .65fr/1.35fr— y cada reparto dejaba el arranque de
+// su segunda columna en una vertical distinta: 667, 704, 870, 897 y 937px a
+// 1440 (medido el 06/12/2026). BRAND.md pide retícula visible; eso eran cinco.
+//
+// Aquí no hay una clase `.grid` que envuelva nada: cada bloque sigue siendo
+// dueño de su `grid-template-columns`. Lo que comparten es de dónde sale la
+// pista. Doce columnas iguales separadas por `--semantic-grid-gap`:
+//
+//   columna        c = (W − 11·G) / 12
+//   n columnas     n·c + (n − 1)·G  =  (W + G) · n / 12 − G
+//   arranque n+1   (W + G) · n / 12
+//
+// `100%` en una pista resuelve contra el ancho del contenedor de la rejilla,
+// así que la fórmula vale tal cual cuando el bloque ocupa el registro entero.
+//
+// `$inset`: lo que el contenedor está metido hacia dentro respecto al borde
+// izquierdo del registro —la pista de la etiqueta más su hueco, cuando la
+// rejilla interior de una sección empieza a la derecha del raíl—. Con él la
+// pista termina en la misma vertical que si se midiera desde el registro.
+//
+// @example  dos mitades, la segunda arranca en la columna 7
+//   grid-template-columns: grid-span(6) minmax(0, 1fr);
+//   column-gap: var(--semantic-grid-gap);
+@function grid-span($n, $inset: 0px) {
+  @return calc(
+    (100% + #{$inset} + var(--semantic-grid-gap)) * #{$n} / 12 -
+      var(--semantic-grid-gap) - #{$inset}
+  );
+}

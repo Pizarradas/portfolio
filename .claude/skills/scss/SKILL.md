@@ -77,7 +77,12 @@ la migración entera.
 ```
 
 Un valor fuera de esa lista se escribe como `@media` literal y se marca para
-normalizar. Hay tres pendientes en `utilities/_portfolio.scss`: 520, 850 y 1200.
+normalizar. Quedan dos pendientes: 850 y 1200 (el de 520 se retiró).
+
+**Columnas** — un reparto en dos columnas no se escribe con `fr` a ojo: se
+cuentan columnas de la rejilla de 12 con `grid-span($n)` y
+`--semantic-grid-gap` (`abstracts/mixins/_grid.scss`, tabla de repartos en
+`scss/PROPORTIONS.md` §6.4).
 
 ## Trampas
 

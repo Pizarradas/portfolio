@@ -76,6 +76,11 @@
     --semantic-space-section: var(--primitive-space-5xl);
     --semantic-space-section-compact: var(--primitive-space-4xl);
     --semantic-space-block: var(--primitive-space-3xl);
+    // El hueco entre columnas de la rejilla de 12 (`grid-span()` en
+    // `abstracts/mixins/_grid.scss`). No es un valor nuevo: es el hueco de
+    // bloque, que ya era el `column-gap` de los encabezados, de About y de
+    // Contact. Tiene nombre propio para que la rejilla diga lo que usa.
+    --semantic-grid-gap: var(--semantic-space-block);
     --semantic-space-stack: var(--primitive-space-lg);
 
     // Escala interna de componente.

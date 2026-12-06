@@ -285,10 +285,19 @@
   // chosen for looking right: the content column is ~1238px at scan, so 1.618fr
   // gives the prose ~765px and the facts ~473px. 66ch at body-lg needs ~730px,
   // so `measure-prose` on the prose finally bites instead of being dead code.
+  //
+  // Rejilla de 12 (06/12/2026): el reparto ya no es φ sobre lo que queda tras
+  // el raíl, sino 7/5 medido desde el registro, para que la ficha arranque en
+  // la columna 8 como las entradillas de sección y el texto de las tarjetas.
+  // La prosa se queda en ~636px a 1440 (unos 62 caracteres a body-lg) y en
+  // ~557px a 1280 (unos 55): dentro de la medida, y `measure-prose` sigue
+  // siendo el tope.
   .org-about__body {
     display: grid;
-    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
-    gap: var(--semantic-space-block);
+    grid-template-columns:
+      grid-span(7, calc(var(--component-heading-label-track) + var(--semantic-grid-gap)))
+      minmax(0, 1fr);
+    gap: var(--semantic-grid-gap);
     align-items: start;
   }
 
@@ -320,10 +329,26 @@
   }
 
   @include from($bp-md) {
+    // Rejilla de 12: las prácticas hasta el final de la columna 7 y las
+    // herramientas desde la 8, la vertical en la que arranca la entradilla de
+    // su propio encabezado. Era `.9fr / 1.1fr` con el hueco de sección
+    // compacta (90px a 1440), el único hueco de columna de la home que no era
+    // el de bloque, y dejaba las herramientas 160px a la izquierda de esa
+    // entradilla.
+    //
+    // Entre `md` y `lg` el encabezado va apilado y esa entradilla no marca
+    // ninguna vertical: ahí son dos mitades, que a 820px dejan a las
+    // herramientas ~350px en vez de ~280 (donde «Storybook» tocaba el borde).
     .org-stack {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: var(--semantic-space-section-compact);
+      grid-template-columns: grid-span(6) minmax(0, 1fr);
+      gap: var(--semantic-grid-gap);
       align-items: start;
+    }
+  }
+
+  @include from($bp-lg) {
+    .org-stack {
+      grid-template-columns: grid-span(7) minmax(0, 1fr);
     }
   }
 
@@ -349,9 +374,16 @@
       var(--semantic-space-section);
 
     display: grid;
-    grid-template-columns: var(--component-heading-label-track) minmax(0, 1fr)
-      minmax(0, 1.618fr);
-    gap: var(--semantic-space-block);
+    // Rejilla de 12 (06/12/2026): la lista arranca en la columna 7. El reparto
+    // φ la dejaba en una vertical fuera de la rejilla (667px a 1440). No va a
+    // la 8, como el resto de segundas columnas de la home, por la dirección de
+    // correo: es una cadena irrompible a tamaño de titular y cinco columnas a
+    // 1280 (~451px) no le dan sitio; seis (~553px), sí. El titular gana ancho
+    // —~521px a 1440 y ~455px a 1280, donde antes tenía 385—.
+    grid-template-columns: var(--component-heading-label-track)
+      calc(#{grid-span(6)} - var(--component-heading-label-track) - var(--semantic-grid-gap))
+      minmax(0, 1fr);
+    gap: var(--semantic-grid-gap);
     align-items: start;
 
     @include section-rule(var(--semantic-space-section-compact));

@@ -121,6 +121,21 @@ interlineado es aire entre líneas, y una línea grande ya trae el suyo dentro.
 **Cómo elegir n:** uno por cada dos escalones de tamaño, empezando en n=1 para
 `body`. Es decir `n = 1 + floor(paso_tipográfico / 2)`, acotado a 6.
 
+**Los tokens, a 06/12/2026.** Dos están en la tabla y tres no:
+
+| Token (`--primitive-line-height-*`) | Valor | Escalón | Rol semántico |
+|---|---:|---|---|
+| `relaxed` | 1.618 | `lh(1)` | `body` |
+| `normal` | 1.382 | `lh(2)` | `ui`, `lede` |
+| `snug` | 1.18 | entre `lh(3)` y `lh(4)` | `title` |
+| `tight` | 1.02 | fuera de tabla, desviación declarada en el token | `display` |
+| `flat` | 0.9 | fuera de tabla: numerales de una sola línea | `flat` |
+
+`relaxed` y `normal` eran 1.6 y 1.45; un 1.62 y un 1.35 escritos a mano en un
+token de componente y en un átomo se han plegado a ellos. `snug` queda
+pendiente: llevarlo a `lh(3)` o a `lh(4)` mueve todos los titulares medianos y
+pide su propio pase con renders.
+
 ---
 
 ## 3. Tracking
@@ -213,6 +228,16 @@ gap(entre)   = E(n + 2) = E(n) × φ
 Es lo que hace que una sección se lea como una sección y no como el final de la
 anterior.
 
+**5.4 Dos secciones seguidas del mismo fondo comparten un solo `section`.**
+
+Cada sección declara `section` arriba y abajo. Donde una sección de papel sigue
+a otra, los dos se sumaban: 240px a 1440 entre el último contenido y el filete
+que abre la siguiente, por encima de `section-major`, el escalón mayor de §4.2.
+La que termina pierde el pie (`padding-block-end: 0`) y la junta queda en un
+`section`, que es el intervalo de la escala. La regla vive en
+`utilities/_portfolio.scss` y nombra los pares; una sección nueva de papel
+entre otras dos tiene que añadirse a ella. Con cambio de fondo no aplica.
+
 ---
 
 ## 6. Anchos y medida
@@ -258,6 +283,43 @@ gutter : contenido = 1 : φ³
 En el registro `survey` (113rem), el gutter es `113 / φ³ / φ³` … en la práctica:
 el gutter no debe bajar de `E(4)` = 2.618rem ni pasar de `E(8)` = 6.854rem.
 
+### 6.4 La rejilla de 12 columnas
+
+Dentro de un registro, el reparto en columnas no se hace con `fr` elegidos a
+ojo: se cuentan columnas de una rejilla de 12 con un solo hueco,
+`--semantic-grid-gap` (que es `block`, §4.2). No es un contenedor: es un
+cálculo, `grid-span($n, $inset)` en `abstracts/mixins/_grid.scss`.
+
+```
+columna        c = (W − 11·G) / 12
+n columnas     n·c + (n − 1)·G  =  (W + G) · n / 12 − G
+arranque n+1   (W + G) · n / 12
+```
+
+```scss
+grid-template-columns: grid-span(7) minmax(0, 1fr);   // 7 / 5
+column-gap: var(--semantic-grid-gap);
+```
+
+`$inset` es lo que el contenedor está metido respecto al borde del registro
+(la pista del raíl más su hueco), para que la pista termine en la misma
+vertical que si se midiera desde el registro. Un panel sin hueco —tarjetas y
+registros, cuyo filete es el fondo asomando— pone su texto en la columna con
+`padding-inline-start: gap × n / 12`.
+
+| Bloque | Reparto ≥ `lg` | Por debajo |
+|---|---|---|
+| Encabezado de sección (raíl + titular / entradilla) | 7 / 5 | apilado |
+| Tarjetas de Work y registros (texto del panel) | columna 8 | apilado |
+| About (prosa / ficha) | 7 / 5 desde `xl` | apilado |
+| Tools (prácticas / herramientas) | 7 / 5 | 6 / 6 desde `md` |
+| Contact (titular / lista) | 6 / 6 desde `xl` | apilado |
+| Vitrina de ilustración (texto / collage) | 4 / 8 desde `xl` | 5 / 7 desde `md` |
+
+φ sigue mandando en la medida de lectura (§6.2) y en los registros (§6.1). Los
+repartos `1.618fr / 1fr` que tenían About y Contact se cambiaron por la rejilla
+porque cada uno dejaba su segunda columna en una vertical propia.
+
 ---
 
 ## 7. Checklist antes de escribir un valor
@@ -268,7 +330,8 @@ el gutter no debe bajar de `E(4)` = 2.618rem ni pasar de `E(8)` = 6.854rem.
 3. ¿Es un tracking? → `∓φ⁻ⁿ` dividido por 10 (o por 4 si es versalita).
 4. ¿Es un hueco dentro de un componente? → escalón fijo de `√φⁿ`.
 5. ¿Es un hueco entre bloques? → escalón fluido de `√φⁿ` con `g = 2`.
-6. ¿Es un ancho de columna? → `34 × √φⁿ`.
+6. ¿Es un ancho de columna? → `34 × √φⁿ` si es un registro; si es un reparto
+   dentro de un registro, `grid-span(n)` sobre la rejilla de 12 (§6.4).
 7. ¿Es una medida de lectura? → `16 × φⁿ` ch.
 8. ¿No encaja en ninguna? → **es que el valor está mal**, no que falte un
    escalón. Antes de añadir uno, comprobar que no hay ya un token para eso.

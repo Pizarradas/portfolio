@@ -327,6 +327,12 @@
       display: flex;
       flex-direction: column;
       padding: var(--component-register-pad);
+      // El panel es 7/5 sin hueco —el filete es el fondo asomando—, así que
+      // su texto no cae solo en la columna 8 de la rejilla: la diferencia
+      // entre repartir con hueco y sin él es 7/12 del hueco, y ese es el
+      // relleno que lo pone en la misma vertical que las entradillas de
+      // sección y la ficha de About.
+      padding-inline-start: calc(var(--semantic-grid-gap) * 7 / 12);
     }
 
     // La fila mide lo que mide su columna de texto, que casi siempre es la más
@@ -512,7 +518,7 @@
   // base de cada componente.
   @include from($bp-md) {
     .mol-nav {
-      font-size: .9rem;
+      font-size: var(--semantic-font-size-ui);
       gap: clamp(1rem,3vw,2.75rem);
     }
 
@@ -578,10 +584,17 @@
   // A `lg` el contenedor mide ~926px y el reparto es 389 / 278: el titular
   // nunca vuelve a bajar de su mínimo de 16rem.
   @include from($bp-lg) {
+    // Rejilla de 12: raíl, titular hasta el final de la columna 7 y la
+    // entradilla desde la 8 —la misma vertical en la que arranca el texto de
+    // las tarjetas que el encabezado presenta—. Era `1.4fr / 1fr` sobre lo que
+    // quedaba tras el raíl, que dejaba la entradilla 30px a la derecha de ese
+    // eje. A `lg` el titular se queda en ~413px, por encima de los 16rem que
+    // la regla anterior le garantizaba.
     .mol-section-heading {
       grid-template-columns: var(--component-heading-label-track)
-        minmax(16rem, 1.4fr) minmax(0, 1fr);
-      column-gap: var(--semantic-space-block);
+        calc(#{grid-span(7)} - var(--component-heading-label-track) - var(--semantic-grid-gap))
+        minmax(0, 1fr);
+      column-gap: var(--semantic-grid-gap);
       row-gap: var(--semantic-space-component-lg);
     }
   }
@@ -655,6 +668,37 @@
   // Los `padding-block: case-block` de Tools y New work (768–1199 y ≥1200)
   // se retiran por la misma razón que los de Work: la home corre entera en
   // `--semantic-space-section`, que es lo que declaran los organismos.
+
+  // Una sección que sale de una banda navy o azul no dibuja filete de
+  // apertura: el cambio de fondo ya es el corte (BRAND.md §4, regla 2, «ni al
+  // entrar ni al salir»). Tools lo dibujaba 120px por debajo del borde de la
+  // banda azul. Se va el filete y el relleno que lo separaba del titular, así
+  // que el encabezado arranca a un `section` del borde, como el contenido de
+  // las propias bandas.
+  :is(.syx-on-night, .syx-on-brand) + section > .mol-section-heading:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  // La junta entre dos secciones del mismo fondo mide una sección, no dos.
+  //
+  // Cada sección declara `space-section` arriba y abajo, así que donde una
+  // sección de papel sigue a otra se sumaban: 240px a 1440 entre el último
+  // contenido de una y el filete que abre la siguiente (medido el
+  // 06/12/2026), más que `section-major`, el escalón mayor de la escala macro
+  // (PROPORTIONS §4.2). El corte ya lo hace el filete de apertura (BRAND.md
+  // §4, regla 1): la sección que termina no necesita además su propio pie.
+  //
+  // Se quita el pie de la que termina, no la cabeza de la que empieza: el
+  // filete de apertura cuelga de esa cabeza (`section-rule($at)`).
+  //
+  // Solo entre secciones de papel. Contra la banda navy y la azul el pie se
+  // queda: allí el corte es el cambio de fondo y el aire es de la sección.
+  :is(.org-work, .org-illustration-showcase, .org-tools, .org-about):has(
+      + :is(.org-illustration-showcase, .org-new-work, .org-about, .org-contact)
+    ) {
+    padding-block-end: 0;
+  }
 
 
   @media (min-width:1200px) {

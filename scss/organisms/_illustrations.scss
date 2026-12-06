@@ -46,9 +46,13 @@
 }
 @layer syx.utilities {
   @include from($bp-md) {
+    // Rejilla de 12, con el hueco de bloque. Era `.65fr / 1.35fr` con un
+    // `clamp()` propio (72px a 1440). Entre `md` y `xl`, cinco columnas de
+    // texto: con cuatro, a 820px quedan ~217px y «recognisable.» mide 254 al
+    // tamaño del titular.
     .org-illustration-showcase {
-      grid-template-columns: .65fr 1.35fr;
-      gap: clamp(2rem,5vw,6rem);
+      grid-template-columns: grid-span(5) minmax(0, 1fr);
+      gap: var(--semantic-grid-gap);
       align-items: start;
     }
 
@@ -57,6 +61,14 @@
     }
 
   }
+  // Desde `xl`, cuatro columnas de texto y ocho de collage. No desde `lg`: a
+  // 1024px cuatro columnas son ~274px y el titular necesita 291.
+  @include from($bp-xl) {
+    .org-illustration-showcase {
+      grid-template-columns: grid-span(4) minmax(0, 1fr);
+    }
+  }
+
   @media(min-width:1200px) {
     .org-illustration-showcase {
       padding-left: var(--semantic-pad-content);

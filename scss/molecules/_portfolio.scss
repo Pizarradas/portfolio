@@ -1986,6 +1986,13 @@
       min-height: var(--component-register-min-height);
     }
 
+    // Mismo ajuste que el cuerpo de las tarjetas de Work, y por la misma
+    // razón: un panel 7/5 sin hueco pone su texto en la columna 8 de la
+    // rejilla con 7/12 del hueco como relleno inicial. Ver `grid-span()`.
+    .mol-register__copy {
+      padding-inline-start: calc(var(--semantic-grid-gap) * 7 / 12);
+    }
+
     .mol-register__frame {
       height: 100%;
       aspect-ratio: auto;
@@ -2333,7 +2340,9 @@
   .mol-role-thesis p {
     margin: 1.2rem 0 0;
     max-width: 42rem;
-    font: 0.8rem/1.5 var(--semantic-font-family-ui);
+    font-family: var(--semantic-font-family-ui);
+    font-size: var(--semantic-font-size-eyebrow);
+    line-height: var(--semantic-line-height-ui);
     color: var(--semantic-color-text-muted);
   }
 

@@ -14,6 +14,15 @@
 // cabecera de `_case-template.scss`: «la misma idea reimplementada entera para
 // una sola página».
 @layer syx.organisms {
+  // PRUEBA de serif en la prosa (06/12/2026). Solo este caso y solo el texto
+  // corrido: la entradilla de la portada, los párrafos de cada apartado y el
+  // de cada acto. Titulares, etiquetas, cifras y demos siguen en sus familias.
+  // Mismo tamaño e interlineado que con la Inter, para comparar solo el
+  // dibujo. Para retirarla basta borrar esta regla.
+  .org-case42 :is(.org-case-opener__lede, .mol-section-heading > p:not(.atom-index, .atom-eyebrow), .org-case__act > p) {
+    font-family: var(--semantic-font-family-prose);
+  }
+
   // El fondo, el color y el blanco del eyebrow los pone `.syx-on-brand`, que es
   // el contexto que existe justo para esta banda —«brand-blue ground, same
   // idea, different surface»— y que resuelve al mismo `brand-500` que había
