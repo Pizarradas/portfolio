@@ -233,12 +233,29 @@
     font-size: var(--semantic-font-size-ui);
     font-weight: var(--semantic-font-weight-strong);
     text-decoration: none;
-    @include transition(background var(--semantic-duration-hover) var(--semantic-ease));
+    @include transition(
+      background var(--semantic-duration-hover) var(--semantic-ease),
+      color var(--semantic-duration-hover) var(--semantic-ease),
+      box-shadow var(--semantic-duration-hover) var(--semantic-ease)
+    );
   }
 
+  // Hover: el sólido se vacía. El relleno desaparece, queda un filete del
+  // color del texto y la tinta pasa a ser la del contexto.
+  //
+  // Dos razones para que sea una inversión y no un cambio de tono. Una: el
+  // hover anterior solo cambiaba el fondo a `text`, y sobre `.syx-on-brand`
+  // —el único sitio donde vive— `text` y `primary` son el mismo blanco, así
+  // que no pasaba nada; y la tinta la ponía `a:hover` de `base/_elements.scss`
+  // —(0,1,1) contra el (0,1,0) del átomo—, blanco sobre blanco (07/12/2026).
+  // Dos: `text` sobre `surface` es la pareja base de cada contexto, así que
+  // el estado contrasta en página clara, navy y azul de marca sin un token
+  // nuevo ni una excepción por contexto.
   @include pointer {
     .atom-cta:hover {
-      background: var(--semantic-color-text);
+      background: transparent;
+      color: var(--semantic-color-text);
+      box-shadow: inset 0 0 0 var(--semantic-border-width) currentColor;
     }
   }
 
