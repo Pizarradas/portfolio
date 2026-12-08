@@ -40,7 +40,9 @@
     text-wrap: balance;
   }
 
+  // Cada frase del titular empieza en su línea: de dónde viene, qué hace.
   .org-cover__deck {
+    display: block;
     color: var(--semantic-color-text-secondary);
   }
 
