@@ -111,6 +111,27 @@ const CASES = [
   ['en', 'Tell me a joke', 'none'],
   ['en', 'asdfghjkl', 'none'],
   ['en', '<img src=x onerror=alert(1)>', 'none'],
+
+  // Una palabra común no basta para abrir un caso: «medir», «tarjetas» o «2026»
+  // aparecen en preguntas que no son sobre ese caso.
+  ['en', 'What is the measure of success?', '!project:case-sport.html'],
+  ['en', 'Where are the cards?', '!project:case-sport.html'],
+  ['es', '¿Cómo mide el éxito?', '!project:case-sport.html'],
+  ['en', 'What is he working on in 2026?', '!project:case-worldcup.html'],
+  ['en', 'What modes are there?', '!project:case-atlas.html'],
+  ['en', 'Tell me about governance', '!project:case-atlas.html'],
+  // Y el nombre del caso sigue abriéndolo.
+  ['en', 'Tell me about the SPORT cards', 'project:case-sport.html'],
+  ['en', 'Tell me about the SPORT illustrations', 'project:case-illustrations.html'],
+  ['en', 'Tell me about the World Cup', 'project:case-worldcup.html'],
+  ['es', 'háblame del mundial', 'project:case-worldcup.html'],
+  ['en', 'Tell me about ATLAS', 'project:case-atlas.html'],
+  ['es', 'cuéntame lo del mapa', 'project:case-map.html'],
+  ['en', 'How did he use Style Dictionary?', 'file:case-42ds.html'],
+  // Los temas sin alias siguen encontrando su caso, por el buscador.
+  ['en', 'How did he measure the cards?', 'file:case-sport.html'],
+  ['en', 'Tell me about design tokens', 'file:case-42ds.html'],
+  ['es', '¿Cómo investigó las tarjetas?', 'file:case-sport.html'],
 ];
 
 function verdict(a, want) {
@@ -123,6 +144,7 @@ function verdict(a, want) {
   else if (w === 'found') ok = ['search', 'section', 'project'].includes(a.kind);
   else if (w === 'private') ok = a.intent === 'private';
   else if (w.startsWith('file:')) ok = files.has(w.slice(5));
+  else if (w.startsWith('project:')) ok = a.kind === 'project' && files.has(w.slice(8));
   else if (w.startsWith('own:')) ok = a.intent === 'ownership' && files.has(w.slice(4));
   else throw new Error('expectativa desconocida: ' + want);
   return neg ? !ok : ok;

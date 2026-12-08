@@ -73,6 +73,13 @@
     problem: ['problema', 'tension'],
     medir: ['measure', 'medicion', 'measured', 'medi'],
     measure: ['medir', 'medicion', 'measured'],
+    // Investigar: los casos dicen «investigación», «estudio», «research» o
+    // «study», no el verbo con el que se pregunta.
+    investigo: ['investigacion', 'estudio', 'research', 'study'],
+    investigar: ['investigacion', 'estudio', 'research', 'study'],
+    investigacion: ['estudio', 'research', 'study'],
+    research: ['investigacion', 'study', 'estudio'],
+    researched: ['research', 'study', 'investigacion'],
     dato: ['data'],
     data: ['dato'],
     mantenimiento: ['maintenance', 'maintain'],

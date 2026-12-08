@@ -19,12 +19,16 @@
 
 // Qué caso es propio. Se lee del marcado (`Self-directed` en el eyebrow); esta
 // lista solo da los nombres cortos con los que la gente pregunta por cada caso.
+// Un alias abre el caso entero, así que solo nombres o términos que no salen
+// en otras preguntas: «medir», «tarjetas», «2026», «tokens» o «modos» llevaban
+// a un caso preguntas que no eran sobre él. Esos temas los encuentra el
+// buscador, que cita la sección concreta.
 export const CASE_ALIASES = {
-  'case-42ds.html': ['42ds', '42 ds', 'design system', 'sistema de diseno', 'multimarca', 'multi brand', 'multi-brand', 'tokens', 'style dictionary', 'flagship'],
-  'case-sport.html': ['sport cards', 'sport', 'tarjetas', 'cards', 'cards research', 'investigacion', 'research', '16:9', '16 9', 'medir', 'measure'],
+  'case-42ds.html': ['42ds', '42 ds', 'design system', 'sistema de diseno', 'multimarca', 'multi brand', 'multi-brand', 'style dictionary'],
+  'case-sport.html': ['sport cards', 'sport', 'tarjetas de sport', 'mobile cards', 'cards research', '16:9', '16 9'],
   'case-map.html': ['mapa', 'map', 'media map', 'leaflet', 'ign', 'mapa interactivo', 'interactive map'],
-  'case-worldcup.html': ['mundial', 'world cup', 'worldcup', '2026', 'futbol', 'football', 'three.js', 'threejs'],
-  'case-atlas.html': ['atlas', 'syx', 'gobernanza', 'governance', 'reportajes', 'editorial system', 'modos', 'modes'],
+  'case-worldcup.html': ['mundial', 'world cup', 'worldcup', 'futbol', 'football', 'three.js', 'threejs'],
+  'case-atlas.html': ['atlas', 'syx', 'editorial system', 'sistema editorial'],
   'case-illustrations.html': ['ilustraciones', 'illustrations', 'ilustracion', 'illustration', 'dibujo', 'drawing', 'art direction', 'direccion de arte'],
 };
 
@@ -147,6 +151,9 @@ export const VOICE = {
     foundIn: 'In the {case} case:',
     notFound: 'That isn’t in the portfolio, and I don’t make things up. You could ask José directly, or try one of these.',
     remoteFail: '',
+    // Un fallo del propio LAIYA, no una pregunta sin respuesta: decir que
+    // «no está en el portfolio» sería mentir.
+    failed: 'Something went wrong on my side. Ask me again.',
   },
   es: {
     greet: [
@@ -185,6 +192,7 @@ export const VOICE = {
     foundIn: 'En el caso {case}:',
     notFound: 'Eso no está en el portfolio, y no me invento nada. Puedes preguntárselo a José directamente, o probar con alguna de estas.',
     remoteFail: '',
+    failed: 'Algo ha fallado por mi parte. Vuelve a preguntármelo.',
   },
 };
 

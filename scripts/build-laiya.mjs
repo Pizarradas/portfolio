@@ -60,8 +60,16 @@ function textOf(html) {
       .replace(/<(script|style|svg|iframe|canvas|template)\b[\s\S]*?<\/\1>/gi, ' ')
       .replace(/<br\s*\/?>/gi, ' ')
       .replace(/<\/(p|li|h\d|dt|dd|td|th|tr|figcaption|div|blockquote|summary)>/gi, BREAK)
+      // Flechas: las de adorno van solas dentro de un elemento (el `↗` de un
+      // enlace externo), al final de su texto («Get in touch →», «SPORT
+      // Cards →») o al principio («← World Cup 2026») y se quitan; las que
+      // forman parte de la frase —«Figma → JSON → Style Dictionary»,
+      // «2026 →.»— se quedan, o la frase pierde el sentido.
+      .replace(/>(\s*)[↗↘→←](\s*)</g, '>$1$2<')
+      .replace(/\s+[↗↘→](\s*)</g, '$1<')
+      .replace(/>(\s*)←\s+/g, '>$1')
       .replace(/<[^>]*>/g, ' ')
-      .replace(/[↗↘→]/g, ' '),
+      .replace(/[↗↘]/g, ' '),
   );
   // Los bloques se unen según lo que son: una frase cerrada sigue con espacio;
   // un fragmento suelto —una etiqueta, una cifra de tabla— va con punto medio,

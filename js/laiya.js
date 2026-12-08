@@ -705,17 +705,23 @@
     busy = true;
     el.input.value = '';
     history.push({ role: 'user', text: question });
-    stage.thinking();
-    el.suggest.innerHTML = '';
-
-    let answer = engine.answer(question, { currentFile: FILE, topic, greeted: true });
-    track('laiya_question', { kind: answer.kind || 'intent', intent: answer.intent || '', page: FILE });
-
-    const remote = K.remote && K.remote.endpoint;
-    const fixed = answer.kind === 'intent' && answer.intent !== 'person';
-    if (remote && !fixed) answer = await askRemote(question, answer);
-
-    busy = false;
+    let answer;
+    // Si algo falla aquí (el motor, la escena, una petición), `busy` no puede
+    // quedarse en true: LAIYA dejaría de aceptar preguntas hasta recargar.
+    try {
+      stage.thinking();
+      el.suggest.innerHTML = '';
+      answer = engine.answer(question, { currentFile: FILE, topic, greeted: true });
+      track('laiya_question', { kind: answer.kind || 'intent', intent: answer.intent || '', page: FILE });
+      const remote = K.remote && K.remote.endpoint;
+      const fixed = answer.kind === 'intent' && answer.intent !== 'person';
+      if (remote && !fixed) answer = await askRemote(question, answer);
+    } catch (err) {
+      answer = { kind: 'none', mood: 'sorry', text: K.voice.failed, suggestions: K.suggestions && K.suggestions.fallback };
+      console.error('LAIYA', err);
+    } finally {
+      busy = false;
+    }
     perform(answer, { record: true });
   }
 
