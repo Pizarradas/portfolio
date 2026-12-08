@@ -520,10 +520,16 @@ const readColor = (el, name, fallback) => {
   }
 };
 
-export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, base = '' } = {}) {
+// `reducedMotion` puede cambiar con la página abierta (`setReduced`).
+// `onContext('lost' | 'restored')` avisa cuando el navegador quita o devuelve
+// el contexto WebGL, para que la capa enseñe el orbe de CSS mientras tanto.
+export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, base = '', onContext = null } = {}) {
   let renderer;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    // 'default' y no 'high-performance': un orbe de partículas no justifica
+    // despertar la GPU dedicada de un portátil (batería, y en macOS el cambio
+    // de GPU puede costar el contexto).
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
   } catch {
     return null;
   }
@@ -862,7 +868,8 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       // A mitad de viaje las partículas se abren un poco: se reorganizan,
       // no se deslizan.
       const mid = Math.sin(t * Math.PI) * 0.18;
-      const wob = amp + mid * 0.6;
+      // Con movimiento reducido el enjambre no tiembla: quieto en su forma.
+      const wob = reducedMotion ? 0 : amp + mid * 0.6;
       x += Math.sin(time * 2.1 + s) * wob;
       y += Math.cos(time * 1.7 + s * 1.3) * wob;
       z += Math.sin(time * 1.3 + s * 0.7) * wob;
@@ -948,7 +955,7 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       const r = points.rotation.y % (Math.PI * 2);
       const home = Math.abs(r) > Math.PI ? r - Math.sign(r) * Math.PI * 2 : r;
       points.rotation.y = lerp(home, Math.sin(time * 0.7) * 0.18, k * 0.6);
-    } else {
+    } else if (!reducedMotion) {
       points.rotation.y += dt * (cur.spin * mood.spin + stretch * 3);
     }
     lines.rotation.y = points.rotation.y;
@@ -974,7 +981,7 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       if (!reducedMotion) shiverBoost = 0.5;
       flare = Math.max(flare, 0.4);
     }
-    if (!raf && visible) {
+    if (!raf && visible && !lost) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
@@ -1000,6 +1007,24 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
     if (visible) kick();
   };
   document.addEventListener('visibilitychange', onVisibility);
+
+  // Contexto perdido (GPU reiniciada, demasiados contextos, cambio de GPU):
+  // Three ya pide recuperarlo; aquí se para el bucle y se avisa a la capa.
+  // Al volver, Three vuelve a subir lo que necesita en el siguiente render.
+  let lost = false;
+  const onLost = () => {
+    lost = true;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    onContext && onContext('lost');
+  };
+  const onRestored = () => {
+    lost = false;
+    resize();
+    onContext && onContext('restored');
+  };
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
 
   resize();
   kick(1600);
@@ -1093,6 +1118,14 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       levelTarget = Math.max(levelTarget, Math.min(1, v));
       kick(600);
     },
+    setReduced(v) {
+      reducedMotion = !!v;
+      if (reducedMotion) {
+        shiverBoost = 0;
+        flare = 0;
+      }
+      kick(300);
+    },
     look(x, y) {
       gaze.tx = Math.max(-1, Math.min(1, x));
       gaze.ty = Math.max(-1, Math.min(1, y));
@@ -1127,6 +1160,8 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       if (raf) cancelAnimationFrame(raf);
       ro && ro.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
       renderer.dispose();
     },
   };

@@ -219,7 +219,15 @@
 
     /* ------------------------------------------------- medidas y muelle */
 
-    const vw = () => root.clientWidth;
+    // Medidas que el bucle lee en cada fotograma, guardadas: leerlas después
+    // de que GSAP haya escrito estilos en ese mismo fotograma obligaba al
+    // navegador a recalcular el layout cada vez (forced reflow).
+    const RO = 'ResizeObserver' in window ? ResizeObserver : null;
+    let viewW = root.clientWidth;
+    const syncViewW = () => (viewW = root.clientWidth);
+    window.addEventListener('resize', syncViewW, { passive: true });
+    if (RO) new RO(syncViewW).observe(root);
+    const vw = () => viewW;
     const vh = () => window.innerHeight;
     const rem = () => parseFloat(getComputedStyle(root).fontSize) || 16;
     const header = () => {
@@ -229,7 +237,9 @@
     const wide = () => vw() >= 1002;
     const gap = () => rem() * 1.272; // E(1)
     // Lo que se ve del orbe es el 62 % del lienzo (1/φ): el resto es halo.
-    const bodySize = () => body.offsetWidth || 120;
+    let bodyW = body.offsetWidth || 120;
+    if (RO) new RO(() => (bodyW = body.offsetWidth || 120)).observe(body);
+    const bodySize = () => (RO ? bodyW : body.offsetWidth || 120);
     const orbVisible = () => bodySize() * 0.62;
 
     const orbSpring = createSpring({ x: vw() / 2, y: vh() - 40, s: 0.3 });

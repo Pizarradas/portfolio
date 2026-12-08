@@ -173,22 +173,23 @@
   }
 
   ['pointerenter', 'focusin', 'touchstart'].forEach(ev => dock.addEventListener(ev, () => load().catch(() => {}), { once: true, passive: true }));
-  // El enjambre (Three.js, ~130 KB comprimido) se pide en cuanto el puntero
+  // El enjambre (Three.js, ~130 KB comprimido) se pide en cuanto el ratón
   // se acerca al lanzador, no al pulsarlo: cuando se abre ya está en caché.
-  dock.addEventListener(
-    'pointerenter',
-    () => {
-      if (!hasWebGL() || document.querySelector('link[data-laiya-preload]')) return;
-      for (const href of ['js/laiya-avatar.js', 'js/vendor/three.laiya.min.js']) {
-        const l = document.createElement('link');
-        l.rel = 'modulepreload';
-        l.href = asset(href);
-        l.dataset.laiyaPreload = '';
-        document.head.appendChild(l);
-      }
-    },
-    { once: true, passive: true },
-  );
+  // Solo con ratón: en un móvil, empezar un scroll con el dedo sobre la barra
+  // también es un `pointerenter`, y no es intención de abrir nada.
+  const preloadOrb = e => {
+    if (e.pointerType !== 'mouse') return;
+    dock.removeEventListener('pointerenter', preloadOrb);
+    if (!hasWebGL() || document.querySelector('link[data-laiya-preload]')) return;
+    for (const href of ['js/laiya-avatar.js', 'js/vendor/three.laiya.min.js']) {
+      const l = document.createElement('link');
+      l.rel = 'modulepreload';
+      l.href = asset(href);
+      l.dataset.laiyaPreload = '';
+      document.head.appendChild(l);
+    }
+  };
+  dock.addEventListener('pointerenter', preloadOrb, { passive: true });
 
   function setupStage() {
     const U = K.ui;
@@ -226,13 +227,23 @@
   // ¿Hay WebGL? Se pregunta antes de descargar Three.js (el módulo más
   // pesado de la capa): sin WebGL no se baja nada y se queda el orbe de CSS,
   // sin los errores que Three escribe en consola al no poder crear contexto.
+  // Se pregunta una vez, y el contexto de prueba se suelta en el acto: cada
+  // uno cuenta para el tope de contextos vivos del navegador (16 en Chrome).
+  let webgl = null;
   const hasWebGL = () => {
+    if (webgl !== null) return webgl;
     try {
       const c = document.createElement('canvas');
-      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      const gl = window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'));
+      webgl = !!gl;
+      if (gl) {
+        const lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+      }
     } catch {
-      return false;
+      webgl = false;
     }
+    return webgl;
   };
 
   function loadOrb() {
@@ -245,7 +256,13 @@
     dock.dataset.orb = 'loading';
     import(asset('js/laiya-avatar.js'))
       .then(m => {
-        orb = m.createOrb(stage.canvas, { tokensFrom: dock, reducedMotion: REDUCED.matches, base: ROOT.href });
+        orb = m.createOrb(stage.canvas, {
+          tokensFrom: dock,
+          reducedMotion: REDUCED.matches,
+          base: ROOT.href,
+          // Sin contexto, el orbe de CSS; al volver, otra vez el de WebGL.
+          onContext: s => stage && (stage.body.dataset.orb = s === 'lost' ? 'css' : 'webgl'),
+        });
         if (!orb) throw new Error('webgl');
         stage.attachOrb(orb);
         stage.body.dataset.orb = 'webgl';
@@ -256,6 +273,11 @@
         if (stage) stage.body.dataset.orb = 'css';
       });
   }
+
+  // La preferencia de movimiento puede cambiar con la página abierta (el
+  // ajuste del sistema): el orbe la sigue sin recargar. La escena ya la
+  // consulta en cada compás.
+  if (REDUCED.addEventListener) REDUCED.addEventListener('change', e => orb && orb.setReduced && orb.setReduced(e.matches));
 
   /* --------------------------------------------------------------- abrir */
 
@@ -472,7 +494,10 @@
   window.addEventListener(
     'pointermove',
     e => {
-      if (!orb || !stage) return;
+      // Con la barra cerrada el orbe descansa en su ranura y no sigue al
+      // puntero: cada mirada despertaba el bucle de WebGL mientras se lee la
+      // página, sin que nadie hubiera abierto LAIYA.
+      if (!orb || !stage || !open) return;
       const r = stage.body.getBoundingClientRect();
       orb.look((e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2), -(e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2));
       if (open && orb.react && performance.now() - lastNear > 1500 && nearOrb(e, 0.45)) {
