@@ -177,7 +177,7 @@
     // retira un paso hacia atrás.
     const veil = make('<div class="org-laiya-veil" aria-hidden="true" hidden></div>');
     const body = make('<div class="atom-laiya-body" aria-hidden="true"><span class="atom-laiya-orb"></span><canvas></canvas></div>');
-    const caption = make(`<div class="mol-laiya-caption" hidden>
+    const caption = make(`<div class="mol-laiya-caption" role="group" aria-label="${ui.title || 'LAIYA'}" hidden>
 <p class="mol-laiya-caption__text" aria-hidden="true"></p>
 <div class="mol-laiya-caption__blocks"></div>
 <div class="mol-laiya-caption__foot">
@@ -188,7 +188,13 @@
 </div>`);
     const portal = make('<div class="org-laiya-portal" aria-hidden="true" hidden></div>');
 
-    document.body.append(veil, lens, hole, body, caption, portal);
+    document.body.append(veil, lens, hole, body, portal);
+    // El subtítulo va justo detrás de la barra en el DOM: se ve fijo donde
+    // toque, pero Pausa, Siguiente y sus enlaces quedan a una tabulación del
+    // campo, no al final de toda la página (y Pausa es lo que detiene un
+    // recorrido que avanza solo: WCAG 2.2.2).
+    if (dock && dock.parentNode) dock.after(caption);
+    else document.body.append(caption);
 
     const el = {
       text: caption.querySelector('.mol-laiya-caption__text'),
@@ -741,9 +747,24 @@
       speaking = p.catch(() => {});
       return p;
     }
+    // Texto de los bloques para el lector. No vale `innerText`: mientras el
+    // subtítulo entra está en visibility:hidden y devuelve vacío; y
+    // `textContent` pega las fichas sin espacio («Who built itThe business»).
+    function plainText(node) {
+      const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => (n.parentElement && n.parentElement.closest('[aria-hidden="true"]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      });
+      const out = [];
+      while (walk.nextNode()) out.push(walk.currentNode.nodeValue);
+      return out.join(' ').replace(/\s+/g, ' ').trim();
+    }
+
     async function say(text, id) {
       textSince = performance.now();
-      announce(text);
+      // El lector oye la frase Y lo que la acompaña (cita, ficha, extracto,
+      // contacto): la entradilla sola («Las cifras, tal como se publicaron:»)
+      // no contesta nada. La voz sintetizada sigue leyendo solo la frase.
+      announce(text, plainText(el.blocks));
       onState('speaking');
       if (isReduced()) {
         el.text.textContent = text;
@@ -946,6 +967,9 @@
       orb && orb.burst();
       orb && orb.setMood('mischief', 30000);
       const rebuild = fx.gravity();
+      // Si la escena se corta (Escape, cerrar, otra pregunta), el deshacer
+      // la vuelve a montar: una página en el suelo no se queda en el suelo.
+      fxUndo.push(instant => rebuild(instant));
       await speak(step.text, id);
       // Tiempo para jugar con los escombros: 5 s como mínimo y, mientras el
       // visitante los coja y los lance, 3 s más desde el último toque, hasta
@@ -1126,8 +1150,27 @@
       },
       { passive: true },
     );
+    // Espacio sobre un botón o un enlace lo activa: no es desplazarse. Si se
+    // cortara la escena en el keydown, Pausa o Siguiente desaparecerían
+    // antes de su propio clic. Tampoco corta nada dentro de la barra o del
+    // subtítulo.
+    const OWN_KEYS = 'input, textarea, select, button, a[href], summary, [role="button"], [contenteditable="true"]';
     window.addEventListener('keydown', e => {
-      if (NAV_KEYS.has(e.key) && !(e.target.closest && e.target.closest('input, textarea'))) interrupt();
+      if (!NAV_KEYS.has(e.key)) return;
+      const t = e.target;
+      if (t.closest && (t.closest(OWN_KEYS) || dock.contains(t) || caption.contains(t))) return;
+      interrupt();
+    });
+    // Tabular por la página con la escena puesta: el foco no puede quedar
+    // debajo de la lente o del velo, donde su anillo no se ve (WCAG 2.4.7).
+    // Llegar con el teclado a algo de la página es otra forma de decir
+    // «déjame a mí»: se corta la escena y se retira el velo.
+    document.addEventListener('focusin', e => {
+      const t = e.target;
+      if (!t || t === document.body || dock.contains(t) || caption.contains(t)) return;
+      if (!root.classList.contains('syx-laiya-active')) return;
+      interrupt();
+      setVeil(false);
     });
     // Redimensionar no corta el recorrido: cuando la ventana se queda
     // quieta, el paso actual se vuelve a encuadrar con las medidas nuevas.
@@ -1232,6 +1275,37 @@
         root.classList.remove('syx-laiya-active');
         orb && orb.shape('sphere');
         fly(restPoint(), M.flight);
+      },
+      // Deja la página limpia de golpe, sin animar: portal, cámara, lente,
+      // velo, efectos y clases. Para cuando el navegador devuelve la página
+      // desde la bfcache (botón Atrás tras cruzar el portal) tal como se
+      // quedó: tapada por el portal y con la cámara puesta.
+      reset() {
+        runId++;
+        skip = null;
+        current = plan = null;
+        killAll();
+        undoFx(true);
+        gsap.killTweensOf(portal);
+        portal.removeAttribute('style');
+        portal.hidden = true;
+        camOn = false;
+        cam.s = 1;
+        cam.tx = cam.ty = 0;
+        paintCam();
+        spot.o = 0;
+        paintSpot();
+        hole.classList.remove('is-scanning');
+        hideCaption(true);
+        gsap.killTweensOf(veilState);
+        veilState.o = 0;
+        veil.style.opacity = 0;
+        veil.hidden = true;
+        root.classList.remove('syx-laiya-staging', 'syx-laiya-active');
+        delete root.dataset.laiyaSide;
+        orb && orb.shape('sphere');
+        fly(restPoint());
+        orbSpring.jump(restPoint());
       },
       settle() {
         if (!root.classList.contains('syx-laiya-staging')) fly(root.classList.contains('syx-laiya-active') ? centerPoint() : restPoint());

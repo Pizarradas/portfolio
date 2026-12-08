@@ -94,7 +94,7 @@
 <div class="mol-laiya-suggest" hidden></div>
 <div class="org-laiya-dock__bar">
   <span class="org-laiya-dock__slot" aria-hidden="true"><span class="atom-laiya-orb"></span></span>
-  <button type="button" class="org-laiya-dock__launch" aria-expanded="false" aria-controls="laiya-composer" aria-keyshortcuts="/">${esc(script.dataset.label || 'Ask LAIYA')}</button>
+  <button type="button" class="org-laiya-dock__launch" aria-expanded="false" aria-controls="laiya-composer" aria-keyshortcuts="Control+K Meta+K">${esc(script.dataset.label || 'Ask LAIYA')}</button>
   <form class="mol-laiya-composer" id="laiya-composer" autocomplete="off" hidden>
     <input class="mol-laiya-composer__input" type="text" name="q" maxlength="300" enterkeyhint="send">
     <button type="button" class="atom-laiya-tool" data-laiya="mic" hidden>${ICON.mic}</button>
@@ -293,7 +293,16 @@
     }
   }
 
-  function closeDock() {
+  // Volver con «Atrás» tras cruzar el portal: el navegador puede devolver
+  // esta página desde la bfcache tal como se quedó, tapada por el portal y
+  // con la cámara puesta. Se limpia de golpe y la capa vuelve a la barra.
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted || !stage) return;
+    stage.reset();
+    closeDock({ focus: false });
+  });
+
+  function closeDock({ focus = true } = {}) {
     if (!open) return;
     open = false;
     if (recognition) recognition.abort();
@@ -310,7 +319,7 @@
     setState('idle');
     requestAnimationFrame(() => {
       stage.settle();
-      el.launch.focus({ preventScroll: true });
+      if (focus) el.launch.focus({ preventScroll: true });
     });
   }
 
@@ -428,19 +437,24 @@
     if (q) ask(q);
   });
 
-  // «/» abre LAIYA (o vuelve al campo), como el buscador de muchos sitios.
-  // No cuando se está escribiendo en otro campo.
+  // Ctrl+K (⌘K en Mac) abre LAIYA o vuelve al campo, como el buscador de
+  // muchos sitios. Con modificador y no con «/» a secas: un atajo de una sola
+  // tecla imprimible se dispara al dictar o al teclear con un conmutador, y
+  // WCAG 2.1.4 lo prohíbe si no se puede desactivar.
   document.addEventListener('keydown', e => {
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = e.target;
-    if (t && (t.closest('input, textarea, select') || t.isContentEditable)) return;
+    if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
     e.preventDefault();
     if (open) el.input.focus({ preventScroll: true });
     else openDock();
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || !open) return;
+    if (e.key !== 'Escape' || !open || e.defaultPrevented) return;
+    // Con el foco en otro control de la página (el tooltip de la
+    // trayectoria, un menú), Escape es de ese control, no de LAIYA.
+    const t = document.activeElement;
+    const caption = document.querySelector('.mol-laiya-caption');
+    if (t && t !== document.body && !dock.contains(t) && !(caption && caption.contains(t))) return;
     if (recognition) return recognition.abort();
     if (stage.busy()) return stage.interrupt();
     closeDock();
@@ -699,9 +713,16 @@
     renderSuggestions(saved.suggestions);
   }
 
-  function announce(text) {
-    el.live.textContent = text;
-    if (voiceOn) speak(text);
+  // Se vacía y se escribe en el fotograma siguiente: así un texto igual al
+  // anterior («repite») se vuelve a anunciar, y uno vacío no deja sonando
+  // la respuesta anterior como si fuera la nueva.
+  let announceFrame = 0;
+  function announce(text, more = '') {
+    const full = [text, more].map(s => (s || '').trim()).filter(Boolean).join(' ');
+    el.live.textContent = '';
+    cancelAnimationFrame(announceFrame);
+    if (full) announceFrame = requestAnimationFrame(() => (el.live.textContent = full));
+    if (voiceOn && text) speak(text);
   }
 
   function renderSuggestions(list) {

@@ -349,8 +349,13 @@
       addEventListener('pointercancel', up);
       addEventListener('click', click, true);
 
-      const rebuild = () =>
-        new Promise(resolve => {
+      // Idempotente: la escena lo llama al acabar y el deshacer del escenario
+      // (cerrar, otra pregunta, Escape) también; la segunda llamada no hace
+      // nada. `instant` monta la página de golpe, sin animación.
+      let rebuilt = null;
+      const rebuild = (instant = false) =>
+        rebuilt ||
+        (rebuilt = new Promise(resolve => {
           removeEventListener('pointerdown', down, true);
           removeEventListener('pointermove', move);
           removeEventListener('pointerup', up);
@@ -361,6 +366,11 @@
           held = null;
           tl.kill();
           gsap.killTweensOf(pieces);
+          if (instant) {
+            snapBack(pieces, 'transform', back);
+            backMain();
+            return resolve();
+          }
           gsap.to([...pieces].reverse(), {
             x: 0,
             y: 0,
@@ -374,7 +384,7 @@
               resolve();
             },
           });
-        });
+        }));
       rebuild.touched = 0;
       return rebuild;
     }

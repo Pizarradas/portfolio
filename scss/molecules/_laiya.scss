@@ -221,12 +221,16 @@
     font-size: var(--semantic-font-size-body);
   }
 
-
-
   @include pointer {
     .mol-laiya-project:hover {
       border-color: var(--semantic-color-text-secondary);
       background: var(--semantic-color-surface-muted);
+    }
+
+    // Sobre surface-muted, text-muted se queda en 4,27:1 (AA pide 4,5).
+    // text-secondary da 9,1:1 sobre el mismo fondo.
+    .mol-laiya-project:hover .mol-laiya-project__register {
+      color: var(--semantic-color-text-secondary);
     }
   }
 
