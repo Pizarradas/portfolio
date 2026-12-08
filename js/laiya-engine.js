@@ -272,8 +272,9 @@
     const isOwn = p => p.selfDirected === true || p.selfDirected === 'true';
     const fix = corrector(cases.flatMap(p => p.aliases.flatMap(a => norm(a).split(' '))));
     const V = K.voice;
-    // Las cifras de la voz se calculan, no se escriben: «Nineteen years»
-    // deja de ser verdad el 1 de enero, y «Six cases» en cuanto se añade uno.
+    // Las cifras de la voz se calculan, no se escriben: «Six cases» deja de
+    // ser verdad en cuanto se añade uno. Los años son la excepción: el sitio
+    // dice «más de veinte» a propósito, y la voz también (laiya.config.mjs).
     const WORDS = {
       en: 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty'.split(' '),
       es: 'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve treinta'.split(' '),

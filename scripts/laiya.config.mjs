@@ -129,7 +129,9 @@ export const VOICE = {
     selfDirected: '{Own} of the {cases} are his own projects, labelled as such on the page: {list}.',
     ownershipOwn: '{case} is self-directed: his own project, not work for Prensa Ibérica. The page labels it that way.',
     ownershipPro: '{case} is professional work, done at Prensa Ibérica.',
-    career: '{Years} years, {stages} stages. From agency front-end in {start} to multi-brand design systems today.',
+    // «Más de veinte», como el resto del sitio: redondeado a propósito para
+    // que no caduque cada enero. Las etapas y el año de inicio sí se calculan.
+    career: 'More than twenty years, {stages} stages. From agency front-end in {start} to multi-brand design systems today.',
     tools: 'Four practices, and the tools he uses to ship them.',
     ai: 'He doesn’t treat AI as a prompt box. His position, in his words:',
     accessibility: 'WCAG 2.1 AA is part of his practice: {detail}',
@@ -171,7 +173,7 @@ export const VOICE = {
     selfDirected: '{Own} de los {cases} son proyectos propios, y la página los etiqueta así: {list}.',
     ownershipOwn: '{case} es un proyecto propio: no es un encargo de Prensa Ibérica, y la página lo etiqueta así.',
     ownershipPro: '{case} es trabajo profesional, hecho en Prensa Ibérica.',
-    career: '{Years} años, {stages} etapas. Del front-end de agencia en {start} a los design systems multimarca de hoy.',
+    career: 'Más de veinte años, {stages} etapas. Del front-end de agencia en {start} a los design systems multimarca de hoy.',
     tools: 'Cuatro prácticas, y las herramientas con las que las lleva a producción.',
     ai: 'No trata la IA como una caja de prompts. Su postura, en sus palabras:',
     accessibility: 'WCAG 2.1 AA es parte de su práctica: {detail}',

@@ -36,7 +36,7 @@ const check = process.argv.includes('--check');
 const MESSAGES = [
   'Hi',
   'Madrid',
-  'Nineteen years',
+  '20+ years',
   'Measure first',
   'Reuse first',
   'Tokens first',

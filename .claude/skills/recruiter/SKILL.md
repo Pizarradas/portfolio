@@ -23,7 +23,7 @@ rompió, esta demuestra que persuade. Para cambios pequeños no entra.
 
 ## El perfil que se audita
 
-Product Designer & Front-End Engineer, diecinueve años, sistemas multimarca,
+Product Designer & Front-End Engineer, más de veinte años, sistemas multimarca,
 ejecución con IA gobernada, origen editorial. Los cinco registros que lo
 sostienen están en `BRAND.md` §1.
 
@@ -35,7 +35,7 @@ eso los cuatro ejes de abajo no son genéricos:
 | Híbrido diseño + código | «no es ni una cosa ni la otra» |
 | Trabajo en sistemas compartidos | atribución dudosa: ¿esto es suyo o del equipo? |
 | Mucha IA, y en proyectos propios | se lee como operador de herramientas |
-| Diecinueve años | se esperan cifras de impacto, no descripciones de tarea |
+| Más de veinte años | se esperan cifras de impacto, no descripciones de tarea |
 
 ## Los tres lectores
 
@@ -99,7 +99,8 @@ Quien contrata cruza fuentes, y las cruza en este orden:
 
 Qué buscar:
 
-- **Números que no cuadran.** «Nineteen years» contra la suma de la timeline.
+- **Números que no cuadran.** «More than twenty years» contra la suma de la
+  timeline (empieza en enero de 2007: cierto desde enero de 2027).
 - **Cargos que cambian de nombre** entre CV, timeline y ficha de caso.
 - **Fechas solapadas o con hueco.** El hueco de mayo 2011 – abril 2012 está
   abierto y es **visible en el JSON de la timeline**: quien contrata lo ve antes
@@ -120,7 +121,7 @@ Qué buscar:
   defensa ya está en la tesis: gobierna el contexto, no escribe prompts.
   Comprueba que cada caso de IA enseña **decisiones suyas** —reglas, límites,
   criterio— y no capacidades de la herramienta.
-- **Diecinueve años sin cargo de liderazgo explícito.** Si la vacante es senior
+- **Más de veinte años sin cargo de liderazgo explícito.** Si la vacante es senior
   o lead, tiene que verse dónde ha decidido por otros: gobernanza, criterio
   adoptado por un equipo, sistema que otros usan. 42DS lo contiene; el hallazgo
   es si se ve o hay que deducirlo.

@@ -118,11 +118,15 @@ const files = [
   ['robots.txt', robots()],
 ];
 
+// Git en Windows (core.autocrlf) deja los ficheros con CRLF: se comparan sin
+// contar los finales de línea, o el check daría rojo sin cambio real.
+const sameText = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+
 let stale = 0;
 for (const [name, body] of files) {
   const path = join(ROOT, name);
   const current = existsSync(path) ? readFileSync(path, 'utf8') : null;
-  if (current === body) {
+  if (current !== null && sameText(current, body)) {
     console.log(`build-seo: ${name} up to date`);
     continue;
   }
