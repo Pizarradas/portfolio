@@ -730,8 +730,11 @@
         body: JSON.stringify({
           question,
           lang: LANG,
-          context: ctx,
-          history: history.slice(-6).map(h => ({ role: h.role, text: h.role === 'ai' ? h.text : h.text })),
+          // Qué secciones, no su texto: el Worker lo lee del sitio publicado
+          // (ver workers/laiya/worker.js). `refs` de la respuesta son índices
+          // de esta misma lista.
+          refs: ctx.map(c => ({ file: c.file, id: c.id })),
+          history: history.slice(-6).map(h => ({ role: h.role, text: h.text })),
         }),
         signal: ctrl.signal,
       });

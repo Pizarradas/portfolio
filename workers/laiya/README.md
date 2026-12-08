@@ -3,14 +3,16 @@
 LAIYA funciona sin esto. El motor local (`js/laiya-engine.js`) entiende las
 preguntas habituales y, para el resto, cita la sección del portfolio que
 contesta. Este Worker añade una cosa: que las respuestas abiertas las redacte
-Claude, **a partir solo de las secciones que el navegador le envía**.
+Claude, **a partir solo de secciones publicadas del portfolio**.
 
 ## Cómo encaja
 
 ```
 pregunta ─► motor local ─► ¿intención fija? (saludo, contacto, CV…) ─► responde local
                 │
-                └─► top-6 secciones BM25 ─► Worker ─► Claude ─► {text, refs}
+                └─► top-6 secciones BM25 (página + id) ─► Worker ─► Claude ─► {text, refs}
+                                               │
+                         lee su texto de assets/laiya/knowledge-*.json del sitio
                                                │
                          timeout / error ──────┴──► respuesta local, sin aviso
 ```
@@ -37,13 +39,22 @@ y `npm run build:laiya`.
 
 ## Antes de activarlo
 
-- **Modelo.** `MODEL` en `wrangler.toml`. Comprueba el identificador vigente en
-  docs.claude.com: cambian con cada generación.
-- **Coste.** Cada pregunta abierta es una llamada. Pon un límite de gasto en la
-  consola de Anthropic y, si hace falta, una regla de rate limiting en
-  Cloudflare (Security → WAF → Rate limiting rules) sobre la ruta del Worker.
-- **Orígenes.** `ALLOWED_ORIGINS` en `worker.js` solo admite el dominio y
-  `localhost:8080`. Si sirves el sitio en otro puerto para probar, añádelo.
+- **Modelo.** `MODEL` en `wrangler.toml` (`claude-haiku-5-5`). Comprueba el
+  identificador vigente en docs.claude.com: cambian con cada generación. La
+  petición usa la versión de API `2026-10-21` (sin `temperature`: daría 400),
+  salida con esquema JSON fijo y `effort: low`.
+- **Por qué el navegador no manda texto.** La cabecera `Origin` la falsifica
+  cualquier cliente que no sea un navegador. Si el Worker aceptara contexto
+  libre, sería un proxy gratuito de Claude con tu clave. Por eso el navegador
+  solo dice qué secciones (página + id) ha encontrado, y el Worker descarta
+  las que no existan en el conocimiento publicado.
+- **Coste.** Cada pregunta abierta es una llamada. El binding `LIMITER` de
+  `wrangler.toml` limita a 10 preguntas por minuto y por IP; pon además un
+  límite de gasto en la consola de Anthropic.
+- **Orígenes.** Solo el dominio. Para probar contra `localhost:8080`, añade
+  `DEV = "true"` a las variables del Worker de pruebas, nunca al de producción.
+- **Fallos.** Tiempo agotado (10 s), negativa del modelo, respuesta cortada o
+  error de la API devuelven 502 y el navegador usa la respuesta local.
 - **Privacidad.** El Worker no guarda nada. Lo que viaja a la API es la
   pregunta, las últimas seis líneas de conversación y el texto publicado de
   las secciones. Si se activa, conviene decirlo en una línea dentro de la capa

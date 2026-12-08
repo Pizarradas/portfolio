@@ -57,11 +57,14 @@ import {
   Color,
   AdditiveBlending,
   NormalBlending,
-  ColorManagement,
 } from './vendor/three.laiya.min.js';
 
 // Los shaders escriben el color tal cual: los tokens ya están en sRGB.
-ColorManagement.enabled = false;
+// Antes se apagaba `ColorManagement` entero, pero ese ajuste es de todo el
+// módulo de Three, compartido con la cabeza de la portada: si LAIYA se abría
+// mientras la cabeza cargaba, sus luces se creaban sin pasar a lineal y la
+// cara salía con otra luz. Ahora solo los colores del orbe se devuelven a
+// sRGB (`readColor`), con el mismo resultado que antes.
 
 const N = 2600;
 const TAU = Math.PI * 2;
@@ -514,9 +517,9 @@ const MOOD_FALLBACK = {
 const readColor = (el, name, fallback) => {
   const v = getComputedStyle(el).getPropertyValue(name).trim();
   try {
-    return new Color(v || fallback);
+    return new Color(v || fallback).convertLinearToSRGB();
   } catch {
-    return new Color(fallback);
+    return new Color(fallback).convertLinearToSRGB();
   }
 };
 

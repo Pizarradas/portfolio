@@ -3,7 +3,17 @@ main = "worker.js"
 compatibility_date = "2026-09-01"
 
 [vars]
-# Comprueba el identificador vigente en docs.claude.com antes de desplegar.
-MODEL = "claude-haiku-4-5"
+# Haiku de la generación actual. Comprueba el identificador vigente en
+# docs.claude.com antes de desplegar.
+MODEL = "claude-haiku-5-5"
+# DEV = "true"  # solo para probar contra localhost:8080; nunca en producción
+
+# Límite por IP: 10 preguntas por minuto. Sin este bloque el Worker funciona,
+# pero sin freno al gasto más allá del límite de la consola de Anthropic.
+# `namespace_id` es un número entero tuyo, único en la cuenta.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
 
 # El secreto no va aquí: npx wrangler secret put ANTHROPIC_API_KEY
