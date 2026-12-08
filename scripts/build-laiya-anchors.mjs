@@ -22,6 +22,11 @@ import { fileURLToPath } from 'node:url';
 
 import { PAGES } from './site.config.mjs';
 import { rulesFor } from './laiya.anchors.mjs';
+// Con core.autocrlf=true (Git en Windows) la copia de trabajo está en CRLF y
+// lo generado en LF: compararlos byte a byte da «desfasado» siempre. Se
+// compara sin finales de línea.
+const sameText = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -170,13 +175,13 @@ for (const { file } of PAGES) {
     failed = true;
   }
   if (check) {
-    if (out !== html) {
+    if (!sameText(out, html)) {
       console.error(`ERROR  ${file}: las anclas de LAIYA están desfasadas. Ejecuta npm run build:laiya.`);
       failed = true;
     }
     continue;
   }
-  if (out !== html) writeFileSync(path, out);
+  if (!sameText(out, html)) writeFileSync(path, out);
   console.log(`anclas  ${file}  ${count}`);
 }
 if (failed) process.exit(1);

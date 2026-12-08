@@ -14,6 +14,11 @@
 // whole maintenance story: only genuinely new sentences ever need a translation.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+// Con core.autocrlf=true (Git en Windows) la copia de trabajo está en CRLF y
+// lo generado en LF: compararlos byte a byte da «desfasado» siempre. Se
+// compara sin finales de línea.
+const sameText = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -519,7 +524,7 @@ function translatePage(page) {
   // The English page owns the markers too, so its canonical/alternate block and
   // its switcher stay in sync with this script rather than being hand-kept.
   const english = fillMarkers(source, page, 'en');
-  if (mode === 'build' && english !== onDisk) writeFileSync(join(ROOT, page), english, 'utf8');
+  if (mode === 'build' && !sameText(english, onDisk)) writeFileSync(join(ROOT, page), english, 'utf8');
 
   // The switcher and the hreflang block are generated per language, so they are
   // injected after translation — their copy is already in the right language and
@@ -588,7 +593,7 @@ for (const page of PAGES) {
     console.log(`build-i18n: es/${page}`);
   } else if (mode === 'check') {
     const out = join(outDir, page);
-    if (!existsSync(out) || readFileSync(out, 'utf8') !== html) stale.push(page);
+    if (!existsSync(out) || !sameText(readFileSync(out, 'utf8'), html)) stale.push(page);
   }
 }
 

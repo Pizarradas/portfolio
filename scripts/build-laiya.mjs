@@ -24,6 +24,11 @@ import { CASE_ALIASES, UI, VOICE, SUGGESTIONS, REMOTE, TOUR } from './laiya.conf
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'assets', 'laiya');
 const check = process.argv.includes('--check');
+// Con core.autocrlf=true (Git en Windows) la copia de trabajo está en CRLF y
+// lo generado en LF: compararlos byte a byte da «desfasado» siempre. Se
+// compara sin finales de línea.
+const sameText = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+
 
 const LANGS = ['en', 'es'];
 const SECTION_TEXT_MAX = 900;
@@ -414,7 +419,7 @@ const emit = (name, json) => {
   let current = '';
   try { current = readFileSync(path, 'utf8'); } catch {}
   if (check) {
-    if (current !== json) {
+    if (!sameText(current, json)) {
       console.error(`ERROR  assets/laiya/${name} está desfasado. Ejecuta npm run build:laiya.`);
       stale = true;
     }

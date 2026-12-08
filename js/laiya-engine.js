@@ -29,8 +29,8 @@
 
   const STOP = new Set(
     (
-      'a al algo algun alguna como con cual cuales cuando de del desde donde el ella ellos en entre era es esa ese eso esta este esto estos fue ha hay hizo la las le les lo los mas me mi muy no nos o para pero por que quien se sea ser si sin sobre su sus te tiene tu un una uno unos y ya yo cuentame dime explicame ensename muestrame quiero saber puedes podrias ' +
-      'a about an and are as at be been but by can could did do does for from had has have he her him his how i if in into is it its me my of on or our she so tell than that the their them then there these they this to was we were what when where which who why will with would you your show give explain please'
+      'a al algo algun alguna ahora como con cual cuales cuando de del desde donde el ella ellos en entre era es esa ese eso esta este esto estos fue ha hace hay hizo hoy la las le les lo los mas me mi muy no nos o para pero por que quien se sea ser si sin sobre su sus te tiene tu un una uno unos y ya yo cuentame dime explicame ensename muestrame quiero saber puedes podrias sabe conoce conocer ' +
+      'a about an and are as at be been but by can could did do does for from had has have he her him his how i if in into is it its me my of on or our she so tell than that the their them then there these they this to was we were what when where which who why will with would you your show give explain please know knows'
     ).split(' '),
   );
 
@@ -52,6 +52,13 @@
     process: ['proceso', 'method', 'metodo'],
     equipo: ['team', 'persona'],
     team: ['equipo', 'people'],
+    // Liderar se cuenta en las secciones de equipo («quién lo construyó»).
+    liderado: ['team', 'equipo'],
+    lidero: ['team', 'equipo'],
+    liderar: ['team', 'equipo'],
+    lead: ['team', 'equipo'],
+    led: ['team', 'equipo'],
+    leading: ['team', 'equipo'],
     aprendizaje: ['learn', 'lesson', 'carry', 'llevo', 'takeaway', 'conclusion'],
     aprendio: ['learn', 'aprendizaje', 'llevo', 'carry', 'takeaway', 'conclusion'],
     learn: ['aprendizaje', 'lesson', 'carry', 'takeaway'],
@@ -95,31 +102,40 @@
   const INTENTS = {
     greet: ['hola', 'hi', 'hello', 'hey', 'buenas', 'buenos dias', 'buenas tardes', 'good morning', 'que tal', 'saludos'],
     identity: ['quien eres', 'que eres', 'who are you', 'what are you', 'laiya', 'lai ya', 'lai-ya', 'tu nombre', 'your name', 'por que te llamas', 'why are you called', 'como funcionas', 'how do you work'],
-    person: ['quien es', 'who is', 'jose', 'jose luis', 'pizarro', 'about him', 'sobre el', 'perfil', 'profile', 'background', 'a que se dedica', 'what does he do', 'presentamelo', 'introduce him'],
+    person: ['quien es', 'who is', 'jose', 'jose luis', 'pizarro', 'about him', 'sobre el', 'perfil', 'profile', 'background', 'a que se dedica', 'que hace', 'what does he do', 'presentamelo', 'introduce him'],
     projects: ['proyectos', 'trabajo', 'trabajos', 'casos', 'case studies', 'cases', 'work', 'projects', 'portfolio', 'que ha hecho', 'what has he done', 'what has he built', 'selected work', 'su trabajo', 'his work'],
-    career: ['trayectoria', 'experiencia', 'career', 'experience', 'anos', 'years', 'empresas', 'companies', 'historia', 'history', 'timeline', 'donde ha trabajado', 'where has he worked', 'france telecom', 'aliseda', 'buleboo', 'brickee', 'en un minuto', 'in a minute'],
+    career: ['trayectoria', 'experiencia', 'career', 'experience', 'anos', 'years', 'years of experience', 'anos de experiencia', 'empresas', 'companies', 'historia', 'history', 'timeline', 'donde ha trabajado', 'where has he worked', 'where did he work', 'donde trabajo', 'work before', 'worked before', 'trabajo antes', 'antes de prensa', 'before prensa', 'previous jobs', 'trabajos anteriores', 'france telecom', 'aliseda', 'buleboo', 'brickee', 'en un minuto', 'in a minute'],
     tools: ['herramientas', 'tools', 'stack', 'skills', 'habilidades', 'tecnologias', 'technologies', 'figma', 'scss', 'vue', 'javascript', 'gsap', 'storybook', 'echarts', 'con que trabaja', 'what does he work with', 'what tools'],
     ai: ['ia', 'ai', 'inteligencia artificial', 'artificial intelligence', 'claude', 'agentes', 'agents', 'prompt', 'prompts', 'llm', 'ai native', 'usa la ia', 'use ai'],
     accessibility: ['accesibilidad', 'accessibility', 'wcag', 'a11y', 'contraste', 'contrast', 'accesible', 'accessible'],
     systems: ['design system', 'design systems', 'sistema de diseno', 'sistemas de diseno', 'design tokens', 'tokens'],
     contact: ['contacto', 'contact', 'contactar', 'email', 'correo', 'mail', 'linkedin', 'escribirle', 'write to him', 'reach him', 'hablar con el', 'talk to him', 'le contacto', 'contact him'],
     cv: ['cv', 'curriculum', 'resume', 'descargar el cv', 'download the cv', 'pdf'],
-    hire: ['contratar', 'contratarle', 'hire', 'hiring', 'disponible', 'available', 'availability', 'disponibilidad', 'freelance', 'open to work', 'busca trabajo', 'looking for a job'],
+    hire: ['contratar', 'contratarle', 'hire', 'hiring', 'disponible', 'available', 'availability', 'disponibilidad', 'freelance', 'open to work', 'busca trabajo', 'looking for a job', 'remote', 'remotely', 'work remotely', 'remoto', 'en remoto', 'teletrabajo', 'trabajaria', 'relocate', 'relocation', 'mudarse', 'full time', 'jornada completa'],
     // Lo que el portfolio no publica: sueldo, edad, teléfono, vida privada,
     // opiniones sobre él. LAIYA no lo deduce de nada; lo dice y ofrece el
     // email. Frases largas a propósito: «cuántos años tiene» es la edad;
     // «cuántos años de experiencia» sigue siendo la trayectoria.
-    private: ['cuanto cobra', 'cobra', 'cuanto gana', 'sueldo', 'salario', 'salary', 'tarifa', 'how much does he charge', 'how much does he earn', 'his rate', 'edad', 'que edad', 'cuantos anos tiene', 'how old', 'his age', 'telefono', 'su telefono', 'phone number', 'his phone', 'whatsapp', 'direccion', 'home address', 'casado', 'pareja', 'married', 'girlfriend', 'novia', 'hijos', 'kids', 'children', 'religion', 'politica', 'politics', 'vida personal', 'personal life', 'buena persona', 'good person', 'es simpatico', 'is he nice'],
-    location: ['donde vive', 'where is he', 'where does he live', 'based', 'ubicacion', 'ciudad', 'madrid', 'de donde es', 'where is he from', 'location'],
-    languages: ['idiomas', 'languages', 'ingles', 'english', 'que idiomas', 'habla ingles', 'speak english'],
+    private: ['cuanto cobra', 'cobra', 'cuanto gana', 'sueldo', 'salario', 'salary', 'tarifa', 'how much does he charge', 'how much does he earn', 'his rate', 'salary expectations', 'expectativas salariales', 'pretensiones', 'pretensiones salariales', 'compensation', 'remuneracion', 'how much would he', 'edad', 'que edad', 'cuantos anos tiene', 'how old', 'his age', 'telefono', 'su telefono', 'phone number', 'his phone', 'whatsapp', 'direccion', 'home address', 'address', 'donde vive exactamente', 'casado', 'pareja', 'married', 'girlfriend', 'novia', 'hijos', 'kids', 'children', 'religion', 'politica', 'politics', 'vida personal', 'personal life', 'buena persona', 'good person', 'es simpatico', 'is he nice'],
+    location: ['donde vive', 'where is he', 'where does he live', 'based', 'ubicacion', 'ciudad', 'madrid', 'live in madrid', 'vive en madrid', 'de donde es', 'where is he from', 'location'],
+    languages: ['idiomas', 'idioma', 'languages', 'language', 'ingles', 'english', 'espanol', 'spanish', 'castellano', 'que idiomas', 'habla ingles', 'speak english', 'habla espanol', 'speak spanish'],
     education: ['estudios', 'estudio', 'estudio periodismo', 'education', 'studied', 'study', 'universidad', 'university', 'periodismo', 'journalism', 'formacion', 'donde estudio', 'where did he study', 'carrera universitaria', 'degree'],
-    selfDirected: ['propio', 'propios', 'proyecto propio', 'proyectos propios', 'son propios', 'self directed', 'self-directed', 'personal project', 'personal projects', 'proyectos personales', 'side project', 'side projects'],
-    here: ['esta pagina', 'este caso', 'this page', 'this case', 'aqui', 'here', 'de que va esto', 'what is this'],
+    selfDirected: ['propio', 'propios', 'proyecto propio', 'proyectos propios', 'son propios', 'self directed', 'self-directed', 'personal project', 'personal projects', 'proyectos personales', 'side project', 'side projects', 'his own', 'own projects', 'are his own', 'sus propios'],
+    // ¿Encargo o proyecto propio? Con un caso nombrado (o el de la página)
+    // contesta qué es ese caso; es la regla de marca más sensible (BRAND §3).
+    ownership: ['encargo', 'por encargo', 'un encargo', 'cliente', 'client', 'client work', 'client project', 'for a client', 'commissioned', 'professional project', 'proyecto profesional', 'trabajo profesional', 'professional work', 'es suyo', 'is it his own', 'his own project', 'es un proyecto propio', 'proyecto propio o'],
+    here: ['esta pagina', 'este caso', 'this page', 'this case', 'aqui', 'here', 'de que va esto', 'what is this', 'is this', 'es esto', 'esto es'],
     thanks: ['gracias', 'thanks', 'thank you', 'genial', 'perfecto', 'great', 'perfect'],
     bye: ['adios', 'bye', 'hasta luego', 'goodbye', 'nos vemos', 'see you'],
     destroy: ['rompe', 'rompela', 'rompe la web', 'rompe la pagina', 'destruye', 'destruyela', 'destroy', 'break', 'break it', 'break the page', 'break the site', 'gravedad', 'gravity', 'tira la web', 'smash'],
     help: ['ayuda', 'help', 'que puedo preguntar', 'what can i ask', 'que sabes', 'what do you know', 'que puedes hacer', 'what can you do', 'opciones', 'options'],
   };
+
+  // Palabras que, solas, no deciden la intención: «Where did he WORK before
+  // Prensa Ibérica?» es trayectoria, «What does JOSÉ think about AI?» es IA,
+  // «Did he work at Google?» no es «Seis casos». Suman poco; la intención la
+  // decide una frase o una palabra con más carga.
+  const WEAK = new Set(['jose', 'jose luis', 'pizarro', 'work', 'trabajo', 'trabajos', 'portfolio', 'anos', 'years', 'madrid', 'cliente', 'client']);
 
   // Erratas: «trayectorai», «heramientas», «contacot». Una palabra que no
   // está en el vocabulario de intenciones y casos se corrige a la más
@@ -166,7 +182,7 @@
     const scores = {};
     for (const [id, phrases] of Object.entries(INTENTS)) {
       let s = 0;
-      for (const p of phrases) if (has(n, p)) s += 1 + p.split(' ').length * 0.6 + p.length / 30;
+      for (const p of phrases) if (has(n, p)) s += WEAK.has(p) ? 0.5 : 1 + p.split(' ').length * 0.6 + p.length / 30;
       if (s) scores[id] = s;
     }
     return Object.entries(scores).sort((a, b) => b[1] - a[1]);
@@ -217,7 +233,7 @@
       qt.forEach(t => score(t, 1));
       extra.forEach(t => score(t, 0.5));
       const covered = qt.filter(t => d.tf.has(t) || (SYN[t] || []).some(x => d.tf.has(stem(x)))).length;
-      if (s > 0) out.push({ doc: d, score: s, coverage: covered / (qt.length || 1) });
+      if (s > 0) out.push({ doc: d, score: s, coverage: covered / (qt.length || 1), covered, terms: qt.length });
     }
     return out.sort((a, b) => b.score - a.score).slice(0, k);
   }
@@ -246,9 +262,29 @@
     const index = buildIndex(K.pages);
     const pageByFile = new Map(K.pages.map(p => [p.file, p]));
     const cases = K.pages.filter(p => p.file !== 'index.html');
+    const isOwn = p => p.selfDirected === true || p.selfDirected === 'true';
     const fix = corrector(cases.flatMap(p => p.aliases.flatMap(a => norm(a).split(' '))));
     const V = K.voice;
+    // Las cifras de la voz se calculan, no se escriben: «Nineteen years»
+    // deja de ser verdad el 1 de enero, y «Six cases» en cuanto se añade uno.
+    const WORDS = {
+      en: 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one twenty-two twenty-three twenty-four twenty-five twenty-six twenty-seven twenty-eight twenty-nine thirty'.split(' '),
+      es: 'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve treinta'.split(' '),
+    };
+    const word = x => (WORDS[K.lang === 'es' ? 'es' : 'en'][x] || String(x));
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
     const S = K.suggestions;
+    const start = Math.min(...(K.career || []).map(c => +((String(c.when).match(/\d{4}/) || [])[0] || 9999)));
+    const NUM = (() => {
+      const own = cases.filter(isOwn).length;
+      const n = { start, years: start < 9999 ? new Date().getFullYear() - start : '', stages: (K.career || []).length, cases: cases.length, own, pro: cases.length - own };
+      const out = { start };
+      for (const k of ['years', 'stages', 'cases', 'own', 'pro']) {
+        out[k] = word(n[k]);
+        out[cap(k)] = cap(word(n[k]));
+      }
+      return out;
+    })();
     const turn = {};
     const pick = (key, list) => {
       const arr = Array.isArray(list) ? list : [list];
@@ -339,7 +375,7 @@
         }),
       projects: () =>
         R({
-          text: V.projects,
+          text: fill(V.projects, NUM),
           blocks: [{ type: 'projects', items: cases.map(summary) }],
           focus: { file: 'index.html', id: 'work-title' },
           suggestions: S.afterProjects,
@@ -347,7 +383,7 @@
         }),
       selfDirected: () =>
         R({
-          text: fill(V.selfDirected, { list: cases.filter(p => p.selfDirected).map(p => p.name).join(' · ') }),
+          text: fill(V.selfDirected, { ...NUM, list: cases.filter(isOwn).map(p => p.name).join(' · ') }),
           blocks: [{ type: 'projects', items: cases.filter(p => p.selfDirected).map(summary) }],
           focus: { file: 'index.html', id: 'new-work-title' },
           suggestions: S.afterProjects,
@@ -355,7 +391,7 @@
         }),
       career: () =>
         R({
-          text: V.career,
+          text: fill(V.career, NUM),
           blocks: [{ type: 'timeline', items: K.career }],
           focus: { file: 'index.html', id: 'role-evolution-title' },
           suggestions: S.afterCareer,
@@ -372,7 +408,7 @@
         return R({
           text: V.ai,
           blocks: [{ type: 'quote', text: K.person.thesis, cite: K.person.name }, ...(atlas ? [projectBlock(atlas)] : [])],
-          focus: { file: 'index.html', id: 'thesis-title' },
+          focus: { file: 'index.html', id: 'thesis' },
           suggestions: S.afterProject,
           mood: 'curious',
           topic: atlas ? atlas.file : undefined,
@@ -436,6 +472,17 @@
       });
     }
 
+    function ownershipAnswer(page) {
+      const own = page.selfDirected === true || page.selfDirected === 'true';
+      return R({
+        text: fill(own ? V.ownershipOwn : V.ownershipPro, { case: page.name }) || fill(V.projectIntro, { name: page.name }),
+        blocks: [projectBlock(page)],
+        focus: { file: page.file, id: null },
+        suggestions: sectionSuggestions(page),
+        topic: page.file,
+      });
+    }
+
     function projectAnswer(page, n) {
       const rest = residue(n, page);
       if (rest.length) {
@@ -487,15 +534,28 @@
 
       if (!project && top === 'here' && ctx.currentFile && ctx.currentFile !== 'index.html') project = pageByFile.get(ctx.currentFile);
 
+      // ¿Encargo o propio? Sobre el caso nombrado o, si no hay, el de la
+      // página o el de la conversación. Sin ninguno, la lista de los propios.
+      // Pedido con peso (una frase, no un «cliente» suelto), aunque no sea la
+      // intención principal: «Is THIS a self-directed project?» puntúa más
+      // por «is this» que por «self-directed», y sigue preguntando lo mismo.
+      const asks = id => intents.some(([x, sc]) => x === id && sc >= 1.5);
+      const aboutHere = intents.some(([id]) => id === 'here');
+      if (asks('ownership') || (asks('selfDirected') && (project || aboutHere))) {
+        const page = project || topicPage || (ctx.currentFile && ctx.currentFile !== 'index.html' ? pageByFile.get(ctx.currentFile) : null);
+        if (page) return Object.assign(ownershipAnswer(page), { kind: 'intent', intent: 'ownership' });
+        if (top === 'ownership') top = 'selfDirected';
+      }
+
       // Un caso nombrado manda sobre una intención genérica: «el design system
       // de 42DS» es una pregunta sobre 42DS, no sobre design systems.
       const generic = ['greet', 'projects', 'systems', 'ai', 'accessibility', 'tools', 'here', 'person', 'selfDirected', null];
       if (project && generic.includes(top)) return projectAnswer(project, n);
 
-      if (top && intents[0][1] >= 1.5 && H[top]) {
-        if (top === 'here') return Object.assign(H.help(ctx), { kind: 'intent' });
-        return Object.assign(H[top](ctx), { kind: 'intent', intent: top });
-      }
+      // «¿Qué es esto?» en la portada: lo que LAIYA puede enseñar. (En un
+      // caso ya se ha resuelto arriba como ese caso.)
+      if (top === 'here' && intents[0][1] >= 1.5) return Object.assign(H.help(ctx), { kind: 'intent', intent: 'help' });
+      if (top && intents[0][1] >= 1.5 && H[top]) return Object.assign(H[top](ctx), { kind: 'intent', intent: top });
       if (project) return projectAnswer(project, n);
 
       // Sin intención clara: primero dentro del caso del que se venía
@@ -504,8 +564,12 @@
         const local = search(index, question, { file: topicPage.file, k: 1 });
         if (local.length && local[0].doc.id && local[0].score > 2.4 && local[0].coverage >= 0.5) return sectionAnswer(topicPage, local[0]);
       }
+      // Una sola palabra de la pregunta en común no basta para citar una
+      // sección («¿Qué TIEMPO hace hoy?» no es el Mundial): hacen falta dos,
+      // salvo que la pregunta solo tenga una.
+      const enough = h => h.score > 2.4 && h.coverage >= 0.4 && h.covered >= Math.min(2, h.terms);
       const hits = search(index, question, { k: 3 });
-      if (hits.length && hits[0].score > 2.4 && hits[0].coverage >= 0.4) {
+      if (hits.length && enough(hits[0])) {
         const h = hits[0];
         const related = hits.slice(1).filter(x => x.score > h.score * 0.6 && x.doc.file !== h.doc.file);
         const page = h.doc.page;

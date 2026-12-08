@@ -596,6 +596,13 @@
     // usa la IA?») o un caso que no es el que se ve, manda el motor: eso
     // abre su propio recorrido.
     const chip = Object.values(K.tourAsk || {}).includes(question.trim());
+    // «¿El Mundial fue un encargo de Prensa Ibérica?» nombra un paso del
+    // recorrido, pero no pide ir a él: si es propio o encargo, o algo que no
+    // se publica, contesta el motor aunque la guía haya visto un salto.
+    if (!g.command && !chip) {
+      const a = engine.answer(question, { currentFile: FILE, topic, greeted: true });
+      if (a.kind === 'intent' && (a.intent === 'ownership' || a.intent === 'private')) return false;
+    }
     if (!g.command && !g.jump && !chip && strongElsewhere(question, here.anchor)) return false;
     history.push({ role: 'user', text: question });
     el.input.value = '';
@@ -714,14 +721,15 @@
   }
 
   // Se vacía y se escribe en el fotograma siguiente: así un texto igual al
-  // anterior («repite») se vuelve a anunciar, y uno vacío no deja sonando
-  // la respuesta anterior como si fuera la nueva.
+  // anterior («repite») se vuelve a anunciar. Un paso sin nada que decir
+  // (sin frase ni bloques) no toca la región.
   let announceFrame = 0;
   function announce(text, more = '') {
     const full = [text, more].map(s => (s || '').trim()).filter(Boolean).join(' ');
+    if (!full) return;
     el.live.textContent = '';
     cancelAnimationFrame(announceFrame);
-    if (full) announceFrame = requestAnimationFrame(() => (el.live.textContent = full));
+    announceFrame = requestAnimationFrame(() => (el.live.textContent = full));
     if (voiceOn && text) speak(text);
   }
 

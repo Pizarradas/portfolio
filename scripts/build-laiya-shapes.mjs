@@ -12,6 +12,11 @@
 // en base64. 60 % en el interior, 40 % sobre la costa y las fronteras.
 
 import { readFileSync, writeFileSync } from 'node:fs';
+// Con core.autocrlf=true (Git en Windows) la copia de trabajo está en CRLF y
+// lo generado en LF: compararlos byte a byte da «desfasado» siempre. Se
+// compara sin finales de línea.
+const sameText = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -75,7 +80,7 @@ const json = JSON.stringify({ n: N, scale: 32000, spain: Buffer.from(buf.buffer)
 if (process.argv.includes('--check')) {
   let cur = '';
   try { cur = readFileSync(OUT, 'utf8'); } catch {}
-  if (cur !== json) {
+  if (!sameText(cur, json)) {
     console.error('ERROR  assets/laiya/shapes.json está desfasado. Ejecuta npm run build:laiya.');
     process.exit(1);
   }
