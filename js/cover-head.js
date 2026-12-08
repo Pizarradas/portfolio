@@ -414,20 +414,24 @@ function build(T, file, envMap) {
 // La trama de la portada. `pitch` es la distancia entre puntos (px) y `turn` el
 // ángulo de la retícula, los 45° de la trama de prensa. `inner` y `outer` son
 // dónde empieza y dónde se acaba, en radios del retrato; `dot`, el radio del
-// punto mayor respecto al paso; `ink`, su opacidad. `lens` es el radio (px)
-// alrededor del puntero donde los puntos crecen, y `swell` cuánto. `wave` es
-// la onda que sale de la cabeza: cuánto cambia el punto (`size`), cada cuántos
-// radios del retrato se repite (`length`) y cuántos segundos tarda una cresta
-// en recorrer esa distancia (`time`).
+// punto mayor respecto al paso; `ink`, su opacidad. `cut` es el tamaño (de 0
+// a 1) por debajo del cual un punto no se pinta: el borde acaba en puntos
+// pequeños pero nítidos, no en una cola de motas que se leía como polvo.
+// `wave` es la onda que sale de la cabeza: cuánto cambia el punto (`size`),
+// cada cuántos radios del retrato se repite (`length`) y cuántos segundos
+// tarda una cresta en recorrer esa distancia (`time`).
+//
+// Pocos puntos y grandes, para que se lea como trama de prensa y no como
+// textura. Y un solo movimiento, la onda: la lente que seguía al puntero
+// competía con la cabeza, que ya lo sigue.
 const TRAME = {
-  pitch: 18,
+  pitch: 26,
   turn: Math.PI / 4,
   inner: 0.5,
   outer: 1.5,
   dot: 0.27,
-  ink: 0.2,
-  lens: 170,
-  swell: 0.5,
+  ink: 0.24,
+  cut: 0.2,
   wave: { size: 0.3, length: 0.55, time: 5 },
   // La entrada: la trama nace de la cabeza y se abre hacia fuera. `time` es
   // lo que tarda (s), `from` dónde empieza y `edge` lo blando que es el
@@ -450,8 +454,7 @@ const tide = { awake: true, nudge: () => {} };
  * liso.
  *
  * Se mueve poco: una onda lenta sale de la cabeza hacia fuera, como si la
- * trama respirase, y los puntos cercanos al puntero crecen como una lente que
- * lo sigue. La onda va con la cabeza: cuando ella se duerme (30 s sin que
+ * trama respirase, y nada más. La onda va con la cabeza: cuando ella se duerme (30 s sin que
  * nadie toque nada) la trama se aquieta y el bucle se para, y vuelve al
  * despertarla. Así el movimiento no es perpetuo (WCAG 2.2.2) y sin la cabeza
  * —`prefers-reduced-motion` incluido— la trama ni existe.
@@ -487,9 +490,6 @@ function field(delay = 0) {
   let radius = 1;
   let floor = Infinity;
   let wall = -Infinity;
-  // La lente: dónde está, adónde va y cuánto se nota (se apaga sin puntero).
-  const now = { x: 0, y: 0, on: 0 };
-  const want = { x: 0, y: 0, on: 0 };
   // La onda: cuánto se nota (se apaga al dormirse la cabeza) y por dónde va.
   let swing = 0;
   let phase = 0;
@@ -500,13 +500,7 @@ function field(delay = 0) {
     frame = 0;
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
     last = t;
-    const k = 1 - Math.exp(-dt * 6);
     let moving = false;
-    for (const key of ['x', 'y', 'on']) {
-      const d = want[key] - now[key];
-      now[key] += d * k;
-      if (Math.abs(d) > (key === 'on' ? 0.004 : 0.3)) moving = true;
-    }
     // Se duerme y se despierta despacio, para que no se note el corte.
     swing += ((tide.awake ? 1 : 0) - swing) * (1 - Math.exp(-dt * 1.2));
     if (tide.awake || swing > 0.004) moving = true;
@@ -535,10 +529,11 @@ function field(delay = 0) {
         // Se apaga al acercarse al texto y a los datos, sin corte.
         size *= smooth((x - wall) / (radius * 0.35)) * smooth((floor - y) / (radius * 0.25));
         if (grown < 1) size *= smooth((front - far) / TRAME.born.edge);
+        // El corte va antes de la onda: así decide qué puntos existen y la
+        // onda solo los hace respirar, sin encenderlos y apagarlos en el borde.
+        if (size < TRAME.cut) continue;
         size *= 1 + TRAME.wave.size * swing * Math.sin(far * beat - phase);
-        if (now.on > 0.01) size += TRAME.swell * now.on * smooth(1 - Math.hypot(x - now.x, y - now.y) / TRAME.lens) * smooth(size * 6 + 0.25);
         const r = size * TRAME.pitch * TRAME.dot;
-        if (r < 0.35) continue;
         ctx.moveTo(x + r, y);
         ctx.arc(x, y, r, 0, Math.PI * 2);
       }
@@ -570,30 +565,6 @@ function field(delay = 0) {
     wake();
   };
   tide.nudge = wake;
-  window.addEventListener(
-    'pointermove',
-    e => {
-      const r = cover.getBoundingClientRect();
-      want.x = e.clientX - r.left;
-      want.y = e.clientY - r.top;
-      // Entra donde está el puntero, no viajando desde la esquina.
-      if (now.on < 0.02) {
-        now.x = want.x;
-        now.y = want.y;
-      }
-      want.on = 1;
-      wake();
-    },
-    { passive: true },
-  );
-  document.documentElement.addEventListener(
-    'pointerleave',
-    () => {
-      want.on = 0;
-      wake();
-    },
-    { passive: true },
-  );
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) wake();
