@@ -26,7 +26,10 @@ export {
   MeshPhysicalMaterial,
   PMREMGenerator,
   ACESFilmicToneMapping,
-  PCFSoftShadowMap,
+  PCFShadowMap,
+  NoToneMapping,
+  WebGLRenderTarget,
+  HalfFloatType,
   Vector2,
 } from 'three';
 export { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';

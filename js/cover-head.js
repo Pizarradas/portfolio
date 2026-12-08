@@ -187,6 +187,9 @@ const SPIN = { px: [160, 240], tip: 0.42, max: 16, drag: 2.4, slow: 2.6, pull: 4
 // lado (`turn`, `back`) y vuelve al frente pasándose un poco. `time` en s.
 const ENTER = { time: 1.5, turn: 0.55, back: 1.6, wind: 0.22 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// Devuelve el hilo al navegador entre dos trabajos largos, para que pinte y
+// atienda al puntero.
+const breathe = () => new Promise(r => setTimeout(r));
 
 async function model(url) {
   const res = await fetch(url);
@@ -468,6 +471,8 @@ function field() {
   // La onda: cuánto se nota (se apaga al dormirse la cabeza) y por dónde va.
   let swing = 0;
   let phase = 0;
+  // La entrada: la tinta sube de cero mientras la cabeza releva a la imagen.
+  let shown = 0;
 
   const draw = t => {
     frame = 0;
@@ -483,11 +488,13 @@ function field() {
     // Se duerme y se despierta despacio, para que no se note el corte.
     swing += ((tide.awake ? 1 : 0) - swing) * (1 - Math.exp(-dt * 1.2));
     if (tide.awake || swing > 0.004) moving = true;
+    shown += (1 - shown) * (1 - Math.exp(-dt * 4));
+    if (shown < 0.996) moving = true;
     phase += (dt / TRAME.wave.time) * Math.PI * 2;
     const beat = (Math.PI * 2) / TRAME.wave.length;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = ink;
-    ctx.globalAlpha = TRAME.ink;
+    ctx.globalAlpha = TRAME.ink * shown;
     const reach = radius * TRAME.outer;
     const steps = Math.ceil(reach / TRAME.pitch) + 1;
     ctx.beginPath();
@@ -586,7 +593,9 @@ async function start() {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = LIGHT.exposure;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  // PCF y no PCFSoft: three ya cambia el segundo por el primero al pintar la
+  // primera sombra, y ese cambio invalidaba los programas precompilados.
+  renderer.shadowMap.type = T.PCFShadowMap;
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(1, 1, 1, 40);
@@ -599,9 +608,38 @@ async function start() {
 
   // Un entorno de estudio para lo que una luz direccional no da: reflejos en
   // el pelo, las gafas y los ojos, y un relleno suave en las sombras.
+  //
+  // Los programas de la sala se compilan antes, en paralelo: `fromScene` los
+  // compila en el hilo principal y la página se quedaba parada mientras. Se
+  // piden con el estado que usará el generador —hacia una textura y sin mapeo
+  // de tonos— para que sean los mismos programas y no otros.
+  //
+  // Lo mismo con los dos sombreadores del propio generador, el desenfoque y
+  // el de rugosidad, que son los más lentos de compilar. No tiene forma
+  // pública de pedirlos antes de tiempo: se le hace crearlos con el tamaño
+  // por defecto de `fromScene` (256), que luego los encuentra hechos. Si una
+  // versión de three cambia esos nombres, no se precompilan y nada más.
+  const room = new T.RoomEnvironment();
   const pmrem = new T.PMREMGenerator(renderer);
-  const envMap = pmrem.fromScene(new T.RoomEnvironment(), 0.04).texture;
+  const own = new T.Scene();
+  try {
+    pmrem._setSize(256);
+    pmrem._allocateTargets().dispose();
+    // Con su propia geometría: los atributos que lleve deciden el programa.
+    for (const m of [pmrem._blurMaterial, pmrem._ggxMaterial]) own.add(new T.Mesh(pmrem._lodMeshes[0].geometry, m));
+  } catch {}
+  const probe = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType });
+  renderer.setRenderTarget(probe);
+  renderer.toneMapping = T.NoToneMapping;
+  const warm = Promise.all([renderer.compileAsync(room, camera), renderer.compileAsync(own, camera)]);
+  renderer.setRenderTarget(null);
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  await warm;
+  probe.dispose();
+  await breathe();
+  const envMap = pmrem.fromScene(room, 0.04).texture;
   pmrem.dispose();
+  await breathe();
 
   // Esquema de retrato, no el del .blend: allí la principal está casi en el
   // eje de la cámara y, sin iluminación global, aquí lo dejaba todo plano. La
@@ -673,6 +711,10 @@ async function start() {
   let frame = 0;
   let last = 0;
   let visible = true;
+  // Hasta que los programas están compilados no se pinta nada: un `render`
+  // antes de tiempo los compilaría en el hilo principal, que es el parón que
+  // se evita (ver el final de `start`).
+  let ready = false;
   let blinkAt = -1;
   let blinked = 0;
   // El gesto en curso: cuál y desde cuándo (ms).
@@ -816,7 +858,7 @@ async function start() {
     if (moving && visible) frame = requestAnimationFrame(draw);
   };
   const wake = () => {
-    if (!frame && visible) {
+    if (ready && !frame && visible) {
       last = performance.now();
       frame = requestAnimationFrame(draw);
     }
@@ -1147,11 +1189,20 @@ async function start() {
 
   stage.appendChild(canvas);
   resize();
+  // Los materiales de la cabeza son los caros: compilados dentro de `render`
+  // paraban la página más de medio segundo. Así se compilan en paralelo y el
+  // primer fotograma ya los encuentra hechos.
+  await renderer.compileAsync(scene, camera);
+  await breathe();
+  ready = true;
   renderer.render(scene, camera);
   // Un fotograma pintado antes de enseñarla: el relevo con la imagen no
   // parpadea.
   requestAnimationFrame(() => {
     stage.dataset.live = '';
+    // La trama llega con la cabeza y no antes: la imagen fija lleva su fondo
+    // dentro y la tapaba por el centro, y solo asomaba un cerco de puntos.
+    field();
     // La entrada solo con la portada a la vista y arriba del todo.
     if (visible && window.scrollY < 40) {
       enterAt = performance.now();
@@ -1164,10 +1215,7 @@ async function start() {
 if (can()) {
   const go = () =>
     (window.requestIdleCallback || setTimeout)(
-      () => {
-        field();
-        start().catch(() => {});
-      },
+      () => start().catch(() => {}),
       { timeout: 2000 },
     );
   if (document.readyState === 'complete') go();
