@@ -267,6 +267,9 @@ const SWITCH_END = '<!-- i18n:switch:end -->';
 // declared here: <title> and <meta name="description"> have already been
 // translated by the time this runs, so og:title can never disagree with the
 // title, and no sentence has to exist twice in i18n/es.json.
+const COVER_HEAD_MEDIA =
+  '(min-width: 62.625rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+
 function headBlock(html, page, lang) {
   const meta = PAGE_BY_FILE.get(page);
   const ui = UI[lang];
@@ -337,6 +340,18 @@ function headBlock(html, page, lang) {
     ...FONT_PRELOAD.map(
       f => `<link as="font" crossorigin="" href="${up}assets/fonts/${f}" rel="preload" type="font/woff2"/>`,
     ),
+    // The cover's 3D head (js/cover-head.js) waits for `load` to mount, but
+    // its two downloads — three.js and the model, ~690 KB compressed — need
+    // not: fetched early at low priority they are there when it asks, and the
+    // head arrives about half a second sooner without moving the LCP. The
+    // media query is the script's own `can()`: below the two-column cover,
+    // on touch or with reduced motion there is no head and nothing is fetched.
+    ...(page === 'index.html'
+      ? [
+          `<link fetchpriority="low" href="${up}js/vendor/three.laiya.min.js" media="${COVER_HEAD_MEDIA}" rel="modulepreload"/>`,
+          `<link as="fetch" crossorigin="" fetchpriority="low" href="${up}assets/3d/jl-head.jlh" media="${COVER_HEAD_MEDIA}" rel="preload"/>`,
+        ]
+      : []),
     '',
     `<link href="${up}assets/favicon.svg" rel="icon" type="image/svg+xml"/>`,
     `<link href="${up}assets/favicon.ico" rel="alternate icon" sizes="32x32"/>`,

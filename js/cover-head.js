@@ -27,8 +27,11 @@
  *     agacha la cabeza hacia donde va la página.
  *   - Al pincharla o girarla contesta con un bocadillo. Es un guiño, no
  *     contenido: va con `aria-hidden` y no dice nada que no esté en la página.
- *   - Todo se pide con la página ya cargada y en reposo: three.js (el mismo
- *     paquete que usa LAIYA, ~137 KB comprimido) y el modelo (~550 KB).
+ *   - Se monta con la página ya cargada y en reposo. three.js (el mismo
+ *     paquete que usa LAIYA, ~137 KB comprimido) y el modelo (~550 KB) los
+ *     adelanta el `<head>` de la portada con dos `<link>` de prioridad baja,
+ *     con la misma condición de pantalla, puntero y movimiento que `can()`:
+ *     si cambia una, cambia la otra.
  *
  * Formato `.jlh` (lo escribe el exportador de Blender, fuera del repo): gzip
  * de `JLH1` + longitud + cabecera JSON + datos. Por pieza: posiciones `uint16`
