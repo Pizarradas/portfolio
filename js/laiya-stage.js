@@ -1203,6 +1203,9 @@
       const t = e.target.closest('[data-laiya], [data-goto]');
       if (!t) return;
       if (t.dataset.goto) {
+        // Ctrl/⌘/Mayús+clic o clic central: lo que el navegador haga con un
+        // enlace (pestaña o ventana nueva). Solo el clic normal cruza el portal.
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
         const [f, hash] = t.dataset.goto.split('#');
         return onGoto(f, hash || null);

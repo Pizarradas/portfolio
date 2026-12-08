@@ -85,6 +85,13 @@
   let voiceOn = !!store.get('localStorage', 'laiya:voice');
   let loading = null;
 
+  // Lo único que LAIYA tiene que decir antes de cargar su conocimiento: que
+  // está cargando o que no ha podido. Por eso va aquí y no en el JSON.
+  const MSG = {
+    en: { loading: 'Loading LAIYA…', error: 'LAIYA couldn’t load. Try again', errorLive: 'LAIYA couldn’t load. Check your connection and try again.' },
+    es: { loading: 'Cargando LAIYA…', error: 'LAIYA no ha cargado. Reintentar', errorLive: 'LAIYA no ha podido cargar. Revisa la conexión y vuelve a intentarlo.' },
+  }[LANG];
+
   /* ---------------------------------------------------------------- barra */
 
   // El botón y el campo son el mismo objeto: la píldora se abre y dentro
@@ -283,12 +290,34 @@
 
   el.launch.addEventListener('click', () => openDock());
 
+  // Estado del lanzador mientras carga y si falla. El texto visible cambia
+  // (no solo un atributo): quien pulsa sabe que algo pasa y, si falla, que
+  // puede volver a intentarlo con el mismo botón —`load()` ya se rearma—.
+  const LABEL = el.launch.textContent;
+  function launchState(s) {
+    el.launch.textContent = s === 'loading' ? MSG.loading : s === 'error' ? MSG.error : LABEL;
+    if (s === 'loading') el.launch.setAttribute('aria-busy', 'true');
+    else el.launch.removeAttribute('aria-busy');
+    if (s === 'error') dock.dataset.error = 'true';
+    else delete dock.dataset.error;
+  }
+
+  let opening = false;
   async function openDock({ greet = true } = {}) {
+    if (opening) return;
+    opening = true;
+    // Solo se anuncia la carga si tarda: con todo en caché no parpadea.
+    const slow = setTimeout(() => launchState('loading'), 300);
     try {
       await load();
+      launchState('idle');
     } catch {
-      dock.dataset.error = 'true';
+      launchState('error');
+      el.live.textContent = MSG.errorLive;
       return;
+    } finally {
+      clearTimeout(slow);
+      opening = false;
     }
     if (open) return;
     open = true;

@@ -101,8 +101,10 @@
 
   // En un móvil la barra no tiene sitio para cinco botones y un campo: la
   // lectura en voz alta, que es opcional, se queda para pantallas mayores.
+  // Salvo si está encendida (se activó en otra anchura o se giró el móvil):
+  // entonces el botón se ve, o no habría forma de apagarla.
   @include until($bp-sm) {
-    .org-laiya-dock [data-laiya="voice"] {
+    .org-laiya-dock [data-laiya="voice"]:not([aria-pressed="true"]) {
       display: none;
     }
   }
