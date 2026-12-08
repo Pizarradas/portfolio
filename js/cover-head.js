@@ -195,9 +195,15 @@ const PUSH = { near: 0.3, press: 1.3 };
 // la velocidad que llevaba (`max`, rad/s) y se frena (`drag`); por debajo de
 // `slow` un muelle (`pull`, `damp`) la devuelve a su sitio con un rebote.
 const SPIN = { px: [160, 240], tip: 0.42, max: 16, drag: 2.4, slow: 2.6, pull: 46, damp: 7.5 };
-// `ENTER`: la entrada, una vez, al relevar a la imagen: se echa atrás y a un
-// lado (`turn`, `back`) y vuelve al frente pasándose un poco. `time` en s.
-const ENTER = { time: 1.5, turn: 0.55, back: 1.6, wind: 0.22 };
+// `ENTER`: la entrada, una vez, al relevar a la imagen. No entra en escena:
+// la foto cobra vida. Primero el relevo, con la cabeza quieta en la pose del
+// render (`hold`, s: algo más que el fundido del SCSS, para que nunca se vean
+// dos cabezas distintas). Después despierta: parpadea, levanta las cejas y se
+// yergue hacia quien mira —gira `turn`, alza `lift` (radianes) y se acerca
+// `near` (unidades)— con un rebote corto que dura `time` (s). Es pequeña a
+// propósito: llega cuando acaban la descarga y la compilación, con quien
+// entra ya leyendo, y un gesto amplio a destiempo se leía como un fallo.
+const ENTER = { hold: 0.3, time: 0.9, turn: 0.12, lift: 0.05, near: 0.25 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // Devuelve el hilo al navegador entre dos trabajos largos, para que pinte y
 // atienda al puntero.
@@ -423,6 +429,10 @@ const TRAME = {
   lens: 170,
   swell: 0.5,
   wave: { size: 0.3, length: 0.55, time: 5 },
+  // La entrada: la trama nace de la cabeza y se abre hacia fuera. `time` es
+  // lo que tarda (s), `from` dónde empieza y `edge` lo blando que es el
+  // frente, los dos en radios del retrato.
+  born: { time: 0.9, from: 0.3, edge: 0.4 },
 };
 
 // Lo que la cabeza le cuenta a la trama: si está despierta. `nudge` lo pone la
@@ -446,7 +456,7 @@ const tide = { awake: true, nudge: () => {} };
  * despertarla. Así el movimiento no es perpetuo (WCAG 2.2.2) y sin la cabeza
  * —`prefers-reduced-motion` incluido— la trama ni existe.
  */
-function field() {
+function field(delay = 0) {
   const cover = stage.closest('.org-cover');
   if (!cover) return;
   const canvas = document.createElement('canvas');
@@ -483,8 +493,8 @@ function field() {
   // La onda: cuánto se nota (se apaga al dormirse la cabeza) y por dónde va.
   let swing = 0;
   let phase = 0;
-  // La entrada: la tinta sube de cero mientras la cabeza releva a la imagen.
-  let shown = 0;
+  // La entrada: desde cuándo (ms) se abre la trama; espera a la cabeza.
+  const bornAt = performance.now() + delay;
 
   const draw = t => {
     frame = 0;
@@ -500,13 +510,15 @@ function field() {
     // Se duerme y se despierta despacio, para que no se note el corte.
     swing += ((tide.awake ? 1 : 0) - swing) * (1 - Math.exp(-dt * 1.2));
     if (tide.awake || swing > 0.004) moving = true;
-    shown += (1 - shown) * (1 - Math.exp(-dt * 4));
-    if (shown < 0.996) moving = true;
+    const grown = clamp((t - bornAt) / 1000 / TRAME.born.time, 0, 1);
+    if (grown < 1) moving = true;
+    // El frente sale deprisa y frena al llegar al borde.
+    const front = TRAME.born.from + (TRAME.outer + TRAME.born.edge - TRAME.born.from) * (1 - (1 - grown) ** 3);
     phase += (dt / TRAME.wave.time) * Math.PI * 2;
     const beat = (Math.PI * 2) / TRAME.wave.length;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = ink;
-    ctx.globalAlpha = TRAME.ink * shown;
+    ctx.globalAlpha = TRAME.ink;
     const reach = radius * TRAME.outer;
     const steps = Math.ceil(reach / TRAME.pitch) + 1;
     ctx.beginPath();
@@ -522,6 +534,7 @@ function field() {
         let size = smooth((TRAME.outer - far) / (TRAME.outer - TRAME.inner));
         // Se apaga al acercarse al texto y a los datos, sin corte.
         size *= smooth((x - wall) / (radius * 0.35)) * smooth((floor - y) / (radius * 0.25));
+        if (grown < 1) size *= smooth((front - far) / TRAME.born.edge);
         size *= 1 + TRAME.wave.size * swing * Math.sin(far * beat - phase);
         if (now.on > 0.01) size += TRAME.swell * now.on * smooth(1 - Math.hypot(x - now.x, y - now.y) / TRAME.lens) * smooth(size * 6 + 0.25);
         const r = size * TRAME.pitch * TRAME.dot;
@@ -588,6 +601,13 @@ function field() {
   new ResizeObserver(resize).observe(cover);
   resize();
 }
+
+// Dónde está el puntero mientras la cabeza se descarga y se compila: al
+// despertar mira ahí, aunque no se haya movido desde entonces.
+let seen = null;
+const note = e => {
+  seen = { clientX: e.clientX, clientY: e.clientY };
+};
 
 async function start() {
   const [T, file] = await Promise.all([
@@ -709,8 +729,11 @@ async function start() {
   let coasting = false;
   // El puntero está encima de la cabeza.
   let over = false;
-  // La entrada: desde cuándo (ms), o -1 si no hay.
+  // La entrada: desde cuándo (ms), o -1 si no hay. Hasta que despierta
+  // (`roused`) no sigue al puntero: lo mira al despertar, allí donde esté
+  // (`seen`, que se apunta desde antes de que exista la cabeza).
   let enterAt = -1;
+  let roused = false;
   // Lo que suma el microgesto en curso: mirada, giro, ladeo y cejas.
   const idle = { gx: 0, gy: 0, sway: 0, lean: 0, brow: 0 };
   const base = { lid: 0, brow: 0 };
@@ -831,20 +854,22 @@ async function start() {
       }
     }
 
-    // La entrada: coge impulso hacia atrás y a un lado y vuelve pasándose.
+    // La entrada: quieta mientras dura el relevo y luego se yergue hacia
+    // quien mira, con un rebote que se apaga (ver ENTER).
     let turnIn = 0;
+    let liftIn = 0;
     let backIn = 0;
     if (enterAt >= 0) {
       const p = (t - enterAt) / 1000 / ENTER.time;
       if (p >= 1) enterAt = -1;
       else {
-        const wind = clamp(p / ENTER.wind, 0, 1);
-        const q = clamp((p - ENTER.wind) / (1 - ENTER.wind), 0, 1) - 1;
-        // Vuelta con rebote (easeOutBack): pasa de largo y se asienta.
-        const home = 1 + 2.4 * q * q * q + 1.4 * q * q;
-        const away = wind * wind * (3 - 2 * wind) * (1 - home);
-        turnIn = -away * ENTER.turn;
-        backIn = -away * ENTER.back;
+        if (p > 0) {
+          // Sube pronto, se pasa una vez por debajo y se asienta en cero.
+          const rise = Math.exp(-4 * p) * Math.sin(p * Math.PI * 2.5) * (1 - p) * 2.2;
+          turnIn = -rise * ENTER.turn;
+          liftIn = -rise * ENTER.lift;
+          backIn = rise * ENTER.near;
+        }
         moving = true;
       }
     }
@@ -854,7 +879,7 @@ async function start() {
     const [kx, ky, kz] = key.userData.at;
     key.position.set(kx + now.lx * LAMP.x, ky - now.ly * LAMP.y, kz);
 
-    neck.rotation.set(now.pitch + now.nod + now.bow + nodded + now.tip, now.yaw + now.drag + now.sway + shaken + turnIn, now.tilt + now.lean);
+    neck.rotation.set(now.pitch + now.nod + now.bow + nodded + now.tip + liftIn, now.yaw + now.drag + now.sway + shaken + turnIn, now.tilt + now.lean);
     for (const e of eyes) {
       const side = now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1);
       e.outer.rotation.set(now.ey + now.cross * CROSS.down, side - e.out * now.cross * CROSS.turn, 0);
@@ -1034,6 +1059,10 @@ async function start() {
   // Hasta cuándo (ms) sostiene una mirada propia sin seguir al puntero.
   let fixed = 0;
   const look = (e, own) => {
+    if (!roused) {
+      seen = { clientX: e.clientX, clientY: e.clientY };
+      return;
+    }
     if (dragging || (!own && performance.now() < fixed)) return;
     const r = stage.getBoundingClientRect();
     const dx = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
@@ -1053,6 +1082,7 @@ async function start() {
     wake();
   };
   const rest = () => {
+    seen = null;
     if (dragging) return;
     away = true;
     over = false;
@@ -1260,24 +1290,45 @@ async function start() {
   await renderer.compileAsync(scene, camera);
   await breathe();
   ready = true;
-  renderer.render(scene, camera);
+  // Los ojos, ya donde los deja el reposo —mirando a cámara, como en el
+  // render—: si no, el primer fotograma los pintaba de frente y resbalaban a
+  // su sitio a la vista, en pleno relevo.
+  now.ex = clamp(-REST_YAW * 0.85, -LIMIT.eye[0], LIMIT.eye[0]);
+  last = performance.now();
+  draw(last);
   // Un fotograma pintado antes de enseñarla: el relevo con la imagen no
   // parpadea.
   requestAnimationFrame(() => {
     stage.dataset.live = '';
     // La trama llega con la cabeza y no antes: la imagen fija lleva su fondo
     // dentro y la tapaba por el centro, y solo asomaba un cerco de puntos.
-    field();
-    // La entrada solo con la portada a la vista y arriba del todo.
-    if (visible && window.scrollY < 40) {
-      enterAt = performance.now();
-      blink();
-      wake();
+    // La entrada solo con la portada a la vista y arriba del todo. Si no,
+    // la cabeza y la trama están sin más cuando se llegue a ellas.
+    const enter = visible && window.scrollY < 40;
+    const hold = enter ? ENTER.hold * 1000 : 0;
+    field(hold);
+    const rouse = () => {
+      roused = true;
+      window.removeEventListener('pointermove', note);
+      if (seen) look(seen);
+    };
+    if (!enter) {
+      rouse();
+      return;
     }
+    enterAt = performance.now() + hold;
+    wake();
+    setTimeout(() => {
+      rouse();
+      blinked = 0;
+      blink();
+      feel('keen', 700);
+    }, hold);
   });
 }
 
 if (can()) {
+  window.addEventListener('pointermove', note, { passive: true });
   const go = () =>
     (window.requestIdleCallback || setTimeout)(
       () => start().catch(() => {}),
