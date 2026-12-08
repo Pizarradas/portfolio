@@ -25,6 +25,9 @@
  *     clic guiña un ojo; harta de que la pinchen, niega con la cabeza.
  *   - Al llegar al botón de la portada lo mira y asiente; al hacer scroll
  *     agacha la cabeza hacia donde va la página.
+ *   - Reacciona a lo que pasa en la página: en reposo, parte de las miradas
+ *     de reojo van al titular; al volver a la pestaña saluda con las cejas; y
+ *     al abrirse LAIYA mira al orbe, escéptica, y vuelve al frente al cerrarse.
  *   - Al pincharla o girarla contesta con un bocadillo. Es un guiño, no
  *     contenido: va con `aria-hidden` y no dice nada que no esté en la página.
  *   - Se monta con la página ya cargada y en reposo. three.js (el mismo
@@ -173,6 +176,12 @@ const BOW = { head: 0.26, eyes: 0.14 };
 // la pausa entre uno y otro y `hold` lo que dura una mirada o un ladeo antes
 // de volver (ms, mínimo y máximo); el resto, cuánto se mueve cada cosa.
 const FIDGET = { every: [3000, 6000], hold: [600, 1500], eyes: 0.09, yaw: 0.05, tilt: 0.035, brow: 0.3 };
+// Gestos que contestan a la página. `read`: qué parte de las miradas de reojo
+// va al titular, y cuánto más dura que una mirada suelta.
+// `back`: ms fuera de la pestaña a partir de los cuales saluda al volver.
+// `orb`: dónde está el orbe de LAIYA en la ventana (fracción del ancho y del
+// alto) y los ms que le sostiene la mirada antes de volver a seguir al puntero.
+const REACT = { read: { odds: 0.5, hold: 1.6 }, back: 3000, orb: { x: 0.5, y: 0.38, hold: 1400 } };
 // Lo que la hace un objeto y no un vídeo.
 // `LAMP`: cuánto se desplaza la luz principal con el puntero (unidades de la
 // escena, a los lados y en vertical); las sombras de cejas, nariz y gafas se
@@ -928,6 +937,7 @@ async function start() {
   // quieta entre medias. Se cortan con cualquier interacción y al dormirse.
   let fidget = 0;
   let settle = 0;
+  const title = stage.closest('.org-cover')?.querySelector('h1');
   const between = ([a, b]) => a + Math.random() * (b - a);
   const still = () => {
     clearTimeout(settle);
@@ -945,11 +955,22 @@ async function start() {
         blink();
       }, 320);
     },
-    // Una mirada de reojo, a un lado o hacia abajo, y vuelve.
+    // Una mirada de reojo, a un lado o hacia abajo, y vuelve. Parte de ellas
+    // van al titular, a su izquierda, con un amago de giro: señala al texto.
     () => {
-      idle.gx = (Math.random() < 0.5 ? -1 : 1) * FIDGET.eyes;
-      idle.gy = (Math.random() - 0.3) * FIDGET.eyes;
-      settle = setTimeout(still, between(FIDGET.hold));
+      const read = title && Math.random() < REACT.read.odds;
+      if (read) {
+        const r = stage.getBoundingClientRect();
+        const t = title.getBoundingClientRect();
+        const dy = (t.top + t.height / 2 - (r.top + r.height * 0.42)) / (window.innerHeight / 2);
+        idle.gx = -FIDGET.eyes;
+        idle.gy = clamp(dy * 0.5, -FIDGET.eyes, FIDGET.eyes);
+        idle.sway = -FIDGET.yaw;
+      } else {
+        idle.gx = (Math.random() < 0.5 ? -1 : 1) * FIDGET.eyes;
+        idle.gy = (Math.random() - 0.3) * FIDGET.eyes;
+      }
+      settle = setTimeout(still, between(FIDGET.hold) * (read ? REACT.read.hold : 1));
     },
     // Recoloca la cabeza: un giro y un ladeo mínimos, con parpadeo.
     () => {
@@ -1010,8 +1031,10 @@ async function start() {
   // más lejos, como en una mirada de verdad. Un cambio brusco de mirada trae
   // un parpadeo; mirar arriba levanta las cejas.
   let away = true;
-  const look = e => {
-    if (dragging) return;
+  // Hasta cuándo (ms) sostiene una mirada propia sin seguir al puntero.
+  let fixed = 0;
+  const look = (e, own) => {
+    if (dragging || (!own && performance.now() < fixed)) return;
     const r = stage.getBoundingClientRect();
     const dx = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
     const dy = (e.clientY - (r.top + r.height * 0.42)) / (window.innerHeight / 2);
@@ -1063,6 +1086,45 @@ async function start() {
     });
     cta.addEventListener('blur', rest);
   }
+
+  // Al volver a la pestaña, tras un rato fuera, saluda: cejas arriba y un
+  // parpadeo. Dormida ya se lleva el respingo de despertarse.
+  let leftAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      leftAt = performance.now();
+      return;
+    }
+    if (performance.now() - leftAt < REACT.back || dragging) return;
+    const slept = asleep;
+    stir();
+    if (slept) return;
+    feel('keen', 900);
+    blinked = 0;
+    blink();
+  });
+
+  // LAIYA: al abrirse mira al orbe con una ceja levantada y le sostiene la
+  // mirada un momento; al cerrarse vuelve al frente. Se entera por la clase
+  // que LAIYA pone en `<html>`, sin que ninguna de las dos sepa de la otra.
+  const root = document.documentElement;
+  let chatting = root.classList.contains('syx-laiya-open');
+  new MutationObserver(() => {
+    const open = root.classList.contains('syx-laiya-open');
+    if (open === chatting) return;
+    chatting = open;
+    if (dragging) return;
+    stir();
+    if (open) {
+      fixed = performance.now() + REACT.orb.hold;
+      look({ clientX: window.innerWidth * REACT.orb.x, clientY: window.innerHeight * REACT.orb.y }, true);
+      feel('sceptical', REACT.orb.hold);
+    } else {
+      fixed = 0;
+      rest();
+      blink();
+    }
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
   // Al irse la portada de pantalla agacha la cabeza y baja la mirada, hacia
   // donde va quien lee. Vuelve a su sitio al volver arriba.
