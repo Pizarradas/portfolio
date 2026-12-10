@@ -237,6 +237,18 @@ const SQUEEZE = { time: 1.1, lead: 0.14, hold: 0.7, brow: 0.7, low: 0.3, dip: 0.
 // Segundos sin que nadie haga nada: primero se le caen los párpados, luego
 // se duerme.
 const IDLE = { drowsy: 20, asleep: 30 };
+// La cabezada, justo antes de dormirse del todo: se resiste. Primero se le
+// cierran los ojos y se le cae la cabeza (hasta `sink`, parte del tiempo:
+// `shut`, de 0 a 1; `dip`, radianes; `squash`). Entonces da el respingo
+// (hasta `snap`): abre los ojos más de lo que los abre nunca (`wide`,
+// radianes sobre FACE.wide), sube las cejas (`brow`), levanta la cabeza
+// pasándose y rebotando (`lift`, radianes; `bounce`, parte de `lift`) y se
+// estira (`stretch`). Los aguanta abiertos a la fuerza (hasta `hold`), con
+// los párpados temblando (`shake`, radianes, a `rate` rad/s) y cediendo poco
+// a poco (`slip`, parte de lo abierto). Y pierde: los párpados caen despacio
+// y a los `out` (parte del tiempo) ya está dormida. Si alguien se mueve
+// mientras, se deshace deprisa (`quit`, 1/s).
+const FIGHT = { time: 3.4, sink: 0.3, snap: 0.36, hold: 0.68, out: 0.9, shut: 0.9, dip: 0.2, squash: 0.045, wide: -0.07, brow: 0.9, droop: 0.35, lift: 0.07, bounce: 0.5, stretch: 0.05, shake: 0.02, rate: 34, slip: 0.3, quit: 10 };
 
 // Lo que dice el bocadillo, según lo que le hayan hecho. Voz de BRAND.md §3:
 // frases cortas, secas, sin exclamaciones ni preguntas; las cifras son las de
@@ -1037,6 +1049,11 @@ async function start() {
   let red = 0;
   let relieved = false;
   let squeezeAt = -1;
+  // La cabezada (ver FIGHT): desde cuándo (ms, o -1) y cuánto queda de ella
+  // si la interrumpen (de 1 a 0).
+  let fightAt = -1;
+  let fighting = 1;
+  let dropped = false;
   let glanceAt = -1;
   let waveAt = -1;
   // Qué mirada a cámara es: la de reojo o la de pedir explicaciones.
@@ -1073,6 +1090,28 @@ async function start() {
         const ease = x => x * x * (3 - 2 * x);
         if (p < lead) pried = Math.sin((Math.PI * p) / lead);
         else squeezed = p < lead + 0.1 ? ease((p - lead) / 0.1) : p < hold ? 1 : 1 - ease((p - hold) / (1 - hold));
+        moving = true;
+      }
+    }
+    // La cabezada (ver FIGHT): `sunk` es lo que se le cierran los ojos y se le
+    // cae la cabeza; `perked`, el respingo; `reared`, la cabeza, que se pasa y
+    // rebota; `forced`, lo que aguanta los párpados abiertos.
+    let sunk = 0;
+    let perked = 0;
+    let reared = 0;
+    let forced = 0;
+    if (fightAt >= 0) {
+      const p = (t - fightAt) / 1000 / FIGHT.time;
+      if (dropped) fighting *= Math.exp(-dt * FIGHT.quit);
+      if (p >= 1 || fighting < 0.01) fightAt = -1;
+      else {
+        const { sink, snap, hold } = FIGHT;
+        // Se cierran despacio y cada vez más deprisa: pesan.
+        sunk = (p < sink ? (p / sink) ** 2 : 1 - ramp(p, sink, snap)) * fighting;
+        perked = ramp(p, sink, snap) * (1 - ramp(p, hold, 1)) * fighting;
+        const q = Math.max(0, (p - snap) / (hold - snap));
+        reared = perked * (1 + FIGHT.bounce * Math.exp(-5 * q) * Math.cos(q * Math.PI * 3.5));
+        forced = perked * (1 - FIGHT.slip * ramp(p, snap, hold));
         moving = true;
       }
     }
@@ -1207,8 +1246,10 @@ async function start() {
     // El párpado acompaña a la mirada: baja al mirar abajo. Hacia arriba casi
     // no sube: se metía bajo la ceja y se llevaba las pestañas con él.
     const lid = now.lid + now.ey * (now.ey > 0 ? 0.7 : 0.15);
-    const open = lid + (FACE.wide - lid) * pried;
-    const angle = open + (FACE.blink - open) * Math.max(shut, wound * GESTURE.roll.shut, squeezed);
+    const eased = lid + (FACE.wide - lid) * pried;
+    // Abiertos a la fuerza tiemblan, más cuanto más ceden.
+    const open = eased + (FACE.wide + FIGHT.wide - eased) * forced + Math.sin((t / 1000) * FIGHT.rate) * FIGHT.shake * (perked - forced) * 3;
+    const angle = open + (FACE.blink - open) * Math.max(shut, wound * GESTURE.roll.shut, squeezed, sunk * FIGHT.shut);
     // El guiño (ver GESTURE.wink): el ojo más cercano a la cámara en la pose
     // de reposo cierra, aguanta y abre.
     let winked = 0;
@@ -1305,7 +1346,7 @@ async function start() {
     want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + (face === MOOD.wary ? PUSH.wary : 0) + (face === MOOD.coy ? PUSH.coy : 0) + (face.near || 0) + headed * glancing.near + STARE.near * red - rolled * GESTURE.roll.back + now.cross * PUSH.press + wink * GESTURE.wink.near;
     pose.position.z = depth + now.push + backIn;
     // Se aplasta al asentir y al girar deprisa, y se estira con la cara.
-    want.squash = face.stretch + pried * 0.03 - squeezed * SQUEEZE.squash + rolled * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
+    want.squash = face.stretch + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + rolled * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
     const tall = 1 + clamp(now.squash, -MOTION.squash.max, MOTION.squash.max);
     const wide = 1 / Math.sqrt(tall);
     neck.scale.set(wide, tall, wide);
@@ -1319,7 +1360,7 @@ async function start() {
     const wobble = whirl * 0.5;
     // Con la mirada a cámara va la cabeza, lo que diga el gesto.
     const turned = headed * glancing.head;
-    const rx = now.pitch * (1 - turned) - waved * GESTURE.wave.chin + now.nod + now.bow + nodded + now.tip + liftIn + dip + swung + squeezed * SQUEEZE.dip + wound * GESTURE.roll.dip - rolled * GESTURE.roll.head - flicked * GESTURE.flick.lift + wink * GESTURE.wink.dip + Math.sin(wobble) * MOTION.daze.head[1] * daze;
+    const rx = now.pitch * (1 - turned) - waved * GESTURE.wave.chin + now.nod + now.bow + nodded + now.tip + liftIn + dip + swung + sunk * FIGHT.dip - reared * FIGHT.lift + squeezed * SQUEEZE.dip + wound * GESTURE.roll.dip - rolled * GESTURE.roll.head - flicked * GESTURE.flick.lift + wink * GESTURE.wink.dip + Math.sin(wobble) * MOTION.daze.head[1] * daze;
     const ry = now.yaw + (-REST_YAW * 0.85 - now.yaw) * turned + now.drag + now.sway + shaken + turnIn - wink * GESTURE.wink.turn + round * GESTURE.roll.sway + Math.cos(wobble) * MOTION.daze.head[0] * daze;
     neck.rotation.set(rx, ry, now.tilt + now.lean + roll + wink * GESTURE.wink.tilt + round * GESTURE.roll.tilt);
     // Lo suelto persigue a la cabeza: se retrasa cuando arranca y se pasa
@@ -1370,7 +1411,7 @@ async function start() {
     const popped = glanced * (glancing.pop || 0) * clamp(-nodded / GESTURE.nod.size, 0, 1);
     for (const b of brows) {
       // La ceja del ojo que guiña baja con él.
-      const lift = clamp(now.brow + (b.out > 0 ? flicked : late) + glanced * glancing.brow + popped + risen - b.out * now.skew * dancing + rolled * GESTURE.roll.brow + b.out * now.skew - squeezed * SQUEEZE.brow - (b.out < 0 ? winked * GESTURE.wink.brow : 0), -1, 1);
+      const lift = clamp(now.brow + (b.out > 0 ? flicked : late) + glanced * glancing.brow + popped + perked * FIGHT.brow - sunk * FIGHT.droop + risen - b.out * now.skew * dancing + rolled * GESTURE.roll.brow + b.out * now.skew - squeezed * SQUEEZE.brow - (b.out < 0 ? winked * GESTURE.wink.brow : 0), -1, 1);
       const up = lift * FACE.brow;
       b.outer.position.set(b.at[0], b.at[1] + up, b.at[2] - up * 0.3);
       b.outer.rotation.z = -b.out * lift * 0.16;
@@ -1563,6 +1604,8 @@ async function start() {
     }
     stillAt = performance.now();
     relieved = false;
+    // La cabezada, si estaba en ella, se deshace.
+    dropped = true;
     clearTimeout(strain);
     clearTimeout(relief);
     clearTimeout(doze);
@@ -1586,12 +1629,20 @@ async function start() {
     relief = setTimeout(relieve, STARE.relief * 1000);
     // Mientras la tienen cogida no se duerme; al soltarla se vuelve a contar.
     doze = setTimeout(() => dragging || feel('drowsy'), IDLE.drowsy * 1000);
+    // Antes de dormirse del todo se resiste (ver FIGHT), y pierde.
     nap = setTimeout(() => {
       if (dragging) return;
-      asleep = true;
-      tide.awake = false;
-      feel('asleep');
-      say('asleep', 0);
+      fightAt = performance.now();
+      fighting = 1;
+      dropped = false;
+      wake();
+      nap = setTimeout(() => {
+        if (dragging) return;
+        asleep = true;
+        tide.awake = false;
+        feel('asleep');
+        say('asleep', 0);
+      }, FIGHT.time * FIGHT.out * 1000);
     }, IDLE.asleep * 1000);
   };
   for (const type of ['pointermove', 'pointerdown', 'keydown', 'scroll']) window.addEventListener(type, stir, { passive: true });
