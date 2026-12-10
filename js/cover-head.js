@@ -23,11 +23,16 @@
  *     marcado no pide la imagen. Aquí se comprueba que el escenario se ve.
  *   - Si la mantienen pulsada sin girarla, bizquea hacia la nariz. Con doble
  *     clic guiña un ojo; harta de que la pinchen, niega con la cabeza.
- *   - Al llegar al botón de la portada lo mira y asiente; al hacer scroll
- *     agacha la cabeza hacia donde va la página.
+ *   - Cada botón de la portada tiene su cara, mientras el puntero o el foco
+ *     están en él: ante «Selected work» levanta las cejas y asiente; ante
+ *     «About me», que va de ella, ladea la cabeza, sube una ceja y guiña un
+ *     ojo. Al hacer scroll agacha la cabeza hacia donde va la página.
  *   - Reacciona a lo que pasa en la página: en reposo, parte de las miradas
  *     de reojo van al titular; al volver a la pestaña saluda con las cejas; y
  *     al abrirse LAIYA mira al orbe, escéptica, y vuelve al frente al cerrarse.
+ *   - Mientras hay texto seleccionado se concentra: entorna los párpados,
+ *     frunce las cejas, se acerca un poco y mira a lo que se está
+ *     seleccionando. Al deshacerse la selección parpadea y vuelve.
  *   - Al pincharla o girarla contesta con un bocadillo. Es un guiño, no
  *     contenido: va con `aria-hidden` y no dice nada que no esté en la página.
  *   - Se monta con la página ya cargada y en reposo. three.js (el mismo
@@ -77,12 +82,34 @@ const LIMIT = { yaw: [-1.15, 0.5], pitch: [-0.3, 0.38], eye: [0.36, 0.24, 0.72] 
 // sorpresa (radianes sobre su eje; poco, o las pestañas se esconden), lo que dura el parpadeo y lo que suben
 // las cejas (unidades del modelo; la cabeza mide unas tres).
 const FACE = { blink: 1.25, wide: -0.05, blinkTime: 0.2, brow: 0.085 };
-// El párpado cerrado. El del modelo es un casquete corto: al bajar del todo
-// deja el ojo al aire por arriba. Detrás de él va una piel lisa, un trozo de
-// esfera sobre el centro del ojo, que baja con él. `reach` es cuánto se
-// extiende hacia atrás (radianes; algo más que el cierre mayor), `under` lo que
-// se mete bajo el párpado y `gap` lo que se separa de la córnea.
-const SHELL = { reach: 1.55, under: 0.3, gap: 0.012 };
+// Los párpados: dos por ojo, uno de arriba y uno de abajo. Cada uno es un
+// casquete de esfera con el mismo centro que el globo, cortado en recto por
+// su borde, que gira sobre el eje del párpado del modelo. El casquete del
+// modelo y sus pestañas no se pintan: solo se miden, para saber dónde va el
+// borde de arriba con el ojo abierto. Era corto, grueso y con forma propia;
+// tapar lo que dejaba al aire pedía una segunda piel, y entre las dos se veía
+// un párpado doble.
+//
+// `half` es lo que abarcan a cada lado y `reach` hacia atrás (radianes).
+// `gap` es lo que el borde se separa de la córnea; `thick`, el grosor del de
+// arriba, y `low.thick` el del de abajo, que es más fino para que el de
+// arriba le pase por encima al cerrar. Al fondo bajan al ras del ojo, entre
+// `fade[0]` y `fade[1]` radianes desde el borde, donde ya no se ven nunca y
+// no deben asomar por la frente ni por el pómulo. `lash` es el ancho de las
+// pestañas, una banda oscura sobre el borde de arriba, y `out` lo que
+// sobresale. Del de abajo: `rest` es lo que su borde queda por debajo de donde
+// llega el de arriba al parpadear, `blink` lo que sube en un parpadeo y `wink`
+// en un guiño.
+const LID = {
+  half: 1.25,
+  reach: 2.4,
+  gap: 0.012,
+  thick: 0.03,
+  fade: [1.7, 2.1],
+  lash: 0.075,
+  out: 0.008,
+  low: { thick: 0.014, reach: 1.1, fade: [0.6, 1], rest: 0, blink: 0.12, wink: 0.22 },
+};
 // Bizqueo: al mantenerla pulsada sin girarla, los ojos se van hacia el puente
 // de la nariz. `after` y `time` son la espera y lo que tarda en bizquear del
 // todo (ms); `turn` y `down`, lo que gira cada ojo hacia dentro y hacia abajo.
@@ -102,20 +129,28 @@ const FINISH = {
   glass: { roughness: 0.06, opacity: 0.24, env: 0.7 },
 };
 const LIGHT = { exposure: 1.1, front: 0.18, key: 1.9, fill: 0.3, rim: 1.9, kick: 0.9, bounce: 0.3 };
-// Expresiones: lo que cada una suma a la cara neutra. `lid` cierra el párpado,
-// `brow` sube las cejas, `skew` sube una y baja la otra, `nod` agacha la
+// Expresiones: lo que cada una suma a la cara neutra. `lid` cierra el párpado
+// de arriba, `low` sube el de abajo, `brow` sube las cejas, `skew` sube una y baja la otra, `nod` agacha la
 // cabeza y `tilt` la ladea (radianes, salvo las cejas, que van de -1 a 1).
 const MOOD = {
-  neutral: { lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0 },
-  startled: { lid: FACE.wide, brow: 1, skew: 0, nod: -0.05, tilt: 0 },
-  sceptical: { lid: 0.12, brow: 0.25, skew: 0.75, nod: 0, tilt: 0.06 },
-  annoyed: { lid: 0.3, brow: -0.6, skew: 0, nod: 0.06, tilt: 0 },
-  dizzy: { lid: 0.42, brow: 0.2, skew: -0.6, nod: 0.05, tilt: -0.1 },
-  squint: { lid: 0.1, brow: -0.45, skew: 0, nod: 0.05, tilt: 0 },
-  keen: { lid: -0.03, brow: 0.6, skew: 0, nod: 0, tilt: 0 },
-  wink: { lid: 0, brow: 0.2, skew: 0.5, nod: 0, tilt: 0.07 },
-  drowsy: { lid: 0.5, brow: -0.2, skew: 0, nod: 0.1, tilt: 0.04 },
-  asleep: { lid: 1.42, brow: -0.3, skew: 0, nod: 0.3, tilt: 0.13 },
+  // Relajada, no alerta: el párpado de arriba cae un poco sobre el iris y el
+  // de abajo asoma apenas.
+  neutral: { lid: 0.12, low: 0.05, brow: 0, skew: 0, nod: 0, tilt: 0 },
+  startled: { lid: FACE.wide, low: 0, brow: 1, skew: 0, nod: -0.05, tilt: 0 },
+  sceptical: { lid: 0.12, low: 0.12, brow: 0.25, skew: 0.75, nod: 0, tilt: 0.06 },
+  annoyed: { lid: 0.3, low: 0.22, brow: -0.6, skew: 0, nod: 0.06, tilt: 0 },
+  dizzy: { lid: 0.42, low: 0.1, brow: 0.2, skew: -0.6, nod: 0.05, tilt: -0.1 },
+  squint: { lid: 0.1, low: 0.3, brow: -0.45, skew: 0, nod: 0.05, tilt: 0 },
+  keen: { lid: -0.03, low: 0, brow: 0.6, skew: 0, nod: 0, tilt: 0 },
+  wink: { lid: 0, low: 0.1, brow: 0.2, skew: 0.5, nod: 0, tilt: 0.07 },
+  drowsy: { lid: 0.5, low: 0.08, brow: -0.2, skew: 0, nod: 0.1, tilt: 0.04 },
+  asleep: { lid: 1.42, low: 0.1, brow: -0.3, skew: 0, nod: 0.3, tilt: 0.13 },
+  // Cómplice, ante el enlace que habla de ella: una ceja arriba y la cabeza
+  // ladeada.
+  coy: { lid: 0.06, low: 0.14, brow: 0.3, skew: 0.65, nod: -0.03, tilt: 0.09 },
+  // Concentrada en lo que selecciona quien lee: párpados entornados, ceño
+  // fruncido y la barbilla algo baja.
+  focused: { lid: 0.4, low: 0.3, brow: -0.55, skew: 0, nod: 0.05, tilt: 0.03 },
 };
 // Segundos sin que nadie haga nada: primero se le caen los párpados, luego
 // se duerme.
@@ -189,7 +224,8 @@ const REACT = { read: { odds: 0.5, hold: 1.6 }, back: 3000, orb: { x: 0.5, y: 0.
 const LAMP = { x: 9, y: 5 };
 // `PUSH`: cuánto se acerca a la cámara (unidades; la cámara está a 14,5) con
 // el puntero encima y al mantenerla pulsada, mientras bizquea.
-const PUSH = { near: 0.3, press: 1.3 };
+// `read`: lo que se acerca mientras hay texto seleccionado.
+const PUSH = { near: 0.3, press: 1.3, read: 0.22 };
 // `SPIN`: el arrastre. `px` son los píxeles por radián a los lados y en
 // vertical y `tip` el tope de la inclinación. Al soltarla sigue girando con
 // la velocidad que llevaba (`max`, rad/s) y se frena (`drag`); por debajo de
@@ -305,6 +341,7 @@ function build(T, file, envMap) {
   const groups = {};
   const eyes = [];
   const lids = [];
+  const lows = [];
   const brows = [];
   const bulge = {};
   for (const side of ['L', 'R']) {
@@ -336,12 +373,13 @@ function build(T, file, envMap) {
     const group = groups[part.g];
     (group ? group.inner : skull).add(mesh);
     if (group && group.axis && part.m === 'skin') group.skin = mesh;
+    else if (group && group.axis) group.lash = mesh;
     if (part.g && part.g.startsWith('eye') && part.m !== 'eyeball') (bulge[part.g.slice(-1)] ||= []).push(mesh);
   }
 
-  // La piel del párpado cerrado (ver SHELL). Se mide sobre el modelo: el
-  // ancho y el borde de arriba salen del párpado, y el radio, de lo que más
-  // sobresale del ojo —el iris y la pupila abomban la córnea—.
+  // Los párpados (ver LID). Del modelo se mide el radio del ojo —lo que más
+  // sobresale de él: el iris y la pupila abomban la córnea— y por dónde van
+  // las pestañas con el ojo abierto, que es donde va el borde de arriba.
   const far = (meshes, c) => {
     let r = 0;
     for (const m of meshes) {
@@ -352,7 +390,7 @@ function build(T, file, envMap) {
   };
   for (const side of ['L', 'R']) {
     const lid = groups['lid' + side];
-    if (!lid || !lid.skin) continue;
+    if (!lid || !lid.skin || !lid.lash) continue;
     const c = lid.at;
     const a = [lid.axis.x, lid.axis.y, lid.axis.z];
     // Base sobre el eje del párpado: `f` mira al frente y `d` hacia donde cierra.
@@ -361,54 +399,88 @@ function build(T, file, envMap) {
     const fl = Math.hypot(...f);
     f = f.map(v => v / fl);
     const d = [a[1] * f[2] - a[2] * f[1], a[2] * f[0] - a[0] * f[2], a[0] * f[1] - a[1] * f[0]];
-    const at = lid.skin.geometry.attributes.position.array;
-    const us = [];
-    const phis = [];
-    for (let j = 0; j < at.length; j += 3) {
-      const r = [at[j] - c[0], at[j + 1] - c[1], at[j + 2] - c[2]];
-      const len = Math.hypot(...r) || 1;
-      us.push(Math.asin((r[0] * a[0] + r[1] * a[1] + r[2] * a[2]) / len));
-      phis.push(Math.atan2(r[0] * d[0] + r[1] * d[1] + r[2] * d[2], r[0] * f[0] + r[1] * f[1] + r[2] * f[2]));
-    }
-    us.sort((x, y) => x - y);
-    phis.sort((x, y) => x - y);
-    const pick = (list, q) => list[Math.round(q * (list.length - 1))];
-    const u0 = pick(us, 0.04);
-    const u1 = pick(us, 0.96);
-    const top = pick(phis, 0.02);
-    const radius = far(bulge[side] || [], c) + SHELL.gap;
-    const U = 24;
-    const V = 28;
-    const position = new Float32Array((U + 1) * (V + 1) * 3);
-    const normal = new Float32Array(position.length);
-    const index = [];
-    for (let i = 0, n = 0; i <= U; i++) {
-      const u = u0 + ((u1 - u0) * i) / U;
-      for (let j = 0; j <= V; j++, n += 3) {
-        const phi = top - SHELL.reach + ((SHELL.reach + SHELL.under) * j) / V;
-        for (let k = 0; k < 3; k++) {
-          const dir = Math.sin(u) * a[k] + Math.cos(u) * (Math.cos(phi) * f[k] + Math.sin(phi) * d[k]);
-          normal[n + k] = dir;
-          position[n + k] = c[k] + dir * radius;
-        }
-        if (i < U && j < V) {
-          const p0 = i * (V + 1) + j;
-          const p1 = p0 + V + 1;
-          // En este orden la cara de fuera es la frontal: al revés, three da la
-          // vuelta a la normal y la piel salía a contraluz, lila.
-          index.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1);
+    // Cada vértice en las coordenadas del párpado: a lo ancho, en el sentido
+    // del cierre y su distancia al centro del ojo.
+    const polarOf = mesh => {
+      const at = mesh.geometry.attributes.position.array;
+      const list = [];
+      for (let j = 0; j < at.length; j += 3) {
+        const r = [at[j] - c[0], at[j + 1] - c[1], at[j + 2] - c[2]];
+        const len = Math.hypot(...r) || 1;
+        list.push([
+          Math.asin((r[0] * a[0] + r[1] * a[1] + r[2] * a[2]) / len),
+          Math.atan2(r[0] * d[0] + r[1] * d[1] + r[2] * d[2], r[0] * f[0] + r[1] * f[1] + r[2] * f[2]),
+          len,
+        ]);
+      }
+      return list;
+    };
+    const lash = polarOf(lid.lash);
+    const open = lash.reduce((sum, v) => sum + v[1], 0) / lash.length;
+    const radius = far(bulge[side] || [], c) + LID.gap;
+    // Un casquete: de `back` a `edge` en el sentido del cierre, con el radio
+    // que diga `r` según lo lejos que se esté del borde, y un labio en el
+    // borde que se vuelve hacia el ojo para que no se vea hueco.
+    const sector = (edge, back, r) => {
+      const W = 40;
+      const V = 28;
+      const R = V + 2;
+      const position = new Float32Array((W + 1) * R * 3);
+      const index = [];
+      for (let w = 0, n = 0; w <= W; w++) {
+        const u = -LID.half + (2 * LID.half * w) / W;
+        const from = back(u);
+        for (let j = 0; j < R; j++, n += 3) {
+          const phi = j > V ? edge : from + ((edge - from) * j) / V;
+          const rad = j > V ? radius : r(Math.abs(phi - edge));
+          for (let k = 0; k < 3; k++) {
+            position[n + k] = c[k] + (Math.sin(u) * a[k] + Math.cos(u) * (Math.cos(phi) * f[k] + Math.sin(phi) * d[k])) * rad;
+          }
+          if (w < W && j < R - 1) {
+            const p0 = w * R + j;
+            const p1 = p0 + R;
+            // La cara de fuera tiene que ser la frontal: al revés, three da la
+            // vuelta a la normal y la piel salía a contraluz, lila.
+            if (from < edge) index.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1);
+            else index.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1);
+          }
         }
       }
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(position, 3));
-    g.setAttribute('normal', new T.BufferAttribute(normal, 3));
-    g.setIndex(index);
-    const shell = new T.Mesh(g, lid.skin.material);
-    shell.castShadow = shell.receiveShadow = true;
-    lid.inner.add(shell);
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.BufferAttribute(position, 3));
+      g.setIndex(index);
+      g.computeVertexNormals();
+      return g;
+    };
+    const fall = (high, [near, away]) => far => {
+      const t = clamp((far - near) / (away - near), 0, 1);
+      return radius + (high - radius) * (1 - t * t * (3 - 2 * t));
+    };
+    const add = (group, geometry, material) => {
+      const mesh = new T.Mesh(geometry, material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      group.inner.add(mesh);
+    };
+    const skin = lid.skin.material;
+    lid.skin.visible = lid.lash.visible = false;
+    // El de arriba, y sobre su borde las pestañas, que se afinan hacia los
+    // lagrimales.
+    add(lid, sector(open, () => open - LID.reach, fall(radius + LID.thick, LID.fade)), skin);
+    add(
+      lid,
+      sector(open + 0.012, u => open - LID.lash * Math.sqrt(Math.max(0.04, 1 - (u / LID.half) ** 2)), () => radius + LID.thick + LID.out),
+      lid.lash.material,
+    );
+    // El de abajo, en su propia bisagra sobre el mismo eje. En reposo su borde
+    // está donde llega el de arriba al parpadear: en el borde de la cuenca.
+    const low = (groups['low' + side] = hinge(c));
+    low.side = side;
+    low.axis = lid.axis;
+    const rest = open + FACE.blink + LID.low.rest;
+    add(low, sector(rest, () => rest + LID.low.reach, fall(radius + LID.low.thick, LID.low.fade)), skin);
+    lows.push(low);
   }
-  return { pose, neck, eyes, lids, brows };
+  return { pose, neck, eyes, lids, lows, brows };
 }
 
 // La trama de la portada. `pitch` es la distancia entre puntos (px) y `turn` el
@@ -681,7 +753,7 @@ async function start() {
   // El azul de la página rebota desde abajo, como si la cabeza estuviera en él.
   scene.add(new T.HemisphereLight(0xffffff, 0x1e3aff, LIGHT.bounce));
 
-  const { pose, neck, eyes, lids, brows } = build(T, file, envMap);
+  const { pose, neck, eyes, lids, lows, brows } = build(T, file, envMap);
   scene.add(pose);
   const depth = pose.position.z;
 
@@ -692,8 +764,8 @@ async function start() {
   // `gaze` es adónde miran los ojos, medido desde la cámara: en reposo, a
   // quien mira la página. `lid` y `brow` son la expresión: 0 es la del modelo.
   // `mood` es la expresión del momento (ver MOOD) y se suma a todo lo demás.
-  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, tip: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, cross: 0, bow: 0, sway: 0, lean: 0, lx: 0, ly: 0, push: 0 };
-  const want = { yaw: 0, pitch: 0, drag: 0, tip: 0, lid: 0, brow: 0, skew: 0, nod: 0, tilt: 0, bow: 0, sway: 0, lean: 0, lx: 0, ly: 0, push: 0 };
+  const now = { yaw: 0, pitch: 0, ex: 0, ey: 0, drag: 0, tip: 0, lid: 0, low: 0, brow: 0, skew: 0, nod: 0, tilt: 0, cross: 0, bow: 0, sway: 0, lean: 0, lx: 0, ly: 0, push: 0 };
+  const want = { yaw: 0, pitch: 0, drag: 0, tip: 0, lid: 0, low: 0, brow: 0, skew: 0, nod: 0, tilt: 0, bow: 0, sway: 0, lean: 0, lx: 0, ly: 0, push: 0 };
   // La velocidad del giro a mano (rad/s) en cada eje: con ella sigue girando
   // al soltarla. `coasting` es ese rato, antes de que el muelle la recoja.
   const spin = { x: 0, y: 0 };
@@ -710,6 +782,12 @@ async function start() {
   const base = { lid: 0, brow: 0 };
   let mood = MOOD.neutral;
   let asleep = false;
+  // Hay texto seleccionado en la página: la cara neutra pasa a ser la
+  // concentrada. Las demás expresiones mandan mientras duran y vuelven a ella.
+  let reading = false;
+  // La cara del botón de la portada sobre el que está el puntero o el foco
+  // (ver `AIM`), o `null`. Va antes que la concentrada.
+  let aim = null;
   const gaze = { x: 0, y: 0 };
   let dragging = false;
   // Pulsada y quieta: desde cuándo (ms), o -1 si no lo está.
@@ -734,14 +812,16 @@ async function start() {
     const k = 1 - Math.exp(-dt * 7);
     const ke = 1 - Math.exp(-dt * 14);
     let moving = dragging;
-    want.lid = base.lid + mood.lid;
-    want.brow = clamp(base.brow + mood.brow + idle.brow, -1, 1);
+    const face = mood !== MOOD.neutral ? mood : aim || (reading ? MOOD.focused : mood);
+    want.lid = base.lid + face.lid;
+    want.brow = clamp(base.brow + face.brow + idle.brow, -1, 1);
     want.sway = idle.sway;
     want.lean = idle.lean;
-    want.skew = mood.skew;
-    want.nod = mood.nod;
-    want.tilt = mood.tilt;
-    for (const key of ['yaw', 'pitch', 'lid', 'brow', 'skew', 'nod', 'tilt', 'bow', 'sway', 'lean', 'lx', 'ly', 'push']) {
+    want.skew = face.skew;
+    want.nod = face.nod;
+    want.tilt = face.tilt;
+    want.low = face.low;
+    for (const key of ['yaw', 'pitch', 'lid', 'low', 'brow', 'skew', 'nod', 'tilt', 'bow', 'sway', 'lean', 'lx', 'ly', 'push']) {
       const d = want[key] - now[key];
       now[key] += d * k;
       if (Math.abs(d) > 0.0006) moving = true;
@@ -845,7 +925,7 @@ async function start() {
       }
     }
 
-    want.push = asleep ? 0 : (over ? PUSH.near : 0) + now.cross * PUSH.press;
+    want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + now.cross * PUSH.press;
     pose.position.z = depth + now.push + backIn;
     const [kx, ky, kz] = key.userData.at;
     key.position.set(kx + now.lx * LAMP.x, ky - now.ly * LAMP.y, kz);
@@ -856,6 +936,12 @@ async function start() {
       e.outer.rotation.set(now.ey + now.cross * CROSS.down, side - e.out * now.cross * CROSS.turn, 0);
     }
     for (const l of lids) l.outer.quaternion.setFromAxisAngle(l.axis, l.side === 'R' ? angle + (FACE.blink - angle) * winked : angle);
+    // El de abajo sube con la expresión, un poco en cada parpadeo y más en el
+    // ojo que guiña. Con la mirada baja se retira, para no tapar la pupila.
+    for (const l of lows) {
+      const up = Math.max(0, now.low - Math.max(0, now.ey) * 0.5) + LID.low.blink * shut + (l.side === 'R' ? LID.low.wink * winked : 0);
+      l.outer.quaternion.setFromAxisAngle(l.axis, -up);
+    }
     for (const b of brows) {
       const lift = clamp(now.brow + b.out * now.skew, -1, 1);
       const up = lift * FACE.brow;
@@ -984,8 +1070,8 @@ async function start() {
   const twitch = () => {
     if (asleep || !visible) return;
     if (!dragging && !gesture) {
-      // Adormilada solo parpadea.
-      const list = mood === MOOD.drowsy ? fidgets.slice(0, 2) : mood === MOOD.neutral ? fidgets : [];
+      // Adormilada o concentrada solo parpadea.
+      const list = mood === MOOD.drowsy || reading || aim ? fidgets.slice(0, 2) : mood === MOOD.neutral ? fidgets : [];
       if (list.length) {
         still();
         list[Math.floor(Math.random() * list.length)]();
@@ -1064,29 +1150,82 @@ async function start() {
   window.addEventListener('pointermove', look, { passive: true });
   document.documentElement.addEventListener('pointerleave', rest, { passive: true });
 
-  // El botón de la portada: al llegar a él —con el puntero o con el teclado—
-  // lo mira, levanta las cejas y asiente una vez. Es el único gesto que señala
-  // hacia el trabajo; no se repite hasta pasados unos segundos.
-  const cta = stage.closest('.org-cover')?.querySelector('.atom-cta');
-  let approved = -1e9;
-  const approve = () => {
-    const t = performance.now();
-    if (dragging || asleep || t - approved < 4000) return;
-    approved = t;
-    feel('keen', 900);
-    act('nod');
-  };
-  if (cta) {
-    cta.addEventListener('pointerenter', approve, { passive: true });
-    cta.addEventListener('focus', () => {
-      if (!cta.matches(':focus-visible')) return;
+  // Los botones de la portada: cada uno tiene su cara, que dura mientras el
+  // puntero o el foco están en él, y un gesto que se hace una vez al llegar y
+  // no se repite hasta pasados unos segundos. «Selected work» es el único que
+  // señala hacia el trabajo: cejas arriba y asiente. «About me» va de ella:
+  // cómplice, guiña un ojo.
+  const AIM = [
+    { el: '.atom-cta', face: MOOD.keen, once: () => act('nod') },
+    {
+      el: '.atom-text-link',
+      face: MOOD.coy,
+      once: () => {
+        winkAt = performance.now();
+        wake();
+      },
+    },
+  ];
+  const actions = stage.closest('.org-cover')?.querySelector('.org-cover__actions');
+  for (const { el, face, once } of AIM) {
+    const button = actions?.querySelector(el);
+    if (!button) continue;
+    let done = -1e9;
+    const enter = () => {
+      if (dragging) return;
+      aim = face;
+      const t = performance.now();
+      // Dormida, primero el respingo de despertarse; la cara llega después.
+      if (!asleep && t - done > 4000) {
+        done = t;
+        once();
+      }
+      wake();
+    };
+    const leave = () => {
+      if (aim !== face) return;
+      aim = null;
+      wake();
+    };
+    button.addEventListener('pointerenter', enter, { passive: true });
+    button.addEventListener('pointerleave', leave, { passive: true });
+    button.addEventListener('focus', () => {
+      if (!button.matches(':focus-visible')) return;
       stir();
-      const r = cta.getBoundingClientRect();
+      const r = button.getBoundingClientRect();
       look({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
-      approve();
+      enter();
     });
-    cta.addEventListener('blur', rest);
+    button.addEventListener('blur', () => {
+      leave();
+      rest();
+    });
   }
+
+  // Selección de texto: mientras la haya, se concentra (ver MOOD.focused) y
+  // mira al extremo que se mueve, el que lleva el puntero o el teclado. Al
+  // deshacerse, parpadea y vuelve a la cara de antes.
+  const select = () => {
+    const sel = document.getSelection();
+    const on = !!sel && !sel.isCollapsed && sel.rangeCount > 0 && sel.toString().trim() !== '';
+    if (on) {
+      let r = null;
+      try {
+        const tip = document.createRange();
+        tip.setStart(sel.focusNode, sel.focusOffset);
+        r = tip.getBoundingClientRect();
+        if (!r.width && !r.height && !r.top && !r.left) r = sel.getRangeAt(0).getBoundingClientRect();
+      } catch {}
+      if (on !== reading) stir();
+      if (r && (r.width || r.height || r.top || r.left) && !asleep) look({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+    }
+    if (on === reading) return;
+    reading = on;
+    if (!on) blink();
+    wake();
+  };
+  document.addEventListener('selectionchange', select, { passive: true });
+  select();
 
   // Al volver a la pestaña, tras un rato fuera, saluda: cejas arriba y un
   // parpadeo. Dormida ya se lleva el respingo de despertarse.
@@ -1265,6 +1404,9 @@ async function start() {
   // render—: si no, el primer fotograma los pintaba de frente y resbalaban a
   // su sitio a la vista, en pleno relevo.
   now.ex = clamp(-REST_YAW * 0.85, -LIMIT.eye[0], LIMIT.eye[0]);
+  // Y los párpados, en la cara de reposo, que es la de la imagen fija.
+  now.lid = MOOD.neutral.lid;
+  now.low = MOOD.neutral.low;
   last = performance.now();
   draw(last);
   // Un fotograma pintado antes de enseñarla: el relevo con la imagen no
