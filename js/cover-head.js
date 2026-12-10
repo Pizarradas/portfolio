@@ -24,9 +24,28 @@
  *   - Si la mantienen pulsada sin girarla, bizquea hacia la nariz. Con doble
  *     clic guiña un ojo; harta de que la pinchen, niega con la cabeza.
  *   - Cada botón de la portada tiene su cara, mientras el puntero o el foco
- *     están en él: ante «Selected work» levanta las cejas y asiente; ante
- *     «About me», que va de ella, ladea la cabeza, sube una ceja y guiña un
- *     ojo. Al hacer scroll agacha la cabeza hacia donde va la página.
+ *     están en él, y las dos son a cámara: deja de seguir al puntero y mira a
+ *     quien va a pulsar. Ante «Selected work», irónica: de medio lado, los
+ *     párpados a media asta, una ceja muy arriba y los ojos en blanco, de
+ *     hastío, con toda la cabeza: aprieta los párpados, hace el arco entero
+ *     echándose atrás y acaba en un suspiro.
+ *     Ante «About me», que va de ella, picantona: de frente, la barbilla
+ *     baja, mirando desde debajo de las cejas, que suben dos veces seguidas,
+ *     y un guiño. Al hacer scroll agacha la cabeza hacia donde va la página.
+ *   - Si el puntero se queda quieto en un punto, se queda mirándolo sin
+ *     pestañear y los ojos se le van poniendo rojos: los abre más, frunce el
+ *     ceño, se arrima y le tiemblan. Cuando no puede más los aprieta con
+ *     fuerza, parpadea deprisa, sacude la cabeza y se le pasa. Mover el
+ *     puntero antes también se lo quita, con un parpadeo.
+ *   - Los enlaces de la cabecera tienen cada uno un microgesto, sin dejar de
+ *     mirar al puntero: reconoce su nombre en el logotipo, asiente ante
+ *     «Work», se ladea ante «About», se arrima atenta ante «Contact», se
+ *     pone seria y se recoloca las gafas ante el CV, y ladea la cabeza,
+ *     curiosa, ante el cambio de idioma.
+ *   - Ante el botón que abre LAIYA, recelosa: lo mira con los ojos
+ *     entornados y una ceja arriba, se echa un poco atrás y, una vez, mira de
+ *     reojo a cámara —«¿de verdad se lo vas a preguntar a ella?»— antes de
+ *     volver al botón.
  *   - Reacciona a lo que pasa en la página: en reposo, parte de las miradas
  *     de reojo van al titular; al volver a la pestaña saluda con las cejas; y
  *     al abrirse LAIYA mira al orbe, escéptica, y vuelve al frente al cerrarse.
@@ -112,7 +131,7 @@ const LID = {
   fade: [1.7, 2.1],
   lash: 0.075,
   out: 0.008,
-  low: { thick: 0.014, reach: 1.1, fade: [0.6, 1], rest: 0, blink: 0.12, wink: 0.22 },
+  low: { thick: 0.014, reach: 1.1, fade: [0.6, 1], rest: 0, blink: 0.12, wink: 0.32 },
 };
 // Bizqueo: al mantenerla pulsada sin girarla, los ojos se van hacia el puente
 // de la nariz. `after` y `time` son la espera y lo que tarda en bizquear del
@@ -152,13 +171,57 @@ const MOOD = {
   wink: { lid: 0, low: 0.1, brow: 0.2, skew: 0.5, nod: 0, tilt: 0.07, pace: 1.1, stretch: 0.01 },
   drowsy: { lid: 0.5, low: 0.08, brow: -0.2, skew: 0, nod: 0.1, tilt: 0.04, pace: 0.45, stretch: -0.02 },
   asleep: { lid: 1.42, low: 0.1, brow: -0.3, skew: 0, nod: 0.3, tilt: 0.13, pace: 0.35, stretch: -0.045 },
-  // Cómplice, ante el enlace que habla de ella: una ceja arriba y la cabeza
-  // ladeada.
-  coy: { lid: 0.06, low: 0.14, brow: 0.3, skew: 0.65, nod: -0.03, tilt: 0.09, pace: 0.9, stretch: 0.01 },
+  // Picantona, ante el enlace que habla de ella: la barbilla baja y la mirada
+  // desde debajo de las cejas, los párpados entornados, una ceja arriba y la
+  // cabeza ladeada.
+  coy: { stare: true, lid: 0.24, low: 0.2, brow: 0.3, skew: 0.6, nod: 0.07, tilt: 0.1, pace: 0.9, stretch: 0.01 },
+  // Irónica, ante el botón del trabajo: párpados a media asta, una ceja muy
+  // arriba —la otra que con la picantona— y la cabeza ladeada al otro lado.
+  wry: { stare: true, lid: 0.3, low: 0.08, brow: 0.05, skew: -0.9, nod: -0.02, tilt: -0.07, pace: 0.8, stretch: 0 },
+  // Recelosa, ante el botón de LAIYA: los ojos entornados desde abajo, el ceño
+  // algo fruncido con una ceja arriba y la cabeza ladeada, apartándose.
+  wary: { lid: 0.2, low: 0.32, brow: -0.2, skew: 0.75, nod: 0.03, tilt: -0.06, pace: 0.8, stretch: -0.01 },
   // Concentrada en lo que selecciona quien lee: párpados entornados, ceño
   // fruncido y la barbilla algo baja.
   focused: { lid: 0.4, low: 0.3, brow: -0.55, skew: 0, nod: 0.05, tilt: 0.03, pace: 0.7, stretch: -0.015 },
 };
+// Microexpresiones, ante los enlaces de la cabecera: la cara neutra con un
+// matiz, poco, para que se note sin llamar la atención. `near` es lo que se
+// acerca a la cámara (unidades). `ease` rebaja lo que suben las cejas por
+// mirar arriba: la cabecera está arriba del todo, las cejas ya estaban en su
+// tope y no quedaba sitio para que cada enlace las moviera a su manera.
+const EASE = 0.45;
+const MICRO = {
+  // Su nombre: lo reconoce. Barbilla arriba y cejas un poco altas.
+  name: { ...MOOD.neutral, ease: EASE, lid: 0.08, brow: 0.22, nod: -0.035 },
+  // El trabajo: interés. Ojos algo más abiertos y cejas arriba.
+  work: { ...MOOD.neutral, ease: EASE, lid: 0.04, low: 0.02, brow: 0.32, pace: 1.2, stretch: 0.012 },
+  // Sobre ella: un punto de pudor. Ladeada, una ceja arriba y los párpados
+  // algo caídos.
+  about: { ...MOOD.neutral, ease: EASE, lid: 0.17, low: 0.1, brow: 0.08, skew: 0.42, tilt: 0.06, pace: 0.9 },
+  // Contacto: atenta. Se arrima con los ojos abiertos y las cejas arriba.
+  contact: { ...MOOD.neutral, ease: EASE, lid: 0.02, low: 0, brow: 0.45, nod: -0.02, pace: 1.3, stretch: 0.015, near: 0.22 },
+  // El CV: formal. Se yergue, barbilla arriba y el ceño un punto serio.
+  cv: { ...MOOD.neutral, ease: EASE, lid: 0.1, low: 0.08, brow: -0.16, nod: -0.045, stretch: 0.025 },
+  // El idioma: curiosa. La cabeza ladeada al otro lado y la otra ceja arriba.
+  lang: { ...MOOD.neutral, ease: EASE, lid: 0.1, brow: 0.1, skew: -0.4, tilt: -0.075 },
+};
+// La mirada fija. Con el puntero quieto en la página se queda mirándolo y deja
+// de pestañear. A los `after` segundos empiezan a enrojecérsele los ojos y a
+// los `full` están rojos del todo (`tint`: el color por el que se multiplica
+// el blanco del ojo). Mientras, el esfuerzo: abre más los párpados (`wide`),
+// sube los de abajo (`low`), frunce el ceño (`brow`), se arrima al punto
+// (`near`, unidades) y los ojos le tiemblan (`shake`, radianes, a `rate`
+// rad/s). A los `relief` segundos no puede más (ver SQUEEZE). `clear` es lo
+// deprisa que se le pasa el rojo (1/s).
+const STARE = { after: 5, full: 16.5, relief: 17.2, tint: [1, 0.27, 0.25], wide: -0.07, low: 0.14, brow: -0.4, near: 0.28, shake: 0.014, rate: 42, clear: 2.2 };
+// El alivio, cuando ya no aguanta sin pestañear: primero abre los ojos del
+// todo (`lead`, parte del tiempo: el impulso), luego los aprieta y aguanta
+// (hasta `hold`) y los suelta. Apretar baja las cejas (`brow`), sube el
+// párpado de abajo (`low`), agacha la cabeza (`dip`) y la encoge (`squash`).
+// Después, dos parpadeos rápidos y una sacudida pequeña (`shake`, parte del
+// gesto de negar).
+const SQUEEZE = { time: 1.1, lead: 0.14, hold: 0.7, brow: 0.7, low: 0.3, dip: 0.07, squash: 0.06, shake: 0.35 };
 // Segundos sin que nadie haga nada: primero se le caen los párpados, luego
 // se duerme.
 const IDLE = { drowsy: 20, asleep: 30 };
@@ -210,16 +273,50 @@ const SAY = {
 };
 // Gestos: un movimiento que se hace una vez y termina. `time` en segundos,
 // `size` en radianes. Asentir es bajar y volver; negar, tres vaivenes que se
-// apagan; el guiño cierra un ojo y lo aguanta un instante. Todos se anuncian:
-// `lead` es la parte del tiempo que se va en coger impulso hacia el lado
-// contrario y `back`, cuánto (parte de `size`; en el guiño, de lo que cierra
-// el párpado: antes de cerrarse, el ojo se abre). `squash` es lo que se
-// aplasta la cabeza al asentir; `turn` y `near`, lo que se vuelve y se acerca
-// a la cámara para guiñar, que es a quien va el guiño.
+// apagan. Los dos se anuncian: `lead` es la parte del tiempo que se va en
+// coger impulso hacia el lado contrario y `back`, cuánto (parte de `size`).
+// `squash` es lo que se aplasta la cabeza al asentir.
+//
+// El guiño no es un parpadeo de un solo ojo, que se leía como un tic: lo hace
+// media cara. El ojo cierra sin prisa (`close`, parte del tiempo), aguanta
+// cerrado (hasta `hold`) y abre más despacio todavía. Mientras, la ceja de
+// ese lado baja (`brow`), el párpado de abajo sube (LID.low.wink), el otro
+// ojo se entorna un poco (`squint`, radianes), la cabeza se ladea hacia el
+// ojo que guiña (`tilt`), baja la barbilla (`dip`), se encoge un poco
+// (`squash`) y se vuelve y se acerca a la cámara (`turn`, `near`), que es a
+// quien va el guiño. `after` es la pausa (ms) entre las cejas y el guiño,
+// cuando van seguidos: sin ella los dos gestos se pisaban.
+//
+// Los ojos en blanco (`roll`), en tres tiempos y a lo grande. Primero el
+// impulso (`lead`, parte del tiempo): aprieta los párpados (`shut`, de 0 a 1),
+// baja la barbilla (`dip`) y se encoge (`squash`). Luego la vuelta: la mirada
+// sube por un lado, pasa por arriba, donde se demora (`linger`: 1 no se
+// demora; más, más), y baja por el otro (`side` y `up`, radianes), con los
+// párpados donde están, así que el iris se esconde debajo. La cabeza hace el
+// mismo arco detrás de los ojos: se echa atrás (`head`), va de un lado al
+// otro (`sway`) ladeándose (`tilt`), se aleja (`back`, unidades) y se estira
+// (`stretch`), y las cejas suben (`brow`). Al acabar, el suspiro (`sigh`):
+// la cabeza cae de golpe y se recoge (rad/s y estiramiento/s), con un
+// parpadeo lento.
 const GESTURE = {
   nod: { time: 0.72, size: 0.14, lead: 0.24, back: 0.32, squash: 0.3 },
   shake: { time: 1.05, size: 0.18, lead: 0.14, back: 0.4 },
-  wink: { time: 0.62, lead: 0.2, back: 0.12, turn: 0.07, near: 0.18 },
+  wink: { time: 1, close: 0.2, hold: 0.52, brow: 0.55, squint: 0.1, tilt: 0.05, turn: 0.07, near: 0.18, dip: 0.045, squash: 0.03, after: 160 },
+  roll: { time: 1.75, lead: 0.17, shut: 0.75, dip: 0.07, squash: 0.05, linger: 1.7, side: 0.3, up: 0.44, head: 0.15, sway: 0.1, tilt: 0.075, back: 0.3, stretch: 0.06, brow: 0.65, sigh: [1.5, 0.9] },
+  // La mirada de reojo a cámara: los ojos dejan lo que miran, van a quien
+  // mira la página, aguantan y vuelven. `after` es lo que espera (ms), `go` y
+  // `hold` la parte del tiempo en que llegan y hasta la que aguantan, y `brow`
+  // lo que suben las cejas mientras.
+  glance: { after: 500, time: 1.3, go: 0.18, hold: 0.7, brow: 0.35 },
+  // Las cejas, arriba dos veces seguidas, y no iguales, que quedaba mecánico:
+  // un toque corto y luego uno más alto y más largo (`size`, de -1 a 1;
+  // `split` es la parte del tiempo que se lleva el primero). Una ceja va un
+  // poco por detrás de la otra (`lag`, parte del tiempo). La cabeza sube con
+  // ellas (`lift`, radianes) y se estira (`stretch`). `after` es lo que espera
+  // a que la cabeza llegue (ms). Antes de todo coge impulso (`wind`): se va
+  // hacia el lado contrario, hacia atrás y se encoge (rad/s, unidades/s y
+  // estiramiento/s), y de ahí sale hacia la cámara.
+  flick: { after: 320, time: 0.85, size: [0.45, 0.95], split: 0.4, lag: 0.09, lift: 0.045, stretch: 0.045, wind: [1.5, 3.5, 0.6] },
 };
 // Cómo se mueve: los principios de la animación clásica, donde tienen sitio.
 //
@@ -277,8 +374,9 @@ const REACT = { read: { odds: 0.5, hold: 1.6 }, back: 3000, orb: { x: 0.5, y: 0.
 const LAMP = { x: 9, y: 5 };
 // `PUSH`: cuánto se acerca a la cámara (unidades; la cámara está a 14,5) con
 // el puntero encima y al mantenerla pulsada, mientras bizquea.
-// `read`: lo que se acerca mientras hay texto seleccionado.
-const PUSH = { near: 0.3, press: 1.3, read: 0.22 };
+// `read`: lo que se acerca mientras hay texto seleccionado. `wary`: lo que se
+// echa atrás ante el botón de LAIYA. `coy`: lo que se arrima, picantona.
+const PUSH = { near: 0.3, press: 1.3, read: 0.22, wary: -0.4, coy: 0.32 };
 // `SPIN`: el arrastre. `px` son los píxeles por radián a los lados y en
 // vertical y `tip` el tope de la inclinación. Al soltarla sigue girando con
 // la velocidad que llevaba (`max`, rad/s) y se frena (`drag`); por debajo de
@@ -542,7 +640,7 @@ function build(T, file, envMap) {
     add(low, sector(rest, () => rest + LID.low.reach, fall(radius + LID.low.thick, LID.low.fade)), skin);
     lows.push(low);
   }
-  return { pose, neck, eyes, lids, lows, brows, specs, tuft };
+  return { pose, neck, eyes, lids, lows, brows, specs, tuft, sclera: materials.eyeball };
 }
 
 // La trama de la portada. `pitch` es la distancia entre puntos (px) y `turn` el
@@ -815,7 +913,8 @@ async function start() {
   // El azul de la página rebota desde abajo, como si la cabeza estuviera en él.
   scene.add(new T.HemisphereLight(0xffffff, 0x1e3aff, LIGHT.bounce));
 
-  const { pose, neck, eyes, lids, lows, brows, specs, tuft } = build(T, file, envMap);
+  const { pose, neck, eyes, lids, lows, brows, specs, tuft, sclera } = build(T, file, envMap);
+  const white = sclera ? sclera.color.clone() : null;
   scene.add(pose);
   const depth = pose.position.z;
 
@@ -882,6 +981,17 @@ async function start() {
   // El gesto en curso: cuál y desde cuándo (ms).
   let gesture = null;
   let winkAt = -1;
+  let flickAt = -1;
+  let flickSize = 1;
+  let rollAt = -1;
+  // La mirada fija (ver STARE): desde cuándo está quieto el puntero (ms), lo
+  // rojos que tiene los ojos (de 0 a 1), si ya se alivió y desde cuándo
+  // aprieta los párpados (ms, o -1).
+  let stillAt = performance.now();
+  let red = 0;
+  let relieved = false;
+  let squeezeAt = -1;
+  let glanceAt = -1;
 
   const draw = t => {
     frame = 0;
@@ -892,14 +1002,39 @@ async function start() {
     // El ritmo de la cara manda en todo lo que no son los ojos.
     const k = 1 - Math.exp(-dt * 7 * face.pace);
     const ke = 1 - Math.exp(-dt * 14);
-    want.lid = base.lid + face.lid;
-    want.brow = clamp(base.brow + face.brow + idle.brow, -1, 1);
+    // La mirada fija: el rojo sube con el tiempo que lleva sin pestañear y se
+    // va, más deprisa, en cuanto pestañea o deja de mirar.
+    const staring = roused && !away && !asleep && !dragging && !relieved;
+    const sore = staring ? clamp(((t - stillAt) / 1000 - STARE.after) / (STARE.full - STARE.after), 0, 1) : 0;
+    const aim2 = sore * sore * (3 - 2 * sore);
+    if (aim2 > red) red = aim2;
+    else red += (aim2 - red) * (1 - Math.exp(-dt * STARE.clear));
+    if (red < 0.002 && aim2 === 0) red = 0;
+    else moving = true;
+    if (white) sclera.color.setRGB(white.r * (1 + (STARE.tint[0] - 1) * red), white.g * (1 + (STARE.tint[1] - 1) * red), white.b * (1 + (STARE.tint[2] - 1) * red));
+    // Aprieta los párpados (ver SQUEEZE): `pried` es el impulso, abrirlos del
+    // todo; `squeezed`, apretarlos.
+    let pried = 0;
+    let squeezed = 0;
+    if (squeezeAt >= 0) {
+      const p = (t - squeezeAt) / 1000 / SQUEEZE.time;
+      if (p >= 1) squeezeAt = -1;
+      else {
+        const { lead, hold } = SQUEEZE;
+        const ease = x => x * x * (3 - 2 * x);
+        if (p < lead) pried = Math.sin((Math.PI * p) / lead);
+        else squeezed = p < lead + 0.1 ? ease((p - lead) / 0.1) : p < hold ? 1 : 1 - ease((p - hold) / (1 - hold));
+        moving = true;
+      }
+    }
+    want.lid = base.lid + face.lid + STARE.wide * red;
+    want.brow = clamp(base.brow * (face.ease ?? 1) + face.brow + idle.brow + STARE.brow * red, -1, 1);
     want.sway = idle.sway;
     want.lean = idle.lean;
     want.skew = face.skew;
     want.nod = face.nod;
     want.tilt = face.tilt;
-    want.low = face.low;
+    want.low = face.low + STARE.low * red;
     for (const key of ['yaw', 'pitch', 'lid', 'low', 'brow', 'skew', 'nod', 'tilt', 'bow', 'sway', 'lean', 'lx', 'ly', 'push', 'squash']) {
       const d = want[key] - now[key];
       const spring = springs[SPRUNG[key]];
@@ -944,8 +1079,22 @@ async function start() {
     // Los ojos ponen lo que le falta a la cabeza para llegar a la mirada, hasta
     // donde dan de sí.
     // Mientras se la gira a mano mira al frente: la mirada no persigue nada.
-    const ex = loose || asleep ? 0 : clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]) + idle.gx;
-    const ey = loose || asleep ? 0 : clamp(gaze.y - now.pitch + now.bow * (BOW.eyes / BOW.head), -LIMIT.eye[1], LIMIT.eye[1]) + idle.gy;
+    let ex = loose || asleep ? 0 : clamp((gaze.x - (REST_YAW + now.yaw + now.drag)) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]) + idle.gx;
+    let ey = loose || asleep ? 0 : clamp(gaze.y - now.pitch + now.bow * (BOW.eyes / BOW.head), -LIMIT.eye[1], LIMIT.eye[1]) + idle.gy;
+    // La mirada de reojo a cámara (ver GESTURE.glance).
+    let glanced = 0;
+    if (glanceAt >= 0 && t >= glanceAt) {
+      const p = (t - glanceAt) / 1000 / GESTURE.glance.time;
+      if (p >= 1 || loose || asleep) glanceAt = -1;
+      else {
+        const { go, hold } = GESTURE.glance;
+        const x = p < go ? p / go : p < hold ? 1 : 1 - (p - hold) / (1 - hold);
+        glanced = x * x * (3 - 2 * x);
+        ex += (clamp(-(REST_YAW + now.yaw + now.drag) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]) - ex) * glanced;
+        ey += (clamp(-now.pitch, -LIMIT.eye[1], LIMIT.eye[1]) - ey) * glanced;
+        moving = true;
+      }
+    } else if (glanceAt >= 0) moving = true;
     if (Math.abs(ex - now.ex) + Math.abs(ey - now.ey) > 0.0006) moving = true;
     now.ex += (ex - now.ex) * ke;
     now.ey += (ey - now.ey) * ke;
@@ -965,6 +1114,29 @@ async function start() {
     now.cross += (cross - now.cross) * (heldAt >= 0 ? 1 : k);
     if (heldAt >= 0 && held > 0.25 && mood === MOOD.startled) feel('squint');
 
+    // Los ojos en blanco (ver GESTURE.roll). `wound` es el impulso, de 0 a 1 y
+    // vuelve; `rolled`, la vuelta, igual; `round` va de un lado al otro
+    // pasando por cero arriba del todo.
+    let wound = 0;
+    let rolled = 0;
+    let round = 0;
+    if (rollAt >= 0) {
+      const { time, lead, linger } = GESTURE.roll;
+      const p = (t - rollAt) / 1000 / time;
+      if (p >= 1) rollAt = -1;
+      else {
+        if (p < lead) wound = Math.sin((Math.PI * p) / lead) ** 2;
+        else {
+          // Sale deprisa, se demora arriba y baja deprisa.
+          const x = (2 * (p - lead)) / (1 - lead) - 1;
+          const q = 0.5 + 0.5 * Math.sign(x) * Math.abs(x) ** linger;
+          rolled = Math.sin(Math.PI * q);
+          round = -Math.sin(2 * Math.PI * q);
+        }
+        moving = true;
+      }
+    }
+
     let shut = 0;
     if (blinkAt >= 0) {
       const p = (t - blinkAt) / 1000 / FACE.blinkTime;
@@ -978,16 +1150,33 @@ async function start() {
     // El párpado acompaña a la mirada: baja al mirar abajo. Hacia arriba casi
     // no sube: se metía bajo la ceja y se llevaba las pestañas con él.
     const lid = now.lid + now.ey * (now.ey > 0 ? 0.7 : 0.15);
-    const angle = lid + (FACE.blink - lid) * shut;
-    // El guiño: un solo ojo —el más cercano a la cámara en la pose de reposo—,
-    // que cierra rápido, aguanta y abre.
+    const open = lid + (FACE.wide - lid) * pried;
+    const angle = open + (FACE.blink - open) * Math.max(shut, wound * GESTURE.roll.shut, squeezed);
+    // El guiño (ver GESTURE.wink): el ojo más cercano a la cámara en la pose
+    // de reposo cierra, aguanta y abre.
     let winked = 0;
     if (winkAt >= 0) {
       const p = (t - winkAt) / 1000 / GESTURE.wink.time;
       if (p >= 1) winkAt = -1;
       else {
-        const { lead, back } = GESTURE.wink;
-        winked = p < lead ? -back * Math.sin((Math.PI * p) / lead) : Math.min(1, Math.sin((Math.PI * (p - lead)) / (1 - lead)) * 1.6);
+        const { close, hold } = GESTURE.wink;
+        const ease = x => x * x * (3 - 2 * x);
+        winked = p < close ? ease(p / close) : p < hold ? 1 : 1 - ease((p - hold) / (1 - hold));
+        moving = true;
+      }
+    }
+
+    // Las cejas, dos veces arriba.
+    let flicked = 0;
+    let late = 0;
+    if (flickAt >= 0) {
+      const { time, size, split, lag } = GESTURE.flick;
+      const p = (t - flickAt) / 1000 / time;
+      if (p >= 1 + lag) flickAt = -1;
+      else {
+        const bump = x => (x <= 0 || x >= 1 ? 0 : x < split ? Math.sin((Math.PI * x) / split) ** 2 * size[0] : Math.sin((Math.PI * (x - split)) / (1 - split)) ** 2 * size[1]);
+        flicked = bump(p) * flickSize;
+        late = bump(p - lag) * flickSize;
         moving = true;
       }
     }
@@ -999,7 +1188,8 @@ async function start() {
       if (p >= 1) gesture = null;
       else {
         // Primero el impulso, hacia el lado contrario; luego el gesto.
-        const { lead, back, size } = GESTURE[gesture.kind];
+        const { lead, back } = GESTURE[gesture.kind];
+        const size = GESTURE[gesture.kind].size * gesture.scale;
         const q = (p - lead) / (1 - lead);
         if (p < lead) {
           const wind = -back * size * Math.sin((Math.PI * p) / lead);
@@ -1032,10 +1222,10 @@ async function start() {
     }
 
     const wink = Math.max(0, winked);
-    want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + now.cross * PUSH.press + wink * GESTURE.wink.near;
+    want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + (face === MOOD.wary ? PUSH.wary : 0) + (face === MOOD.coy ? PUSH.coy : 0) + (face.near || 0) + STARE.near * red - rolled * GESTURE.roll.back + now.cross * PUSH.press + wink * GESTURE.wink.near;
     pose.position.z = depth + now.push + backIn;
     // Se aplasta al asentir y al girar deprisa, y se estira con la cara.
-    want.squash = face.stretch - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
+    want.squash = face.stretch + pried * 0.03 - squeezed * SQUEEZE.squash + rolled * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
     const tall = 1 + clamp(now.squash, -MOTION.squash.max, MOTION.squash.max);
     const wide = 1 / Math.sqrt(tall);
     neck.scale.set(wide, tall, wide);
@@ -1046,10 +1236,10 @@ async function start() {
     const turning = vel.yaw + vel.sway;
     const dip = Math.min(MOTION.arc.max, Math.abs(turning) * MOTION.arc.dip);
     const roll = clamp(turning * MOTION.arc.roll, -MOTION.arc.max, MOTION.arc.max);
-    const round = whirl * 0.5;
-    const rx = now.pitch + now.nod + now.bow + nodded + now.tip + liftIn + dip + Math.sin(round) * MOTION.daze.head[1] * daze;
-    const ry = now.yaw + now.drag + now.sway + shaken + turnIn - wink * GESTURE.wink.turn + Math.cos(round) * MOTION.daze.head[0] * daze;
-    neck.rotation.set(rx, ry, now.tilt + now.lean + roll);
+    const wobble = whirl * 0.5;
+    const rx = now.pitch + now.nod + now.bow + nodded + now.tip + liftIn + dip + squeezed * SQUEEZE.dip + wound * GESTURE.roll.dip - rolled * GESTURE.roll.head - flicked * GESTURE.flick.lift + wink * GESTURE.wink.dip + Math.sin(wobble) * MOTION.daze.head[1] * daze;
+    const ry = now.yaw + now.drag + now.sway + shaken + turnIn - wink * GESTURE.wink.turn + round * GESTURE.roll.sway + Math.cos(wobble) * MOTION.daze.head[0] * daze;
+    neck.rotation.set(rx, ry, now.tilt + now.lean + roll + wink * GESTURE.wink.tilt + round * GESTURE.roll.tilt);
     // Lo suelto persigue a la cabeza: se retrasa cuando arranca y se pasa
     // cuando para. Solo las aceleraciones: a velocidad constante va con ella.
     // Un salto de más de media vuelta es la cuenta del giro, no un movimiento.
@@ -1075,23 +1265,28 @@ async function start() {
       if (p.part === specs) p.part.outer.rotation.set(qx, qy, 0);
       else p.part.outer.rotation.set(qx, 0, -qy);
     }
+    // Los ojos irritados tiemblan, más cuanto más rojos.
+    const tremor = STARE.shake * red * red;
+    const tx = Math.sin((t / 1000) * STARE.rate) * tremor;
+    const ty = Math.sin((t / 1000) * STARE.rate * 1.37 + 1) * tremor;
     for (const e of eyes) {
-      const side = now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1);
+      const side = now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1) + tx;
       e.outer.rotation.set(
-        now.ey + now.cross * CROSS.down + Math.sin(whirl) * MOTION.daze.eyes[1] * daze,
-        side - e.out * now.cross * CROSS.turn + e.out * Math.cos(whirl) * MOTION.daze.eyes[0] * daze,
+        now.ey + ty + now.cross * CROSS.down - rolled * GESTURE.roll.up + Math.sin(whirl) * MOTION.daze.eyes[1] * daze,
+        side - e.out * now.cross * CROSS.turn + round * GESTURE.roll.side + e.out * Math.cos(whirl) * MOTION.daze.eyes[0] * daze,
         0,
       );
     }
-    for (const l of lids) l.outer.quaternion.setFromAxisAngle(l.axis, l.side === 'R' ? angle + (FACE.blink - angle) * winked : angle);
+    for (const l of lids) l.outer.quaternion.setFromAxisAngle(l.axis, l.side === 'R' ? angle + (FACE.blink - angle) * winked : angle + GESTURE.wink.squint * winked);
     // El de abajo sube con la expresión, un poco en cada parpadeo y más en el
     // ojo que guiña. Con la mirada baja se retira, para no tapar la pupila.
     for (const l of lows) {
-      const up = Math.max(0, now.low - Math.max(0, now.ey) * 0.5) + LID.low.blink * shut + (l.side === 'R' ? LID.low.wink * winked : 0);
+      const up = Math.max(0, now.low - Math.max(0, now.ey) * 0.5) + LID.low.blink * shut + SQUEEZE.low * squeezed + (l.side === 'R' ? LID.low.wink * winked : 0);
       l.outer.quaternion.setFromAxisAngle(l.axis, -up);
     }
     for (const b of brows) {
-      const lift = clamp(now.brow + b.out * now.skew, -1, 1);
+      // La ceja del ojo que guiña baja con él.
+      const lift = clamp(now.brow + (b.out > 0 ? flicked : late) + glanced * GESTURE.glance.brow + rolled * GESTURE.roll.brow + b.out * now.skew - squeezed * SQUEEZE.brow - (b.out < 0 ? winked * GESTURE.wink.brow : 0), -1, 1);
       const up = lift * FACE.brow;
       b.outer.position.set(b.at[0], b.at[1] + up, b.at[2] - up * 0.3);
       b.outer.rotation.z = -b.out * lift * 0.16;
@@ -1121,8 +1316,9 @@ async function start() {
     wake();
   };
 
-  const act = kind => {
-    gesture = { kind, at: performance.now() };
+  // `scale` achica el gesto: los microgestos son los mismos, en pequeño.
+  const act = (kind, scale = 1) => {
+    gesture = { kind, at: performance.now(), scale };
     wake();
   };
 
@@ -1224,7 +1420,9 @@ async function start() {
     if (asleep || !visible) return;
     if (!dragging && !gesture) {
       // Adormilada o concentrada solo parpadea.
-      const list = mood === MOOD.drowsy || reading || aim ? fidgets.slice(0, 2) : mood === MOOD.neutral ? fidgets : [];
+      // Mirando algo fijamente, nada: ni pestañea (ver STARE).
+      const fixedly = roused && !away && !relieved;
+      const list = fixedly ? [] : mood === MOOD.drowsy || reading || aim ? fidgets.slice(0, 2) : mood === MOOD.neutral ? fidgets : [];
       if (list.length) {
         still();
         list[Math.floor(Math.random() * list.length)]();
@@ -1234,7 +1432,36 @@ async function start() {
     fidget = setTimeout(twitch, between(FIDGET.every));
   };
 
+  // El alivio de la mirada fija (ver SQUEEZE).
+  let strain = 0;
+  let relief = 0;
+  const relieve = () => {
+    if (asleep || dragging || away || red < 0.5) return;
+    relieved = true;
+    squeezeAt = performance.now();
+    wake();
+    const after = SQUEEZE.time * 1000;
+    relief = setTimeout(() => {
+      act('shake', SQUEEZE.shake);
+      blinked = 0;
+      blink();
+      relief = setTimeout(() => {
+        blinked = 0;
+        blink();
+      }, 300);
+    }, after);
+  };
   const stir = () => {
+    // Se mueve algo: deja de mirar fijamente. Con los ojos ya irritados,
+    // pestañea, que es lo que se los quita.
+    if (red > 0.2 && !relieved && !asleep) {
+      blinked = 0;
+      blink();
+    }
+    stillAt = performance.now();
+    relieved = false;
+    clearTimeout(strain);
+    clearTimeout(relief);
     clearTimeout(doze);
     clearTimeout(nap);
     clearTimeout(fidget);
@@ -1250,6 +1477,10 @@ async function start() {
     } else if (mood === MOOD.drowsy) feel('neutral');
     if (!visible) return;
     fidget = setTimeout(twitch, between(FIDGET.every));
+    // La mirada fija: despierta el bucle cuando empieza el rojo y, al final,
+    // el alivio.
+    strain = setTimeout(wake, STARE.after * 1000);
+    relief = setTimeout(relieve, STARE.relief * 1000);
     // Mientras la tienen cogida no se duerme; al soltarla se vuelve a contar.
     doze = setTimeout(() => dragging || feel('drowsy'), IDLE.drowsy * 1000);
     nap = setTimeout(() => {
@@ -1273,7 +1504,9 @@ async function start() {
       seen = { clientX: e.clientX, clientY: e.clientY };
       return;
     }
-    if (dragging || (!own && performance.now() < fixed)) return;
+    // Con una cara a cámara (las de los botones de la portada) no sigue al
+    // puntero.
+    if (dragging || (!own && ((aim && aim.stare) || performance.now() < fixed))) return;
     const r = stage.getBoundingClientRect();
     const dx = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
     const dy = (e.clientY - (r.top + r.height * 0.42)) / (window.innerHeight / 2);
@@ -1305,27 +1538,116 @@ async function start() {
 
   // Los botones de la portada: cada uno tiene su cara, que dura mientras el
   // puntero o el foco están en él, y un gesto que se hace una vez al llegar y
-  // no se repite hasta pasados unos segundos. «Selected work» es el único que
-  // señala hacia el trabajo: cejas arriba y asiente. «About me» va de ella:
-  // cómplice, guiña un ojo.
+  // no se repite hasta pasados unos segundos. Las dos son a cámara: deja de
+  // seguir al puntero y mira a quien va a pulsar. `turn` es cuánto se vuelve
+  // hacia la cámara (1 es de frente; con menos, los ojos ponen el resto y
+  // mira de reojo). «Selected work», irónica: de medio lado, pone los ojos en
+  // blanco y, al volver, parpadea despacio.
+  // «About me», que va de ella, picantona, en cuatro tiempos: coge
+  // impulso hacia atrás, se vuelve de frente y se arrima, dos golpes de ceja
+  // —uno corto, otro alto— y, tras una pausa, el guiño.
   const AIM = [
-    { el: '.atom-cta', face: MOOD.keen, once: () => act('nod') },
+    {
+      el: '.atom-cta',
+      face: MOOD.wry,
+      turn: 0.45,
+      once: () => {
+        rollAt = performance.now();
+        wake();
+        setTimeout(() => {
+          if (asleep) return;
+          vel.nod += GESTURE.roll.sigh[0];
+          vel.squash -= GESTURE.roll.sigh[1];
+          blinked = 0;
+          blink();
+        }, GESTURE.roll.time * 960);
+      },
+    },
     {
       el: '.atom-text-link',
       face: MOOD.coy,
+      turn: 0.9,
       once: () => {
-        winkAt = performance.now();
+        const { after, time, wind } = GESTURE.flick;
+        vel.yaw += wind[0];
+        vel.push -= wind[1];
+        vel.squash -= wind[2];
+        flickSize = 1;
+        flickAt = performance.now() + after;
         wake();
+        setTimeout(() => {
+          if (aim !== MOOD.coy || asleep) return;
+          winkAt = performance.now();
+          wake();
+        }, after + time * 1000 + GESTURE.wink.after);
       },
     },
   ];
-  const actions = stage.closest('.org-cover')?.querySelector('.org-cover__actions');
-  for (const { el, face, once } of AIM) {
-    const button = actions?.querySelector(el);
-    if (!button) continue;
+  // Los enlaces de la cabecera: una microexpresión cada uno (ver MICRO) y un
+  // gesto mínimo, una vez. No mira a cámara: sigue mirando al puntero, que
+  // está en el enlace.
+  const NAV = [
+    // Su nombre: un golpe de cejas, de reconocerse.
+    {
+      el: '.atom-wordmark',
+      face: MICRO.name,
+      once: () => {
+        flickSize = 0.4;
+        flickAt = performance.now();
+        wake();
+      },
+    },
+    // El trabajo: asiente, en pequeño.
+    { el: '.mol-nav > a[href$="#work"]', face: MICRO.work, once: () => act('nod', 0.4) },
+    // Sobre ella: un parpadeo lento... dos, de pudor.
+    {
+      el: '.mol-nav > a[href$="#about"]',
+      face: MICRO.about,
+      once: () => {
+        blinked = 0;
+        blink();
+        setTimeout(() => {
+          blinked = 0;
+          blink();
+        }, 380);
+      },
+    },
+    // Contacto: se arrima; el gesto es el propio acercarse, con un parpadeo.
+    {
+      el: '.mol-nav > a[href$="#contact"]',
+      face: MICRO.contact,
+      once: () => {
+        vel.push += 1.2;
+        blinked = 0;
+        blink();
+      },
+    },
+    // El CV: se recoloca las gafas, que dan un respingo sobre la nariz.
+    {
+      el: '.mol-nav > a[type="application/pdf"]',
+      face: MICRO.cv,
+      once: () => {
+        trail[0].vx -= 1.6;
+        wake();
+      },
+    },
+    // El idioma: niega apenas, de «¿cuál prefieres?».
+    { el: '.atom-lang-switch', face: MICRO.lang, once: () => act('shake', 0.3) },
+  ];
+  const cover = stage.closest('.org-cover');
+  const bind = (button, { face, turn, once }) => {
     let done = -1e9;
     const enter = () => {
       if (dragging) return;
+      if (face.stare) {
+        if (aim !== face) blink();
+        // A cámara: la mirada al frente y la cabeza, lo que diga `turn`.
+        away = false;
+        over = false;
+        gaze.x = gaze.y = 0;
+        want.yaw = -REST_YAW * turn;
+        want.pitch = base.brow = want.lx = want.ly = 0;
+      }
       aim = face;
       const t = performance.now();
       // Dormida, primero el respingo de despertarse; la cara llega después.
@@ -1335,25 +1657,85 @@ async function start() {
       }
       wake();
     };
-    const leave = () => {
+    // Al irse de una cara a cámara vuelve a seguir al puntero, allí donde
+    // esté, o al frente si se fue el foco.
+    const leave = e => {
       if (aim !== face) return;
       aim = null;
+      if (e && e.type === 'pointerleave') {
+        if (face.stare) look(e);
+      } else rest();
       wake();
     };
     button.addEventListener('pointerenter', enter, { passive: true });
     button.addEventListener('pointerleave', leave, { passive: true });
-    button.addEventListener('focus', () => {
-      if (!button.matches(':focus-visible')) return;
+    button.addEventListener('focusin', () => {
+      const at = button.matches('a') ? button : button.querySelector(':focus-visible');
+      if (!at || !at.matches(':focus-visible')) return;
       stir();
-      const r = button.getBoundingClientRect();
-      look({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+      if (!face.stare) {
+        const r = at.getBoundingClientRect();
+        look({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }, true);
+      }
       enter();
     });
-    button.addEventListener('blur', () => {
-      leave();
-      rest();
-    });
+    button.addEventListener('focusout', leave);
+  };
+  for (const [root, list] of [
+    [cover?.querySelector('.org-cover__actions'), AIM],
+    [document.querySelector('.org-site-header'), NAV],
+  ]) {
+    for (const item of list) {
+      const button = root?.querySelector(item.el);
+      if (button) bind(button, item);
+    }
   }
+
+  // El botón que abre LAIYA: recelosa mientras el puntero o el foco están en
+  // él (ver MOOD.wary). No mira a cámara: mira al botón, y una vez, de reojo,
+  // a quien va a pulsarlo. LAIYA monta su botón cuando quiere, así que se
+  // escucha en el documento y no en el botón.
+  const LAUNCH = '.org-laiya-dock__launch';
+  let suspected = -1e9;
+  const suspect = () => {
+    if (dragging || aim === MOOD.wary) return;
+    aim = MOOD.wary;
+    const t = performance.now();
+    if (!asleep && t - suspected > 4000) {
+      suspected = t;
+      glanceAt = t + GESTURE.glance.after;
+    }
+    wake();
+  };
+  const trust = () => {
+    if (aim !== MOOD.wary) return;
+    aim = null;
+    glanceAt = -1;
+    wake();
+  };
+  const launcher = e => (e.target instanceof Element ? e.target.closest(LAUNCH) : null);
+  document.addEventListener('pointerover', e => launcher(e) && suspect(), { passive: true });
+  document.addEventListener(
+    'pointerout',
+    e => {
+      const button = launcher(e);
+      if (button && !(e.relatedTarget instanceof Node && button.contains(e.relatedTarget))) trust();
+    },
+    { passive: true },
+  );
+  document.addEventListener('focusin', e => {
+    const button = launcher(e);
+    if (!button || !button.matches(':focus-visible')) return;
+    stir();
+    const r = button.getBoundingClientRect();
+    look({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }, true);
+    suspect();
+  });
+  document.addEventListener('focusout', e => {
+    if (!launcher(e) || aim !== MOOD.wary) return;
+    trust();
+    rest();
+  });
 
   // Selección de texto: mientras la haya, se concentra (ver MOOD.focused) y
   // mira al extremo que se mueve, el que lleva el puntero o el teclado. Al
