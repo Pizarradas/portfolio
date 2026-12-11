@@ -16,9 +16,11 @@
  *   - No hay movimiento perpetuo (WCAG 2.2.2). La cabeza responde al puntero
  *     y, cuando nadie hace nada, sigue viva medio minuto con microgestos
  *     sueltos —un parpadeo, una mirada de reojo, un ladeo— separados por
- *     segundos de quietud. Después se duerme y ya no se mueve nada hasta que
- *     alguien la despierta: el movimiento propio tiene final, y el bucle de
- *     pintado se para entre gesto y gesto.
+ *     segundos de quietud. Después se duerme y ronca alrededor de un minuto
+ *     (ver SNORE); luego ya no se mueve nada hasta que alguien la despierta:
+ *     el movimiento propio tiene final. Mientras está
+ *     despierta flota, muy poco (ver FLOAT), y cada estado la calibra; la
+ *     flotación se apaga al dormirse y el bucle de pintado se para con ella.
  *   - En pantallas estrechas no hay cabeza: el SCSS oculta el escenario y el
  *     marcado no pide la imagen. Aquí se comprueba que el escenario se ve.
  *   - Si la mantienen pulsada sin girarla, bizquea hacia la nariz. Con doble
@@ -237,6 +239,54 @@ const MICRO = {
   // arriba.
   lang: { ...MOOD.neutral, ease: EASE, lid: 0.08, brow: 0.15, skew: -0.75, tilt: -0.13, pace: 1.1 },
 };
+// La flotación: en reposo no se queda clavada, levita. Sube y baja (`rise`,
+// unidades; la cabeza mide unas tres) cada `time` segundos, y no en línea
+// recta: cabecea un cuarto de ciclo por delante de la subida (`nod`,
+// radianes: la barbilla va primero y la cabeza la sigue) y se ladea a la
+// mitad de frecuencia (`roll`), así que la coronilla dibuja un ocho tumbado.
+// Al subir se estira un punto y al bajar se asienta (`swell`). Las gafas y el
+// tupé la siguen con su retraso de siempre.
+//
+// Cada estado la calibra (`by`: cuánto flota y a qué ritmo, sobre 1): en
+// reposo, entera; adormilada, más honda y más lenta, como una respiración
+// que pesa; concentrada o formal, casi quieta; atenta, corta y viva; con el
+// susto, apenas. Lo que no está en la lista flota a `other`. Con los ojos
+// irritados se tensa y deja de flotar (`strain`: la parte que le quita el
+// rojo). Cogida con la mano no flota: la sujetan. Y dormida tampoco: la
+// flotación se apaga con ella y el bucle se para, que es lo que hace que el
+// movimiento propio tenga final (WCAG 2.2.2). `ease` es lo deprisa que pasa
+// de una calibración a otra (1/s): despacio, para que no se note el cambio.
+const FLOAT = {
+  time: 4.6,
+  rise: 0.03,
+  nod: 0.012,
+  roll: 0.014,
+  swell: 0.006,
+  ease: 1.2,
+  strain: 0.8,
+  other: [0.6, 1],
+  by: new Map([
+    [MOOD.neutral, [1, 1]],
+    [MOOD.drowsy, [1.5, 0.55]],
+    [MOOD.focused, [0.35, 0.8]],
+    [MOOD.startled, [0.15, 1.6]],
+    [MOOD.keen, [0.8, 1.3]],
+    [MOOD.annoyed, [0.5, 1.4]],
+    [MOOD.sceptical, [0.7, 0.9]],
+    [MOOD.indignant, [0.3, 1]],
+    [MOOD.dizzy, [0.3, 1]],
+    [MOOD.squint, [0.3, 1]],
+    [MOOD.wry, [0.7, 0.8]],
+    [MOOD.coy, [0.8, 1.15]],
+    [MOOD.wary, [0.4, 0.9]],
+    [MICRO.name, [0.9, 1]],
+    [MICRO.work, [0.9, 1.3]],
+    [MICRO.about, [0.9, 0.8]],
+    [MICRO.contact, [0.5, 1.4]],
+    [MICRO.cv, [0.3, 0.7]],
+    [MICRO.lang, [0.9, 1.1]],
+  ]),
+};
 // La mirada fija. Con el puntero quieto en la página se queda mirándolo y deja
 // de pestañear. A los `after` segundos empiezan a enrojecérsele los ojos y a
 // los `full` están rojos del todo (`tint`: el color por el que se multiplica
@@ -256,6 +306,24 @@ const SQUEEZE = { time: 1.1, lead: 0.14, hold: 0.7, brow: 0.7, low: 0.3, dip: 0.
 // Segundos sin que nadie haga nada: primero se le caen los párpados, luego
 // se duerme.
 const IDLE = { drowsy: 20, asleep: 30 };
+// El ronquido. La trama es la boca: dormida, lo que suena es el ronquido, y
+// el bocadillo lo escribe letra a letra y se va, como en un tebeo. Cada
+// `time` segundos: al coger aire, `rasp` —unos anillos cortos y seguidos, el
+// carraspeo— y las zetas que van saliendo (una cada `letter` ms); a los
+// `out` segundos lo suelta, `sigh`, un anillo ancho y lento; a los `hush` el
+// bocadillo se va. La cabeza se hincha y se deshincha con él (`swell`).
+// Ronca `count` veces, alrededor de un minuto, y después duerme en silencio,
+// con el «Zzz» fijo: el movimiento propio sigue teniendo final (WCAG 2.2.2).
+const SNORE = {
+  time: 4.2,
+  count: 14,
+  letter: 400,
+  out: 1.3,
+  hush: 3.2,
+  swell: 0.3,
+  rasp: { power: 0.25, count: 3, beat: 170, width: 0.1, life: 0.8 },
+  sigh: { power: 0.4, speed: 0.7, width: 0.24, life: 2.2 },
+};
 // La cabezada, justo antes de dormirse del todo: se resiste. Primero se le
 // cierran los ojos y se le cae la cabeza (hasta `sink`, parte del tiempo:
 // `shut`, de 0 a 1; `dip`, radianes; `squash`). Entonces da el respingo
@@ -780,9 +848,31 @@ function build(T, file, envMap) {
 // tarda una cresta en recorrer esa distancia (`time`).
 //
 // Pocos puntos y grandes, para que se lea como trama de prensa y no como
-// textura. Y un solo movimiento, la onda: la lente que seguía al puntero
-// competía con la cabeza, que ya lo sigue.
+// textura. Y un solo movimiento propio, la onda: la lente que seguía al
+// puntero competía con la cabeza, que ya lo sigue.
+//
+// Lo demás no es suyo: es la cabeza, que la mueve. La trama es su acción
+// secundaria, así que nunca va por delante ni hace nada que ella no haya
+// hecho antes (ver `tide`):
+// `react`: la onda coge el ritmo de la cara —deprisa y amplia con el susto,
+// lenta y honda adormilada, casi quieta cuando se concentra— sin cambiar de
+// golpe (`ease`, 1/s; `calm` y `wild`, entre qué amplitudes). Respira con la
+// flotación: los puntos crecen cuando la cabeza sube (`swell`). Se desplaza
+// al revés que el giro, como un fondo que está detrás (`drift`, radios del
+// retrato por radián), y llega tarde y frenando (`lag`, 1/s). Mareada, la
+// retícula se mece con ella (`reel`, radianes).
+// `ring`: el anillo. Cada vez que la cabeza habla, se asusta o hace un gesto,
+// sale de ella un frente que recorre la trama hacia fuera (`speed`, radios
+// por segundo, desde `from`), ancho `width` y vivo `life` segundos. A su paso
+// los puntos crecen (`size`) y se apartan (`push`, pasos de la retícula), y
+// justo por delante se encogen (`lead`): se anuncia antes de llegar. Como
+// viaja, lo de fuera reacciona después que lo de dentro. Al hablar sale uno
+// por palabra, alternando fuerte y flojo (`talk`, hasta `words`, cada `beat`
+// ms): la trama lleva el compás de la frase. `speed` por `beat` tiene que
+// pasar del doble de `width`, o los anillos se funden en una sola onda.
 const TRAME = {
+  react: { ease: 1.6, calm: 0.45, wild: 1.7, swell: 0.07, drift: 0.07, lag: 5, reel: 0.05 },
+  ring: { speed: 1.5, from: 0.35, width: 0.12, life: 1.05, size: 0.55, push: 0.22, lead: 0.4, talk: [0.55, 0.3], words: 7, beat: 250 },
   pitch: 26,
   turn: Math.PI / 4,
   inner: 0.5,
@@ -797,9 +887,13 @@ const TRAME = {
   born: { time: 0.9, from: 0.3, edge: 0.4 },
 };
 
-// Lo que la cabeza le cuenta a la trama: si está despierta. `nudge` lo pone la
-// trama para que la avisen cuando cambia.
-const tide = { awake: true, nudge: () => {} };
+// Lo que la cabeza le cuenta a la trama: si está despierta, el ritmo de su
+// cara (`pace`), por dónde va la flotación (`lift`, de -1 a 1), hacia dónde
+// está vuelta (`turn`: a los lados y en vertical), lo tensa que está (`calm`:
+// 1 es tranquila) y cuánto se marea (`reel`). `nudge` y `ring` los pone la
+// trama: uno para que la avisen cuando cambia algo y otro para que le manden
+// un anillo, con su fuerza.
+const tide = { awake: true, pace: 1, lift: 0, turn: [0, 0], calm: 1, reel: 0, nudge: () => {}, ring: () => {} };
 
 /**
  * Trama de la portada: un semitono de prensa —puntos en retícula a 45° que
@@ -813,8 +907,8 @@ const tide = { awake: true, nudge: () => {} };
  *
  * Se mueve poco: una onda lenta sale de la cabeza hacia fuera, como si la
  * trama respirase, y nada más. La onda va con la cabeza: cuando ella se duerme (30 s sin que
- * nadie toque nada) la trama se aquieta y el bucle se para, y vuelve al
- * despertarla. Así el movimiento no es perpetuo (WCAG 2.2.2) y sin la cabeza
+ * nadie toque nada) la onda se apaga y solo queda el ronquido (ver SNORE),
+ * alrededor de un minuto; después el bucle se para, y vuelve al despertarla. Así el movimiento no es perpetuo (WCAG 2.2.2) y sin la cabeza
  * —`prefers-reduced-motion` incluido— la trama ni existe.
  */
 function field(delay = 0) {
@@ -830,8 +924,11 @@ function field(delay = 0) {
   const ink = getComputedStyle(cover).color;
   const facts = cover.querySelector('.mol-fact-strip');
   const copy = cover.querySelector('.org-cover__copy');
-  const cos = Math.cos(TRAME.turn);
-  const sin = Math.sin(TRAME.turn);
+  // Lo que le llega de la cabeza, ya frenado: el ritmo, el desplazamiento y
+  // los anillos en curso.
+  let speed = 1;
+  const shift = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } };
+  let rings = [];
   const smooth = v => {
     const x = clamp(v, 0, 1);
     return x * x * (3 - 2 * x);
@@ -866,8 +963,29 @@ function field(delay = 0) {
     if (grown < 1) moving = true;
     // El frente sale deprisa y frena al llegar al borde.
     const front = TRAME.born.from + (TRAME.outer + TRAME.born.edge - TRAME.born.from) * (1 - (1 - grown) ** 3);
-    phase += (dt / TRAME.wave.time) * Math.PI * 2;
+    // El ritmo de la cara, sin cambios bruscos; la amplitud va con él.
+    const { react, ring } = TRAME;
+    speed += (tide.pace - speed) * (1 - Math.exp(-dt * react.ease));
+    const reach2 = TRAME.wave.size * swing * clamp(speed, react.calm, react.wild) * tide.calm;
+    phase += (dt / TRAME.wave.time) * Math.PI * 2 * speed;
     const beat = (Math.PI * 2) / TRAME.wave.length;
+    // Detrás de la cabeza: se va al lado contrario del giro, y llega tarde.
+    glide(shift.x, -tide.turn[0] * radius * react.drift, react.lag, dt);
+    glide(shift.y, -tide.turn[1] * radius * react.drift, react.lag, dt);
+    if (Math.abs(shift.x.v) + Math.abs(shift.y.v) > 0.5) moving = true;
+    const ox = cx + shift.x.x;
+    const oy = cy + shift.y.x;
+    const cos = Math.cos(TRAME.turn + tide.reel * react.reel);
+    const sin = Math.sin(TRAME.turn + tide.reel * react.reel);
+    const breath = 1 + tide.lift * react.swell * swing;
+    // Los anillos: por dónde va el frente de cada uno y cuánto le queda.
+    rings = rings.filter(r => t - r.at < r.life * 1000);
+    for (const r of rings) {
+      const age = Math.max(0, (t - r.at) / 1000);
+      r.front = ring.from + r.speed * age;
+      r.left = r.power * (1 - age / r.life) ** 2;
+    }
+    if (rings.length) moving = true;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = ink;
     ctx.globalAlpha = TRAME.ink;
@@ -878,8 +996,8 @@ function field(delay = 0) {
       for (let j = -steps; j <= steps; j++) {
         const u = i * TRAME.pitch;
         const v = j * TRAME.pitch;
-        const x = cx + u * cos - v * sin;
-        const y = cy + u * sin + v * cos;
+        let x = ox + u * cos - v * sin;
+        let y = oy + u * sin + v * cos;
         if (x < wall || y > floor || x < 0 || x > w || y < 0) continue;
         const far = Math.hypot(u, v) / radius;
         // Crece de fuera adentro y, ya detrás de la cabeza, no hace falta más.
@@ -890,8 +1008,22 @@ function field(delay = 0) {
         // El corte va antes de la onda: así decide qué puntos existen y la
         // onda solo los hace respirar, sin encenderlos y apagarlos en el borde.
         if (size < TRAME.cut) continue;
-        size *= 1 + TRAME.wave.size * swing * Math.sin(far * beat - phase);
-        const r = size * TRAME.pitch * TRAME.dot;
+        size *= (1 + reach2 * Math.sin(far * beat - phase)) * breath;
+        // Al paso de un anillo crece y se aparta; justo por delante, se encoge.
+        let bump = 0;
+        for (const g of rings) {
+          const d = (far - g.front) / g.width;
+          if (d < -3 || d > 5) continue;
+          bump += g.left * (Math.exp(-d * d) - ring.lead * Math.exp(-((d - 1.7) ** 2)));
+        }
+        if (bump) {
+          size *= Math.max(0.2, 1 + ring.size * bump);
+          const away = (bump * ring.push * TRAME.pitch) / (far * radius || 1);
+          x += (x - ox) * away;
+          y += (y - oy) * away;
+        }
+        // Por fuerte que sea el anillo, dos puntos vecinos no llegan a fundirse.
+        const r = Math.min(size * TRAME.dot, 0.48) * TRAME.pitch;
         ctx.moveTo(x + r, y);
         ctx.arc(x, y, r, 0, Math.PI * 2);
       }
@@ -923,6 +1055,13 @@ function field(delay = 0) {
     wake();
   };
   tide.nudge = wake;
+  // Cada anillo puede traer su forma (el ronquido, ver SNORE); si no, la de
+  // TRAME.ring.
+  tide.ring = (power, { speed = TRAME.ring.speed, width = TRAME.ring.width, life = TRAME.ring.life } = {}) => {
+    if (!visible) return;
+    rings.push({ at: performance.now(), power, speed, width, life, front: 0, left: 0 });
+    wake();
+  };
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) wake();
@@ -1068,6 +1207,8 @@ async function start() {
   const was = { x: 0, y: 0 };
   // El arco del giro (ver MOTION.arc): lo que baja y lo que se ladea ahora.
   const arc = { dip: 0, roll: 0 };
+  // La flotación (ver FLOAT): cuánto flota ahora, a qué ritmo y por dónde va.
+  const hover = { gain: 0, rate: 1, phase: 0 };
   // Los ojos y el bizqueo, cada uno con su velocidad (ver `glide`).
   const sight = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, cross: { x: 0, v: 0 } };
   // Las costuras (ver MOTION.seam). Cada cosa que se pinta —el cuello, cada
@@ -1499,8 +1640,22 @@ async function start() {
     const wink = Math.max(0, winked);
     want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + (face === MOOD.wary ? PUSH.wary : 0) + (face === MOOD.coy ? PUSH.coy : 0) + (face.near || 0) + headed * glancing.near + STARE.near * red - rolled * GESTURE.roll.back + now.cross * PUSH.press + wink * GESTURE.wink.near;
     pose.position.z = depth + now.push + backIn;
+    // La flotación (ver FLOAT). La calibración llega despacio y la fase no se
+    // corta nunca: cambia el ritmo, no el sitio por donde va.
+    const [much, pace] = !roused || asleep || loose ? [0, 1] : FLOAT.by.get(face) || FLOAT.other;
+    const kf = 1 - Math.exp(-dt * FLOAT.ease);
+    hover.gain += (much * (1 - FLOAT.strain * red) - hover.gain) * kf;
+    hover.rate += (pace - hover.rate) * kf;
+    if (much > 0 || hover.gain > 0.003) {
+      hover.phase += ((dt * 2 * Math.PI) / FLOAT.time) * hover.rate;
+      moving = true;
+    } else hover.gain = 0;
+    const afloat = Math.sin(hover.phase) * hover.gain;
+    const tipped = Math.cos(hover.phase) * hover.gain * FLOAT.nod;
+    const leant = Math.sin(hover.phase * 0.5 + 1) * hover.gain * FLOAT.roll;
+    pose.position.y = afloat * FLOAT.rise;
     // Se aplasta al asentir y al girar deprisa, y se estira con la cara.
-    want.squash = face.stretch + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + rolled * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
+    want.squash = face.stretch + afloat * FLOAT.swell + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + rolled * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
     const tall = 1 + clamp(now.squash, -MOTION.squash.max, MOTION.squash.max);
     const wide = 1 / Math.sqrt(tall);
     neck.scale.set(wide, tall, wide);
@@ -1523,9 +1678,17 @@ async function start() {
     const turned = headed * glancing.head;
     // Todo lo que se pinta pasa por su costura (ver `sew`): sin nada que
     // coser, no le suma nada.
-    const rx = sew(stitch.rx, now.pitch * (1 - turned) - waved * GESTURE.wave.chin + now.nod + now.bow + nodded + now.tip + liftIn + dip + swung + sunk * FIGHT.dip - reared * FIGHT.lift + squeezed * SQUEEZE.dip + wound * GESTURE.roll.dip - rolled * GESTURE.roll.head - flicked * GESTURE.flick.lift + wink * GESTURE.wink.dip + Math.sin(wobble) * MOTION.daze.head[1] * daze, dt);
+    const rx = sew(stitch.rx, tipped + now.pitch * (1 - turned) - waved * GESTURE.wave.chin + now.nod + now.bow + nodded + now.tip + liftIn + dip + swung + sunk * FIGHT.dip - reared * FIGHT.lift + squeezed * SQUEEZE.dip + wound * GESTURE.roll.dip - rolled * GESTURE.roll.head - flicked * GESTURE.flick.lift + wink * GESTURE.wink.dip + Math.sin(wobble) * MOTION.daze.head[1] * daze, dt);
     const ry = sew(stitch.ry, now.yaw + (-REST_YAW * 0.85 - now.yaw) * turned + now.drag + now.sway + shaken + turnIn - wink * GESTURE.wink.turn + round * GESTURE.roll.sway + Math.cos(wobble) * MOTION.daze.head[0] * daze, dt);
-    neck.rotation.set(rx, ry, sew(stitch.rz, now.tilt + now.lean + roll + wink * GESTURE.wink.tilt + round * GESTURE.roll.tilt, dt));
+    neck.rotation.set(rx, ry, sew(stitch.rz, leant + now.tilt + now.lean + roll + wink * GESTURE.wink.tilt + round * GESTURE.roll.tilt, dt));
+    // Lo que la trama necesita saber de este fotograma (ver `tide`). El giro,
+    // por su seno: dando vueltas enteras, el fondo se mece y no se escapa.
+    tide.pace = face.pace;
+    tide.lift = afloat;
+    tide.turn[0] = Math.sin(ry);
+    tide.turn[1] = rx;
+    tide.calm = 1 - 0.6 * red;
+    tide.reel = Math.sin(wobble) * daze;
     // Lo suelto persigue a la cabeza: se retrasa cuando arranca y se pasa
     // cuando para. Solo las aceleraciones: a velocidad constante va con ella.
     // Un salto de más de media vuelta es la cuenta del giro, no un movimiento.
@@ -1583,7 +1746,10 @@ async function start() {
     seam.on = seam.busy = false;
     renderer.render(scene, camera);
     stalled = moving && !visible;
-    if (moving && visible) frame = requestAnimationFrame(draw);
+    // `!frame`: algo dentro del propio fotograma puede haber pedido ya el
+    // siguiente (el bizqueo cambia la cara, y cambiarla despierta el bucle).
+    // Pedirlo otra vez dejaba dos bucles a la vez y todo iba al doble.
+    if (moving && visible && !frame) frame = requestAnimationFrame(draw);
   };
   const wake = () => {
     if (ready && !frame && visible) {
@@ -1614,6 +1780,8 @@ async function start() {
     // Si pisa a otro que iba a medias, con costura.
     if (gesture) mend();
     gesture = { kind, at: performance.now(), scale };
+    // El gesto se nota en la trama, en proporción.
+    tide.ring(0.45 * Math.min(1, Math.abs(scale)));
     wake();
   };
 
@@ -1629,12 +1797,22 @@ async function start() {
   let hush = 0;
   // Lo último que dijo, mientras siga en pantalla: un botón solo calla lo suyo.
   let told = null;
+  let talk = [];
   const say = (kind, hold = 3600) => {
     const list = lines[kind];
     told = kind;
     // En orden y sin repetir hasta agotarlas: a la segunda visita no sale lo mismo dos veces seguidas.
     said[kind] = ((said[kind] ?? -1) + 1) % list.length;
     bubble.textContent = list[said[kind]];
+    // La trama lleva el compás de la frase: un anillo por palabra, fuerte y
+    // flojo (ver TRAME.ring). Dormida no habla: ronca (ver `snore`).
+    for (const id of talk) clearTimeout(id);
+    talk = [];
+    if (kind !== 'asleep') {
+      const { talk: power, words, beat } = TRAME.ring;
+      const n = Math.min(words, list[said[kind]].split(/\s+/).length);
+      for (let i = 0; i < n; i++) talk.push(setTimeout(() => tide.ring(power[i % 2]), i * beat));
+    }
     bubble.dataset.on = '';
     clearTimeout(hush);
     if (hold)
@@ -1643,7 +1821,39 @@ async function start() {
         delete bubble.dataset.on;
       }, hold);
   };
+  // El ronquido (ver SNORE): un ciclo cada vez, hasta `count`; después el
+  // «Zzz» se queda fijo y ya no se mueve nada.
+  let snores = [];
+  const snore = (n = 0) => {
+    for (const id of snores) clearTimeout(id);
+    snores = [];
+    if (!asleep) return;
+    const zs = lines.asleep[0];
+    bubble.dataset.on = '';
+    if (n >= SNORE.count) {
+      bubble.textContent = zs;
+      return;
+    }
+    const later = (ms, run) => snores.push(setTimeout(run, ms));
+    const { rasp, sigh } = SNORE;
+    bubble.textContent = zs.slice(0, 1);
+    for (let i = 1; i < zs.length; i++) later(i * SNORE.letter, () => (bubble.textContent = zs.slice(0, i + 1)));
+    vel.squash += SNORE.swell;
+    wake();
+    for (let i = 0; i < rasp.count; i++) later(i * rasp.beat, () => tide.ring(rasp.power, rasp));
+    later(SNORE.out * 1000, () => {
+      tide.ring(sigh.power, sigh);
+      vel.squash -= SNORE.swell;
+      wake();
+    });
+    later(SNORE.hush * 1000, () => delete bubble.dataset.on);
+    later(SNORE.time * 1000, () => snore(n + 1));
+  };
   const quiet = () => {
+    for (const id of talk) clearTimeout(id);
+    talk = [];
+    for (const id of snores) clearTimeout(id);
+    snores = [];
     told = null;
     clearTimeout(hush);
     delete bubble.dataset.on;
@@ -1655,6 +1865,8 @@ async function start() {
     if (name === 'startled' && mood !== MOOD.startled) {
       vel.push -= MOTION.jolt.back;
       vel.squash += MOTION.jolt.up;
+      // Y la trama da el respingo con ella: el anillo más fuerte.
+      tide.ring(1.2);
     }
     mood = MOOD[name];
     clearTimeout(calm);
@@ -1821,6 +2033,7 @@ async function start() {
         tide.awake = false;
         feel('asleep');
         say('asleep', 0);
+        snore();
       }, FIGHT.time * FIGHT.out * 1000);
     }, IDLE.asleep * 1000);
   };
@@ -1893,6 +2106,7 @@ async function start() {
           if (asleep || rollAt !== at) return;
           vel.nod += GESTURE.roll.sigh[0];
           vel.squash -= GESTURE.roll.sigh[1];
+          tide.ring(0.6);
           blinked = 0;
           blink();
         }, GESTURE.roll.time * 960);

@@ -263,10 +263,12 @@ paleta.
   Nada se mueve por su cuenta de forma continua. La trama responde al
   puntero (los puntos cercanos crecen) y, mientras la cabeza está despierta,
   lleva una onda lenta que sale de ella hacia fuera; cuando la cabeza se
-  duerme, la onda se apaga y la trama se queda quieta. La cabeza, sin nadie interactuando, hace
+  duerme, la onda se apaga. La cabeza, sin nadie interactuando, hace
   microgestos sueltos cada pocos segundos (un parpadeo, una mirada de reojo,
-  un ladeo) durante medio minuto como mucho; después se duerme y se queda
-  quieta. Es una excepción decidida el 06/12/2026 a la regla de §5 sobre
+  un ladeo) durante medio minuto como mucho; después se duerme y ronca
+  alrededor de un minuto (la trama es su boca: lleva el ronquido, y el
+  bocadillo escribe las zetas y se va, ver `SNORE`); luego se queda quieta,
+  con el «Zzz» fijo. Es una excepción decidida el 06/12/2026 a la regla de §5 sobre
   movimiento que arranca solo: dura más de cinco segundos y no tiene botón
   de pausa, pero tiene final y cualquier interacción la corta. Nunca con ahorro
   de datos o con `prefers-reduced-motion`: ahí se queda la imagen, que es el
