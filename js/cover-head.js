@@ -311,7 +311,8 @@ const IDLE = { drowsy: 20, asleep: 30 };
 // `time` segundos: al coger aire, `rasp` —unos anillos cortos y seguidos, el
 // carraspeo— y las zetas que van saliendo (una cada `letter` ms); a los
 // `out` segundos lo suelta, `sigh`, un anillo ancho y lento; a los `hush` el
-// bocadillo se va. La cabeza se hincha y se deshincha con él (`swell`).
+// bocadillo se va. La cabeza se hincha al coger aire y se deshincha al
+// soltarlo (`swell`), y levanta un poco la barbilla (`lift`, radianes).
 // Ronca `count` veces, alrededor de un minuto, y después duerme en silencio,
 // con el «Zzz» fijo: el movimiento propio sigue teniendo final (WCAG 2.2.2).
 const SNORE = {
@@ -320,7 +321,8 @@ const SNORE = {
   letter: 400,
   out: 1.3,
   hush: 3.2,
-  swell: 0.3,
+  swell: 0.035,
+  lift: 0.03,
   rasp: { power: 0.25, count: 3, beat: 170, width: 0.1, life: 0.8 },
   sigh: { power: 0.4, speed: 0.7, width: 0.24, life: 2.2 },
 };
@@ -531,6 +533,8 @@ const MOTION = {
   },
   squash: { spring: [16, 0.3], max: 0.12, spin: 0.07 },
   jolt: { back: 10, up: 1.1 },
+  // Lo que tarda en entrar un impulso (s): ver `kick`.
+  kick: 0.08,
   daze: { eyes: [0.13, 0.08], head: [0.05, 0.04], rate: 9 },
   blink: 0.36,
 };
@@ -872,7 +876,7 @@ function build(T, file, envMap) {
 // pasar del doble de `width`, o los anillos se funden en una sola onda.
 const TRAME = {
   react: { ease: 1.6, calm: 0.45, wild: 1.7, swell: 0.07, drift: 0.07, lag: 5, reel: 0.05 },
-  ring: { speed: 1.5, from: 0.35, width: 0.12, life: 1.05, size: 0.55, push: 0.22, lead: 0.4, talk: [0.55, 0.3], words: 7, beat: 250 },
+  ring: { speed: 1.5, from: 0.35, born: 0.09, width: 0.12, life: 1.05, size: 0.55, push: 0.22, lead: 0.4, talk: [0.55, 0.3], words: 7, beat: 250 },
   pitch: 26,
   turn: Math.PI / 4,
   inner: 0.5,
@@ -983,7 +987,8 @@ function field(delay = 0) {
     for (const r of rings) {
       const age = Math.max(0, (t - r.at) / 1000);
       r.front = ring.from + r.speed * age;
-      r.left = r.power * (1 - age / r.life) ** 2;
+      // Nace de cero (`born`, s) y se apaga despacio: no aparece de golpe.
+      r.left = r.power * ramp(age, 0, ring.born) * (1 - age / r.life) ** 2;
     }
     if (rings.length) moving = true;
     ctx.clearRect(0, 0, w, h);
@@ -1294,6 +1299,13 @@ async function start() {
   const base = { lid: 0, brow: 0 };
   let mood = MOOD.neutral;
   let asleep = false;
+  // Los impulsos (el respingo del susto, el golpe de cada botón): un empujón
+  // a la velocidad de un canal con muelle. No entra de golpe en un fotograma:
+  // se reparte en `MOTION.kick` segundos, para que arranque sin tirón.
+  const kicks = [];
+  const kick = (key, amount) => kicks.push({ key, amount, left: MOTION.kick });
+  // Desde cuándo (ms) dura el ronquido en curso (ver SNORE); -1, ninguno.
+  let snoreAt = -1;
   // Hay texto seleccionado en la página: la cara neutra pasa a ser la
   // concentrada. Las demás expresiones mandan mientras duran y vuelven a ella.
   let reading = false;
@@ -1403,6 +1415,13 @@ async function start() {
     want.nod = face.nod;
     want.tilt = face.tilt;
     want.low = face.low + STARE.low * red;
+    for (let i = kicks.length - 1; i >= 0; i--) {
+      const k = kicks[i];
+      vel[k.key] += (k.amount * Math.min(dt, k.left)) / MOTION.kick;
+      k.left -= dt;
+      if (k.left <= 0) kicks.splice(i, 1);
+      moving = true;
+    }
     for (const key of ['yaw', 'pitch', 'lid', 'low', 'brow', 'skew', 'nod', 'tilt', 'bow', 'sway', 'lean', 'lx', 'ly', 'push', 'squash']) {
       const d = want[key] - now[key];
       const spring = springs[SPRUNG[key]];
@@ -1637,6 +1656,17 @@ async function start() {
       }
     }
 
+    // El ronquido: coge aire despacio y lo suelta más despacio.
+    let snored = 0;
+    if (snoreAt >= 0) {
+      const p = (t - snoreAt) / 1000;
+      if (p >= SNORE.hush) snoreAt = -1;
+      else {
+        snored = ramp(p, 0, SNORE.out) * (1 - ramp(p, SNORE.out, SNORE.hush));
+        moving = true;
+      }
+    }
+
     const wink = Math.max(0, winked);
     want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + (face === MOOD.wary ? PUSH.wary : 0) + (face === MOOD.coy ? PUSH.coy : 0) + (face.near || 0) + headed * glancing.near + STARE.near * red - rolled * GESTURE.roll.back + now.cross * PUSH.press + wink * GESTURE.wink.near;
     pose.position.z = depth + now.push + backIn;
@@ -1655,7 +1685,7 @@ async function start() {
     const leant = Math.sin(hover.phase * 0.5 + 1) * hover.gain * FLOAT.roll;
     pose.position.y = afloat * FLOAT.rise;
     // Se aplasta al asentir y al girar deprisa, y se estira con la cara.
-    want.squash = face.stretch + afloat * FLOAT.swell + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + rolled * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
+    want.squash = face.stretch + afloat * FLOAT.swell + snored * SNORE.swell + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + rolled * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
     const tall = 1 + clamp(now.squash, -MOTION.squash.max, MOTION.squash.max);
     const wide = 1 / Math.sqrt(tall);
     neck.scale.set(wide, tall, wide);
@@ -1678,7 +1708,7 @@ async function start() {
     const turned = headed * glancing.head;
     // Todo lo que se pinta pasa por su costura (ver `sew`): sin nada que
     // coser, no le suma nada.
-    const rx = sew(stitch.rx, tipped + now.pitch * (1 - turned) - waved * GESTURE.wave.chin + now.nod + now.bow + nodded + now.tip + liftIn + dip + swung + sunk * FIGHT.dip - reared * FIGHT.lift + squeezed * SQUEEZE.dip + wound * GESTURE.roll.dip - rolled * GESTURE.roll.head - flicked * GESTURE.flick.lift + wink * GESTURE.wink.dip + Math.sin(wobble) * MOTION.daze.head[1] * daze, dt);
+    const rx = sew(stitch.rx, tipped - snored * SNORE.lift + now.pitch * (1 - turned) - waved * GESTURE.wave.chin + now.nod + now.bow + nodded + now.tip + liftIn + dip + swung + sunk * FIGHT.dip - reared * FIGHT.lift + squeezed * SQUEEZE.dip + wound * GESTURE.roll.dip - rolled * GESTURE.roll.head - flicked * GESTURE.flick.lift + wink * GESTURE.wink.dip + Math.sin(wobble) * MOTION.daze.head[1] * daze, dt);
     const ry = sew(stitch.ry, now.yaw + (-REST_YAW * 0.85 - now.yaw) * turned + now.drag + now.sway + shaken + turnIn - wink * GESTURE.wink.turn + round * GESTURE.roll.sway + Math.cos(wobble) * MOTION.daze.head[0] * daze, dt);
     neck.rotation.set(rx, ry, sew(stitch.rz, leant + now.tilt + now.lean + roll + wink * GESTURE.wink.tilt + round * GESTURE.roll.tilt, dt));
     // Lo que la trama necesita saber de este fotograma (ver `tide`). El giro,
@@ -1838,14 +1868,10 @@ async function start() {
     const { rasp, sigh } = SNORE;
     bubble.textContent = zs.slice(0, 1);
     for (let i = 1; i < zs.length; i++) later(i * SNORE.letter, () => (bubble.textContent = zs.slice(0, i + 1)));
-    vel.squash += SNORE.swell;
+    snoreAt = performance.now();
     wake();
     for (let i = 0; i < rasp.count; i++) later(i * rasp.beat, () => tide.ring(rasp.power, rasp));
-    later(SNORE.out * 1000, () => {
-      tide.ring(sigh.power, sigh);
-      vel.squash -= SNORE.swell;
-      wake();
-    });
+    later(SNORE.out * 1000, () => tide.ring(sigh.power, sigh));
     later(SNORE.hush * 1000, () => delete bubble.dataset.on);
     later(SNORE.time * 1000, () => snore(n + 1));
   };
@@ -1863,8 +1889,8 @@ async function start() {
   const feel = (name, hold) => {
     // El susto es un respingo: se echa atrás y se estira antes de asentarse.
     if (name === 'startled' && mood !== MOOD.startled) {
-      vel.push -= MOTION.jolt.back;
-      vel.squash += MOTION.jolt.up;
+      kick('push', -MOTION.jolt.back);
+      kick('squash', MOTION.jolt.up);
       // Y la trama da el respingo con ella: el anillo más fuerte.
       tide.ring(1.2);
     }
@@ -1974,8 +2000,8 @@ async function start() {
     if (glanceAt >= 0) mend();
     glancing = GESTURE.demand;
     glanceAt = performance.now();
-    vel.push -= wind[0];
-    vel.squash -= wind[1];
+    kick('push', -wind[0]);
+    kick('squash', -wind[1]);
     feel('indignant', time * hold * 1000);
     relief = setTimeout(() => {
       act('nod', -chin);
@@ -2007,6 +2033,11 @@ async function start() {
     tide.nudge();
     if (asleep) {
       asleep = false;
+      // Si la pillan a medio ronquido, lo que llevaba se deshace sin corte.
+      if (snoreAt >= 0) {
+        snoreAt = -1;
+        mend();
+      }
       wokeAt = performance.now();
       quiet();
       feel('startled', 700);
@@ -2104,8 +2135,8 @@ async function start() {
         // El suspiro remata la vuelta: si la cortaron, no hay suspiro.
         setTimeout(() => {
           if (asleep || rollAt !== at) return;
-          vel.nod += GESTURE.roll.sigh[0];
-          vel.squash -= GESTURE.roll.sigh[1];
+          kick('nod', GESTURE.roll.sigh[0]);
+          kick('squash', -GESTURE.roll.sigh[1]);
           tide.ring(0.6);
           blinked = 0;
           blink();
@@ -2125,9 +2156,9 @@ async function start() {
       turn: 0.9,
       once: () => {
         const { after, time, wind } = GESTURE.flick;
-        vel.yaw += wind[0];
-        vel.push -= wind[1];
-        vel.squash -= wind[2];
+        kick('yaw', wind[0]);
+        kick('push', -wind[1]);
+        kick('squash', -wind[2]);
         // Si aún iban las cejas de otro enlace, con costura.
         if (flickAt >= 0) mend();
         flickSize = 1;
@@ -2171,8 +2202,8 @@ async function start() {
       face: MICRO.name,
       once: () => {
         if (flickAt >= 0) mend();
-        vel.squash -= 0.7;
-        vel.nod += 0.5;
+        kick('squash', -0.7);
+        kick('nod', 0.5);
         flickSize = 0.8;
         flickAt = performance.now() + 90;
         wake();
@@ -2195,8 +2226,8 @@ async function start() {
       say: 'about',
       face: MICRO.about,
       once: () => {
-        vel.tilt -= 1.1;
-        vel.nod += 0.6;
+        kick('tilt', -1.1);
+        kick('nod', 0.6);
         blinked = 0;
         blink();
         later(420, () => {
@@ -2212,8 +2243,8 @@ async function start() {
       say: 'contact',
       face: MICRO.contact,
       once: () => {
-        vel.push -= 2.4;
-        vel.squash -= 0.5;
+        kick('push', -2.4);
+        kick('squash', -0.5);
         later(170, () => {
           if (flickAt >= 0) mend();
           flickSize = 0.5;
@@ -2231,7 +2262,7 @@ async function start() {
       face: MICRO.cv,
       once: () => {
         trail[0].vx -= 3;
-        vel.squash += 0.6;
+        kick('squash', 0.6);
         wake();
         later(240, () => {
           trail[0].vx -= 2;
@@ -2250,7 +2281,7 @@ async function start() {
       say: 'lang',
       face: MICRO.lang,
       once: () => {
-        vel.tilt += 1.6;
+        kick('tilt', 1.6);
         act('shake', 0.6);
       },
     },
