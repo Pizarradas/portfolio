@@ -162,6 +162,64 @@ const LID = {
 // `grip` y `back`, lo deprisa que los ojos siguen al bizqueo mientras la
 // pulsan y lo deprisa que se descruzan al soltarla (1/s).
 const CROSS = { after: 350, time: 2200, turn: 0.4, down: 0.07, grip: 30, back: 12 };
+// Aguantar la respiración: pulsada y sin girarla, además de bizquear se queda
+// sin aire, y al soltarla lo recupera. Con los principios de la animación:
+//  · anticipación — al cogerla toma aire: se estira (`swell`) en `gulp` s.
+//  · tiempo y entrada lenta — el color no sube a ritmo fijo: tras `after` s
+//    empieza despacio y se acelera hasta `full` s (va elevado a `curve`: al
+//    cuadrado tardaba tres segundos en notarse y el aguante se quedaba sin
+//    nada que mirar).
+//  · puesta en escena — el color cuenta cuánto lleva: de su piel a colorada
+//    (`flush`, lo que multiplica al color) hasta `turn` del recorrido y de
+//    ahí a amoratada (`choke`).
+//  · acción secundaria — cuanto menos aire, más tiembla (`shake`, rad, a
+//    `rate` rad/s) y más quieta se queda la trama (`hush`).
+//  · puesta en escena del aguante — no es una espera: va a más. Pasado
+//    `strain.from` del recorrido aprieta: se le cierran los párpados
+//    (`lid`, `low`), frunce más (`brow`) y mete la barbilla (`nod`). Así la
+//    bocanada sale de unos ojos casi cerrados, y el contraste la hace mayor.
+//    Y tiene final: a los `limit` s no puede más y coge aire ella sola,
+//    aunque la sigan pulsando.
+//  · exageración — contenida: el color llega lejos, el gesto no.
+//  · exageración — en el aguante, contenida; al soltarla, toda: es como
+//    quien sale a la superficie cuando ya no podía más.
+//  · puesta en escena, pose a pose — si aguantó lo bastante (`enough`), al
+//    soltarla van tres poses y ninguna pisa a la otra:
+//      1. la bocanada (MOOD.gasping, `gasp`): los ojos como platos, las
+//         cejas en su tope, la barbilla arriba y estirada todo lo que da,
+//         echándose atrás. `kick` son los impulsos —lo que se estira, lo que
+//         levanta la barbilla y lo que se echa atrás—, `ring` la fuerza del
+//         anillo de la trama y `time` lo que la sostiene (ms): coger tanto
+//         aire lleva su tiempo.
+//      2. el jadeo (`pant`): suelta y vuelve a coger, cada vez con menos
+//         fuerza y más despacio —cuándo suelta (ms) y con cuánta—; `draw` es
+//         lo que tarda en volver a coger (ms) y `again` la parte de esa
+//         fuerza con la que lo hace. Los ojos siguen abiertos y se van
+//         soltando —MOOD.keen en el segundo, MOOD.winded en el tercero—:
+//         la cara cuenta que se le va pasando. `puff` es la parte de la
+//         fuerza de la bocanada con la que jadea. Nada más coger la
+//         bocanada parpadea dos veces seguidas (`blinks`, cuándo, ms), como
+//         quien recobra el pulso: es la acción secundaria del jadeo.
+//      3. el alivio (MOOD.eased, `sigh`): a los `ease` ms cierra los ojos y
+//         suelta el último, largo y sin golpe (`out`, la parte de la fuerza:
+//         con más, la cabeza se aplastaba hasta su tope y el suspiro parecía
+//         un estornudo); dura `relief` ms. Y solo entonces habla: nadie dice
+//         nada mientras le falta el aire.
+//  · squash & stretch — cada bocanada estira y cada soplido aplasta.
+//  · arcos — la barbilla sube al coger aire y cae al soltarlo.
+//  · continuidad y acción solapada — el color vuelve el último, saliendo
+//    despacio (`drain`, 1/s; `fill` es lo deprisa que sigue al aguante
+//    mientras la pulsan) y pasándose de largo: se queda pálida un momento
+//    (`pale`, lo que multiplica al color; se le va a `wan` 1/s).
+const BREATH = {
+  after: 0.35, full: 5.5, gulp: 0.7, swell: 0.04, flush: [1, 0.6, 0.56], choke: [0.76, 0.5, 0.88], turn: 0.55,
+  curve: 1.5, limit: 7.5, strain: { from: 0.5, lid: 0.5, low: 0.14, brow: 0.3, nod: 0.08 },
+  shake: 0.012, rate: 38, hush: 0.6, enough: 0.3, fill: 8, drain: 1.1,
+  gasp: { time: 950, kick: [2.6, 2.2, 6], ring: 1.4 },
+  pant: [[950, 1.7], [1750, 1.3], [2750, 0.9]], puff: 0.8, draw: 330, again: 0.85, blinks: [1120, 1640],
+  ease: 3950, relief: 1900, out: 0.3, sigh: { power: 1.1, speed: 0.6, width: 0.3, life: 2.6 },
+  pale: [1.06, 1.14, 1.16], wan: 0.45,
+};
 // El acabado de cada material. El color y la rugosidad base salen del .blend;
 // esto añade lo que allí hace Cycles solo: el barniz del pelo, la humedad del
 // ojo, el reflejo de las gafas. `tint` corrige el color donde el resultado se
@@ -217,6 +275,17 @@ const MOOD = {
   // tensos, la barbilla baja —mira desde debajo de las cejas— y sin ladearse.
   // Va despacio: pesa.
   judging: { lid: 0.16, low: 0.26, brow: -0.8, skew: 0, nod: 0.09, tilt: 0, pace: 0.6, stretch: 0 },
+  // Aliviada, al recuperar el aire (ver BREATH): los ojos cerrados sin
+  // apretar, las cejas arriba y sueltas, la barbilla caída y la cabeza algo
+  // ladeada, desinflada. Va despacio: es un suspiro.
+  eased: { lid: 1.15, low: 0.02, brow: 0.7, skew: 0, nod: 0.17, tilt: 0.09, pace: 0.45, stretch: -0.05 },
+  // La bocanada de quien casi se ahoga (ver BREATH): los ojos todo lo
+  // abiertos que dan, las cejas en su tope, la barbilla arriba y estirada.
+  // Llega de golpe.
+  gasping: { lid: -0.13, low: -0.03, brow: 1, skew: 0, nod: -0.2, tilt: 0, pace: 2.4, stretch: 0.1 },
+  // Sin resuello, al final del jadeo: los ojos ya casi en su sitio, las
+  // cejas aún algo arriba.
+  winded: { lid: 0.05, low: 0.04, brow: 0.35, skew: 0, nod: 0.03, tilt: 0.02, pace: 0.8, stretch: 0.01 },
   // Concentrada en lo que selecciona quien lee: párpados entornados, ceño
   // fruncido y la barbilla algo baja.
   focused: { lid: 0.4, low: 0.3, brow: -0.55, skew: 0, nod: 0.05, tilt: 0.03, pace: 0.7, stretch: -0.015 },
@@ -375,6 +444,7 @@ const SAY = {
     wake: ['I was awake. I was reviewing tokens.', 'Resting state. It is in the spec.'],
     annoyed: ['This is not the contact button.', 'Still me. Try the work section.'],
     cross: ['That is a long press. There is no context menu.', 'I can see my own nose now. Thank you.', 'Long press detected. Nothing is mapped to it.'],
+    breath: ['Air. Thank you.', 'You held the button. I held my breath.', 'Breathing is back in scope.'],
     asleep: ['Zzz'],
     // Ante cada botón, lo que pasa al pulsarlo.
     name: ['That is me. You are already at the top.'],
@@ -405,6 +475,7 @@ const SAY = {
     wake: ['Estaba despierto. Repasaba tokens.', 'Estado de reposo. Está en la especificación.'],
     annoyed: ['Este no es el botón de contacto.', 'Sigo siendo yo. Prueba con los proyectos.'],
     cross: ['Eso es una pulsación larga. No hay menú contextual.', 'Ya me veo la nariz. Gracias.', 'Pulsación larga detectada. No tiene nada asignado.'],
+    breath: ['Aire. Gracias.', 'Tú aguantabas el botón. Yo, la respiración.', 'Respirar vuelve a estar en el alcance.'],
     asleep: ['Zzz'],
     name: ['Ese soy yo. Ya estás arriba.'],
     work: ['Directo al trabajo. Bien.'],
@@ -901,7 +972,7 @@ function build(T, file, envMap) {
     add(low, sector(rest, () => rest + LID.low.reach, fall(radius + LID.low.thick, LID.low.fade)), skin);
     lows.push(low);
   }
-  return { pose, neck, eyes, lids, lows, brows, specs, tuft, sclera: materials.eyeball };
+  return { pose, neck, eyes, lids, lows, brows, specs, tuft, sclera: materials.eyeball, skin: materials.skin };
 }
 
 // La trama de la portada. `pitch` es la distancia entre puntos (px) y `turn` el
@@ -1298,8 +1369,9 @@ async function start() {
   // El azul de la página rebota desde abajo, como si la cabeza estuviera en él.
   scene.add(new T.HemisphereLight(0xffffff, 0x1e3aff, LIGHT.bounce));
 
-  const { pose, neck, eyes, lids, lows, brows, specs, tuft, sclera } = build(T, file, envMap);
+  const { pose, neck, eyes, lids, lows, brows, specs, tuft, sclera, skin } = build(T, file, envMap);
   const white = sclera ? sclera.color.clone() : null;
+  const flesh = skin ? skin.color.clone() : null;
   scene.add(pose);
   const depth = pose.position.z;
 
@@ -1455,6 +1527,12 @@ async function start() {
   // aprieta los párpados (ms, o -1).
   let stillAt = performance.now();
   let red = 0;
+  // Lo que lleva sin aire, de 0 a 1 (ver BREATH).
+  let breath = 0;
+  // Lo pálida que se queda al recuperarlo, de 0 a 1.
+  let wan = 0;
+  // Ya cogió aire por su cuenta: al soltarla no hay nada más que decir.
+  let spent = false;
   let relieved = false;
   let squeezeAt = -1;
   // La cabezada (ver FIGHT): desde cuándo (ms, o -1) y cuánto queda de ella
@@ -1549,14 +1627,16 @@ async function start() {
     }
     const close = Math.max(0, loomed);
     const [narrow, tense] = glancing.squint || [0, 0];
-    want.lid = base.lid + face.lid + STARE.wide * red + loomed * narrow;
-    want.brow = clamp(base.brow * (face.ease ?? 1) + face.brow + idle.brow + STARE.brow * red, -1, 1);
+    // Sin aire aprieta (ver BREATH.strain), más cuanto menos le queda.
+    const taut = heldAt >= 0 ? ramp(breath, BREATH.strain.from, 1) : 0;
+    want.lid = base.lid + face.lid + STARE.wide * red + loomed * narrow + taut * BREATH.strain.lid;
+    want.brow = clamp(base.brow * (face.ease ?? 1) + face.brow + idle.brow + STARE.brow * red - taut * BREATH.strain.brow, -1, 1);
     want.sway = idle.sway;
     want.lean = idle.lean;
     want.skew = face.skew + quirked * (glancing.quirk || 0);
-    want.nod = face.nod + close * (glancing.chin || 0);
+    want.nod = face.nod + close * (glancing.chin || 0) + taut * BREATH.strain.nod;
     want.tilt = face.tilt + cocked * (glancing.cock || 0);
-    want.low = face.low + STARE.low * red + loomed * tense;
+    want.low = face.low + STARE.low * red + loomed * tense + taut * BREATH.strain.low;
     for (let i = kicks.length - 1; i >= 0; i--) {
       const k = kicks[i];
       vel[k.key] += (k.amount * Math.min(dt, k.left)) / MOTION.kick;
@@ -1664,6 +1744,34 @@ async function start() {
     now.cross = sight.cross.x;
     if (Math.abs(cross - now.cross) > 0.0006 || Math.abs(sight.cross.v) > 0.004) moving = true;
     if (heldAt >= 0 && held > 0.25 && mood === MOOD.startled) feel('squint');
+
+    // Sin aire (ver BREATH). `gulped` es la bocanada del principio; `breath`,
+    // lo que lleva aguantando: sigue de cerca al tiempo mientras la pulsan y
+    // se va despacio al soltarla. El color sale de ahí, en dos tramos.
+    const apnea = heldAt < 0 ? -1 : (t - heldAt) / 1000 - BREATH.after;
+    const gulped = apnea < 0 ? 0 : ramp(apnea, 0, BREATH.gulp);
+    const choking = apnea < 0 ? 0 : clamp(apnea / (BREATH.full - BREATH.after), 0, 1) ** BREATH.curve;
+    // No puede más: coge aire ella sola, aunque la sigan pulsando.
+    if (apnea > BREATH.limit - BREATH.after) {
+      heldAt = -1;
+      spent = true;
+      surface(breath);
+    }
+    breath += (choking - breath) * (1 - Math.exp(-dt * (choking > breath ? BREATH.fill : BREATH.drain)));
+    if (breath < 0.002 && choking === 0) breath = 0;
+    else moving = true;
+    // La palidez asoma según se va el color y se le pasa sola.
+    wan *= Math.exp(-dt * BREATH.wan);
+    if (wan < 0.004) wan = 0;
+    else moving = true;
+    if (flesh) {
+      const { flush, choke, turn, pale } = BREATH;
+      const a = clamp(breath / turn, 0, 1);
+      const b = clamp((breath - turn) / (1 - turn), 0, 1);
+      const c = wan * (1 - clamp(breath * 3, 0, 1));
+      const mix = i => (1 + (flush[i] - 1) * a) * (1 + (choke[i] / flush[i] - 1) * b) * (1 + (pale[i] - 1) * c);
+      skin.color.setRGB(flesh.r * mix(0), flesh.g * mix(1), flesh.b * mix(2));
+    }
 
     // Los ojos en blanco (ver GESTURE.roll). `wound` es el impulso, de 0 a 1 y
     // vuelve; `rolled`, la vuelta, igual; `round` va de un lado al otro
@@ -1849,7 +1957,7 @@ async function start() {
     const leant = Math.sin(hover.phase * 0.5 + 1) * hover.gain * FLOAT.roll;
     pose.position.y = afloat * FLOAT.rise - Math.sin(Math.PI * close) * (glancing.arc || 0);
     // Se aplasta al asentir y al girar deprisa, y se estira con la cara.
-    want.squash = face.stretch + loomed * (glancing.stretch || 0) + afloat * FLOAT.swell + snored * SNORE.swell + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + thrown * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
+    want.squash = face.stretch + gulped * BREATH.swell + loomed * (glancing.stretch || 0) + afloat * FLOAT.swell + snored * SNORE.swell + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + thrown * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
     const tall = 1 + clamp(now.squash, -MOTION.squash.max, MOTION.squash.max);
     const wide = 1 / Math.sqrt(tall);
     neck.scale.set(wide, tall, wide);
@@ -1881,7 +1989,7 @@ async function start() {
     tide.lift = afloat;
     tide.turn[0] = Math.sin(ry);
     tide.turn[1] = rx;
-    tide.calm = (1 - 0.6 * red) * (1 - close * (glancing.hush || 0));
+    tide.calm = (1 - 0.6 * red) * (1 - close * (glancing.hush || 0)) * (1 - BREATH.hush * breath);
     tide.reel = Math.sin(wobble) * daze;
     tide.near = now.push;
     tide.dusk = close * (glancing.dusk || 0);
@@ -1914,6 +2022,12 @@ async function start() {
     const tremor = STARE.shake * red * red;
     const tx = Math.sin((t / 1000) * STARE.rate) * tremor;
     const ty = Math.sin((t / 1000) * STARE.rate * 1.37 + 1) * tremor;
+    // Sin aire tiembla la cabeza entera, no los ojos: cada vez más.
+    if (heldAt >= 0 && breath > 0.01) {
+      const shiver = BREATH.shake * breath;
+      neck.rotation.z += Math.sin((t / 1000) * BREATH.rate) * shiver;
+      neck.rotation.x += Math.sin((t / 1000) * BREATH.rate * 1.31 + 2) * shiver * 0.6;
+    }
     for (const e of eyes) {
       const side = now.ex * (now.ex * e.out < 0 ? LIMIT.eye[2] : 1) + tx;
       e.outer.rotation.set(
@@ -2764,8 +2878,59 @@ async function start() {
   let movedAt = 0;
   let turned = 0;
   let pokes = [];
+  // Los jadeos de después de soltar el aire (ver BREATH).
+  let panting = [];
+  const settle2 = () => {
+    for (const id of panting) clearTimeout(id);
+    panting = [];
+  };
+  // Sale a la superficie (ver BREATH): la bocanada, sostenida; el jadeo,
+  // cada vez menos; y, al final, el alivio. `choked` es lo que llevaba sin
+  // aire, de 0 a 1: con menos, todo va más flojo.
+  const surface = choked => {
+    const { gasp, pant, puff, draw, again, sigh, relief } = BREATH;
+    const much = 0.6 + 0.4 * choked;
+    const after = (ms, run) => panting.push(setTimeout(run, ms));
+    const inhale = power => {
+      kick('squash', gasp.kick[0] * power);
+      kick('nod', -gasp.kick[1] * power);
+    };
+    const exhale = power => {
+      kick('squash', -gasp.kick[0] * power);
+      kick('nod', gasp.kick[1] * power);
+      tide.ring(sigh.power * power, sigh);
+    };
+    settle2();
+    quiet();
+    feel('gasping');
+    inhale(much);
+    kick('push', -gasp.kick[2] * much);
+    tide.ring(gasp.ring * much);
+    pant.forEach(([at, power], i) => {
+      after(at, () => {
+        exhale(power * puff * much);
+        if (i === 0) wan = 1;
+        else feel(i === 1 ? 'keen' : 'winded');
+      });
+      after(at + draw, () => inhale(power * puff * again * much));
+    });
+    // Los dos parpadeos van más juntos de lo que `blink` deja: a mano.
+    for (const at of BREATH.blinks)
+      after(at, () => {
+        if (blinkAt >= 0) return;
+        blinkAt = blinked = performance.now();
+        wake();
+      });
+    after(BREATH.ease, () => {
+      feel('eased', relief);
+      exhale(BREATH.out * much);
+      say('breath');
+    });
+  };
   canvas.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
+    settle2();
+    spent = false;
     dragging = true;
     turned = 0;
     heldAt = performance.now();
@@ -2807,6 +2972,9 @@ async function start() {
     if (!dragging) return;
     dragging = false;
     const crossed = now.cross;
+    const choked = heldAt >= 0 ? breath : 0;
+    const done = spent;
+    spent = false;
     heldAt = -1;
     stir();
     delete stage.dataset.grab;
@@ -2820,7 +2988,10 @@ async function start() {
     if (coasting) turned += Math.abs(spin.x) / SPIN.drag;
     else now.drag = ((((now.drag + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
     want.drag = want.tip = 0;
-    blink();
+    // Quien sale a coger aire no pestañea: abre los ojos de golpe.
+    if (!(choked > BREATH.enough && turned <= 0.12) && !done) blink();
+    // Si ya cogió aire ella sola, soltarla no añade nada: sigue a lo suyo.
+    if (done && turned <= 0.12) return;
 
     if (turned > 9) {
       feel('dizzy', 2600);
@@ -2831,6 +3002,8 @@ async function start() {
     } else if (turned > 0.12) {
       feel('sceptical', 2200);
       say('turn');
+    } else if (choked > BREATH.enough) {
+      surface(choked);
     } else if (crossed > 0.5) {
       feel('dizzy', 1800);
       say('cross');
