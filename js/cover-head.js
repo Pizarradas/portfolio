@@ -510,8 +510,9 @@ const GESTURE = {
   //      barbilla (`chin`, radianes) —mira cada vez más desde debajo de las
   //      cejas—, entorna los ojos (`squint`: lo que cierra el párpado de
   //      arriba y lo que sube el de abajo), la luz le baja (`lamp`: las
-  //      sombras suben por la cara) y la trama de detrás se aquieta (`hush`):
-  //      la puesta en escena, que no deja mirar a otro sitio.
+  //      sombras suben por la cara) y la trama de detrás se aquieta (`hush`),
+  //      se oscurece hacia fuera (`dusk`) y se encoge (ver TRAME.react): la
+  //      puesta en escena, que no deja mirar a otro sitio.
   //   5. No llega del todo: se queda a `creep` del camino, aguanta, y el
   //      último tramo lo hace de un golpe (`lean`), encogiéndose al frenar
   //      (`stop`, estiramiento/s), con las gafas y el tupé pasándose de largo.
@@ -523,7 +524,7 @@ const GESTURE = {
   //   7. Se retira más despacio de lo que vino. La cabeza se va primero y los
   //      ojos se quedan en quien mira hasta el final (`hold`, `back`).
   // `mood` es la parte del tiempo que dura la cara.
-  judge: { time: 9.6, mood: 0.87, go: 0.03, hold: 0.93, back: 0.97, brow: 0, head: 1, near: 0.2, headIn: [0.05, 0.2], headOut: [0.85, 1], dip: 0.05, wind: [3, 0.8], recoil: [0.15, 0.24, 0.08], loom: [0.2, 0.56, 0.82, 0.99], creep: 0.8, lean: [0.6, 0.635], stop: 0.7, zoom: 3.3, arc: 0.08, chin: 0.05, stretch: 0.025, squint: [0.16, 0.12], cock: 0.085, scan: [0.67, 0.78, 0.12], quirk: 0.5, droop: [0.79, 0.86, 1], lamp: 0.45, hush: 0.75 },
+  judge: { time: 9.6, mood: 0.87, go: 0.03, hold: 0.93, back: 0.97, brow: 0, head: 1, near: 0.2, headIn: [0.05, 0.2], headOut: [0.85, 1], dip: 0.05, wind: [3, 0.8], recoil: [0.15, 0.24, 0.08], loom: [0.2, 0.56, 0.82, 0.99], creep: 0.8, lean: [0.6, 0.635], stop: 0.7, zoom: 3.3, arc: 0.08, chin: 0.05, stretch: 0.025, squint: [0.16, 0.12], cock: 0.085, scan: [0.67, 0.78, 0.12], quirk: 0.5, droop: [0.79, 0.86, 1], lamp: 0.45, hush: 0.75, dusk: 1 },
   // Las cejas, arriba dos veces seguidas, y no iguales, que quedaba mecánico:
   // un toque corto y luego uno más alto y más largo (`size`, de -1 a 1;
   // `split` es la parte del tiempo que se lleva el primero). Las dos cejas van
@@ -936,9 +937,31 @@ function build(T, file, envMap) {
 // por palabra, alternando fuerte y flojo (`talk`, hasta `words`, cada `beat`
 // ms): la trama lleva el compás de la frase. `speed` por `beat` tiene que
 // pasar del doble de `width`, o los anillos se funden en una sola onda.
+//
+// Y la luz. En reposo la trama es tinta plana, como en prensa: todos los
+// puntos con la misma opacidad y solo cambia el tamaño. La opacidad se mueve
+// únicamente cuando pasa algo, y siempre con el tamaño, nunca por su cuenta:
+// `wave.glow`: la cresta de la onda brilla un poco más que el valle.
+// `ring.glow`: el frente del anillo destella y lo de justo delante se apaga,
+// con lo que el anillo se anuncia también en la luz y hace falta deformar
+// menos para que se vea.
+// `born.glow` y `born.pop`: al nacer, cada punto llega encendido y pasado de
+// tamaño, y se asienta.
+// `react.sleep`: dormida, la trama baja la luz; al despertar, vuelve.
+// `react.dusk`: cuando juzga (ver GESTURE.judge) la trama se oscurece, más
+// hacia fuera (lo que pierde en el centro y lo que pierde de más en el
+// borde): un foco que se cierra sobre la cabeza.
+// `react.depth`: la trama está detrás. Cuando la cabeza se acerca a la
+// cámara, la retícula se encoge hacia el centro (parte por unidad de avance)
+// y cuando se echa atrás, se abre: el fondo se aleja mientras ella crece, el
+// travelling compensado del cine.
+// `light`: entre qué opacidades se mueve un punto (1 es la tinta) y de cuánto
+// en cuánto. Los puntos se pintan por niveles, un trazo por nivel: en reposo
+// es uno solo, igual que antes.
 const TRAME = {
-  react: { ease: 1.6, calm: 0.45, wild: 1.7, swell: 0.07, drift: 0.07, lag: 5, reel: 0.05 },
-  ring: { speed: 1.5, from: 0.35, born: 0.09, width: 0.12, life: 1.05, size: 0.55, push: 0.22, lead: 0.4, talk: [0.55, 0.3], words: 7, beat: 250 },
+  react: { ease: 1.6, calm: 0.45, wild: 1.7, swell: 0.07, drift: 0.07, lag: 5, reel: 0.05, depth: 0.035, sleep: 0.35, dusk: [0.3, 0.5] },
+  ring: { speed: 1.5, from: 0.35, born: 0.09, width: 0.12, life: 1.05, size: 0.45, push: 0.22, lead: 0.4, glow: 0.7, talk: [0.55, 0.3], words: 7, beat: 250 },
+  light: { low: 0.2, high: 2.4, step: 0.1 },
   pitch: 26,
   turn: Math.PI / 4,
   inner: 0.5,
@@ -946,20 +969,21 @@ const TRAME = {
   dot: 0.27,
   ink: 0.24,
   cut: 0.2,
-  wave: { size: 0.3, length: 0.55, time: 5 },
+  wave: { size: 0.3, length: 0.55, time: 5, glow: 0.2 },
   // La entrada: la trama nace de la cabeza y se abre hacia fuera. `time` es
   // lo que tarda (s), `from` dónde empieza y `edge` lo blando que es el
   // frente, los dos en radios del retrato.
-  born: { time: 0.9, from: 0.3, edge: 0.4 },
+  born: { time: 0.9, from: 0.3, edge: 0.4, glow: 0.8, pop: 0.25 },
 };
 
 // Lo que la cabeza le cuenta a la trama: si está despierta, el ritmo de su
 // cara (`pace`), por dónde va la flotación (`lift`, de -1 a 1), hacia dónde
 // está vuelta (`turn`: a los lados y en vertical), lo tensa que está (`calm`:
-// 1 es tranquila) y cuánto se marea (`reel`). `nudge` y `ring` los pone la
+// 1 es tranquila), cuánto se marea (`reel`), lo que se ha acercado a la
+// cámara (`near`, unidades) y cuánto se cierra el foco (`dusk`, de 0 a 1). `nudge` y `ring` los pone la
 // trama: uno para que la avisen cuando cambia algo y otro para que le manden
 // un anillo, con su fuerza.
-const tide = { awake: true, pace: 1, lift: 0, turn: [0, 0], calm: 1, reel: 0, nudge: () => {}, ring: () => {} };
+const tide = { awake: true, pace: 1, lift: 0, turn: [0, 0], calm: 1, reel: 0, near: 0, dusk: 0, nudge: () => {}, ring: () => {} };
 
 /**
  * Trama de la portada: un semitono de prensa —puntos en retícula a 45° que
@@ -993,8 +1017,11 @@ function field(delay = 0) {
   // Lo que le llega de la cabeza, ya frenado: el ritmo, el desplazamiento y
   // los anillos en curso.
   let speed = 1;
-  const shift = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } };
+  const shift = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, z: { x: 0, v: 0 } };
   let rings = [];
+  // Los niveles de luz (ver TRAME.light): cuántos hay y cuál es la tinta.
+  const levels = Math.round((TRAME.light.high - TRAME.light.low) / TRAME.light.step) + 1;
+  const paths = new Array(levels);
   const smooth = v => {
     const x = clamp(v, 0, 1);
     return x * x * (3 - 2 * x);
@@ -1039,6 +1066,14 @@ function field(delay = 0) {
     glide(shift.x, -tide.turn[0] * radius * react.drift, react.lag, dt);
     glide(shift.y, -tide.turn[1] * radius * react.drift, react.lag, dt);
     if (Math.abs(shift.x.v) + Math.abs(shift.y.v) > 0.5) moving = true;
+    // Y detrás en profundidad: se encoge cuando ella se acerca.
+    glide(shift.z, tide.near, react.lag, dt);
+    if (Math.abs(shift.z.v) > 0.01) moving = true;
+    const depth = Math.max(0.5, 1 - react.depth * shift.z.x);
+    // La luz de todo: baja dormida y cuando el foco se cierra.
+    const lit = 1 - react.sleep * (1 - swing);
+    const [dim, rim] = react.dusk;
+    const waved = TRAME.wave.size ? reach2 / TRAME.wave.size : 0;
     const ox = cx + shift.x.x;
     const oy = cy + shift.y.x;
     const cos = Math.cos(TRAME.turn + tide.reel * react.reel);
@@ -1055,27 +1090,36 @@ function field(delay = 0) {
     if (rings.length) moving = true;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = ink;
-    ctx.globalAlpha = TRAME.ink;
+    paths.fill(null);
     const reach = radius * TRAME.outer;
     const steps = Math.ceil(reach / TRAME.pitch) + 1;
-    ctx.beginPath();
     for (let i = -steps; i <= steps; i++) {
       for (let j = -steps; j <= steps; j++) {
         const u = i * TRAME.pitch;
         const v = j * TRAME.pitch;
-        let x = ox + u * cos - v * sin;
-        let y = oy + u * sin + v * cos;
+        let x = ox + (u * cos - v * sin) * depth;
+        let y = oy + (u * sin + v * cos) * depth;
         if (x < wall || y > floor || x < 0 || x > w || y < 0) continue;
         const far = Math.hypot(u, v) / radius;
         // Crece de fuera adentro y, ya detrás de la cabeza, no hace falta más.
         let size = smooth((TRAME.outer - far) / (TRAME.outer - TRAME.inner));
         // Se apaga al acercarse al texto y a los datos, sin corte.
         size *= smooth((x - wall) / (radius * 0.35)) * smooth((floor - y) / (radius * 0.25));
-        if (grown < 1) size *= smooth((front - far) / TRAME.born.edge);
+        let glow = lit;
+        let pop = 0;
+        if (grown < 1) {
+          const come = smooth((front - far) / TRAME.born.edge);
+          size *= come;
+          // Recién llegado: encendido y pasado de tamaño, y se asienta.
+          pop = 4 * come * (1 - come);
+          glow += TRAME.born.glow * pop;
+        }
         // El corte va antes de la onda: así decide qué puntos existen y la
         // onda solo los hace respirar, sin encenderlos y apagarlos en el borde.
         if (size < TRAME.cut) continue;
-        size *= (1 + reach2 * Math.sin(far * beat - phase)) * breath;
+        const crest = Math.sin(far * beat - phase);
+        size *= (1 + reach2 * crest) * breath * (1 + TRAME.born.pop * pop);
+        glow += TRAME.wave.glow * waved * crest;
         // Al paso de un anillo crece y se aparta; justo por delante, se encoge.
         let bump = 0;
         for (const g of rings) {
@@ -1085,17 +1129,26 @@ function field(delay = 0) {
         }
         if (bump) {
           size *= Math.max(0.2, 1 + ring.size * bump);
+          glow += ring.glow * bump;
           const away = (bump * ring.push * TRAME.pitch) / (far * radius || 1);
           x += (x - ox) * away;
           y += (y - oy) * away;
         }
         // Por fuerte que sea el anillo, dos puntos vecinos no llegan a fundirse.
-        const r = Math.min(size * TRAME.dot, 0.48) * TRAME.pitch;
-        ctx.moveTo(x + r, y);
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+        const r = Math.min(size * TRAME.dot, 0.48) * TRAME.pitch * depth;
+        // El foco: lo de fuera se apaga más que lo de dentro.
+        if (tide.dusk) glow *= 1 - tide.dusk * (dim + rim * clamp((far - TRAME.inner) / (TRAME.outer - TRAME.inner), 0, 1));
+        const level = clamp(Math.round((glow - TRAME.light.low) / TRAME.light.step), 0, levels - 1);
+        const path = (paths[level] ||= new Path2D());
+        path.moveTo(x + r, y);
+        path.arc(x, y, r, 0, Math.PI * 2);
       }
     }
-    ctx.fill();
+    for (let k = 0; k < levels; k++) {
+      if (!paths[k]) continue;
+      ctx.globalAlpha = TRAME.ink * (TRAME.light.low + k * TRAME.light.step);
+      ctx.fill(paths[k]);
+    }
     if (moving && visible) frame = requestAnimationFrame(draw);
   };
   const wake = () => {
@@ -1830,6 +1883,8 @@ async function start() {
     tide.turn[1] = rx;
     tide.calm = (1 - 0.6 * red) * (1 - close * (glancing.hush || 0));
     tide.reel = Math.sin(wobble) * daze;
+    tide.near = now.push;
+    tide.dusk = close * (glancing.dusk || 0);
     // Lo suelto persigue a la cabeza: se retrasa cuando arranca y se pasa
     // cuando para. Solo las aceleraciones: a velocidad constante va con ella.
     // Un salto de más de media vuelta es la cuenta del giro, no un movimiento.
