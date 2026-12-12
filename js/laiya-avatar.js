@@ -24,10 +24,13 @@
  * que las unen aparecen cuando la forma es estructura y se rompen cuando se
  * divide.
  *
- * En reposo el color es el de la marca: la rampa de azules, el navy y la luz
- * blanca. Cuando siente algo vira hacia su tono de ánimo —cian atenta,
- * violeta pensando, ámbar contenta, oro orgullosa, fucsia traviesa…—, la
- * única excepción a la paleta única (BRAND.md §4), acotada a este enjambre.
+ * En reposo es un semitono en el azul de la marca sobre el papel de la
+ * página —la trama de la portada, del revés—, con unas pocas partículas en
+ * tinta que hacen de sello. Solo tres estados cambian el color —cian cuando
+ * escucha, violeta cuando piensa, gris lila cuando no lo sabe—: la única
+ * excepción a la paleta única (BRAND.md §4), acotada a este enjambre. Los
+ * demás ánimos se quedan en el azul y se dicen con el movimiento: la
+ * emoción con color y cara es cosa del retrato de la portada.
  *
  * La forma dice qué hace; el ánimo, cómo está (MOODS). Cada ánimo es un
  * puñado de parámetros que el cuerpo persigue poco a poco: dónde cae en la
@@ -36,7 +39,7 @@
  * caen los hombros. Tranquila respira despacio; pensando se agita y gira;
  * contenta centellea y da saltitos; orgullosa de una cifra se queda quieta y
  * nítida; sin saber se apaga a gris y se hunde; con «rompe la web» se vuelve
- * traviesa; si se le hace cosquillas, se ríe; si nadie le hace caso, se
+ * traviesa; si nadie le hace caso, se
  * duerme —y se despierta con un respingo—.
  *
  * Con `prefers-reduced-motion` no hay bucle: se pinta la forma y se para; el
@@ -424,18 +427,21 @@ varying float vTwinkle;
 void main(){
   float d = length(gl_PointCoord - .5);
   // Un núcleo nítido y un halo tenue: con solo el degradado, cada punto era
-  // una mancha y las formas se leían borrosas.
-  float a = max(smoothstep(.42, .26, d), smoothstep(.5, .0, d) * .3 * (.5 + uShine)) * mix(.22, 1., vFront);
+  // una mancha y las formas se leían borrosas. En tinta no hay halo y el
+  // borde es seco: cada partícula es un punto de semitono, como los de la
+  // trama de la portada, y la tinta no brilla.
+  float disc = mix(smoothstep(.42, .26, d), smoothstep(.4, .34, d), uInk);
+  float halo = smoothstep(.5, .0, d) * .3 * (.5 + uShine) * (1. - uInk);
+  float a = max(disc, halo) * mix(.22, 1., vFront);
   // Cada partícula tiene su escalón en la rampa; el tinte sube todas hacia
   // la luz y el destello las lleva a blanco un instante.
   // El ánimo desplaza toda la rampa (uRamp); el centelleo sube a la luz.
   float k = clamp(.3 + vSeed * .6 + uTint * .4 + vBright * .5 + (uRamp - .5) * .7 + vTwinkle * .6, 0., 1.);
   vec3 col = k < .5 ? mix(uCore, uLight, k * 2.) : mix(uLight, uGlow, (k - .5) * 2.);
-  // En tinta (tema «ma») la rampa se queda entre la tinta y la tinta tenue:
-  // subir hacia el brillo es subir hacia el azul, y con la rampa de luz media
-  // nube acababa azul. El azul queda para las partículas brillantes (el 6 %),
-  // que hacen de sello, y para el centelleo.
-  vec3 inkCol = mix(mix(uCore, uLight, k * .85), uGlow, clamp(vBright * .9 + vTwinkle * .4, 0., 1.));
+  // En tinta la rampa se queda entre el azul de marca y su tono tenue: es
+  // un semitono azul sobre papel. La tinta del texto queda para las
+  // partículas brillantes (el 6 %), que hacen de sello, y para el centelleo.
+  vec3 inkCol = mix(mix(uCore, uLight, k * .45), uGlow, clamp(vBright * .9 + vTwinkle * .4, 0., 1.));
   col = mix(col, inkCol, uInk);
   // El tono del ánimo, con su propia rampa: hondo, el tono, y luz blanca.
   // Su escalón no lo mueve uRamp: si no, los ánimos claros (contenta,
@@ -443,7 +449,9 @@ void main(){
   float km = clamp(.22 + vSeed * .5 + vBright * .4 + vTwinkle * .7, 0., 1.);
   vec3 mc = km < .5 ? mix(uMood * .35, uMood, km * 2.) : mix(uMood, uGlow, (km - .5) * 2.);
   col = mix(col, mc, uHue);
-  col = mix(col, uGlow, uFlare * .7);
+  // El destello: hacia la luz, o, en tinta, hacia el azul de marca entero
+  // (sobre papel, destacar es cargar tinta, y el sello ya es oscuro).
+  col = mix(col, mix(uGlow, uCore, uInk), uFlare * .7);
   // Al no saber: hacia el gris de la rampa neutra, menos luz.
   vec3 grey = vec3(dot(col, vec3(.299, .587, .114)));
   col = mix(col, grey * .75, max(uDim * .7, uGrey));
@@ -486,8 +494,9 @@ const FLAT = new Set(['spain', 'envelope', 'page', 'access', 'grid', 'line', 'ne
 // Formas de texto (`text:42`): los renglones del muestreo hacen de hilos.
 const TEXT_LINES = 0.45;
 
-// Ánimos. hue: cuánto vira hacia el color propio del ánimo (la paleta de
-// ánimos, `--component-laiya-mood-*`; en reposo, 0: azul de marca).
+// Ánimos. hue: cuánto vira hacia el tono del estado (`--component-laiya-
+// mood-*`). Solo lo tienen atenta, pensando y apenada; en los demás es 0 y
+// el enjambre se queda en el azul de marca: se leen en el movimiento.
 // ramp: posición en la rampa de la marca (0 navy profundo, 1 casi
 // blanco). grey: hacia el gris neutro. chaos: turbulencia entre partículas.
 // breathe/hz: amplitud y ritmo de la respiración. sparkle: centelleo.
@@ -498,20 +507,18 @@ const MOODS = {
   calm: { hue: 0, ramp: 0.45, grey: 0, chaos: 0.04, breathe: 0.035, hz: 0.22, sparkle: 0.12, glow: 0.5, shiver: 0, spin: 1, droop: 0, tilt: 0 },
   attentive: { hue: 0.7, ramp: 0.6, grey: 0, chaos: 0.08, breathe: 0.02, hz: 0.6, sparkle: 0.45, glow: 0.75, shiver: 0, spin: 0.6, droop: 0, tilt: 0.2 },
   thinking: { hue: 0.75, ramp: 0.25, grey: 0, chaos: 0.55, breathe: 0.015, hz: 1.2, sparkle: 0.25, glow: 0.6, shiver: 0, spin: 2.2, droop: 0, tilt: 0 },
-  curious: { hue: 0.7, ramp: 0.65, grey: 0, chaos: 0.15, breathe: 0.03, hz: 0.5, sparkle: 0.5, glow: 0.7, shiver: 0, spin: 0.8, droop: 0, tilt: 1, hold: 1800 },
-  happy: { hue: 0.8, ramp: 0.9, grey: 0, chaos: 0.12, breathe: 0.05, hz: 0.9, sparkle: 0.9, glow: 1, shiver: 0, spin: 1.4, droop: 0, tilt: 0.3, hold: 2600 },
-  proud: { hue: 0.85, ramp: 0.95, grey: 0, chaos: 0, breathe: 0.02, hz: 0.4, sparkle: 0.35, glow: 0.95, shiver: 0, spin: 0.5, droop: 0, tilt: 0, hold: 3200 },
+  curious: { hue: 0, ramp: 0.65, grey: 0, chaos: 0.15, breathe: 0.03, hz: 0.5, sparkle: 0.5, glow: 0.7, shiver: 0, spin: 0.8, droop: 0, tilt: 1, hold: 1800 },
+  happy: { hue: 0, ramp: 0.9, grey: 0, chaos: 0.12, breathe: 0.05, hz: 0.9, sparkle: 0.9, glow: 1, shiver: 0, spin: 1.4, droop: 0, tilt: 0.3, hold: 2600 },
+  proud: { hue: 0, ramp: 0.95, grey: 0, chaos: 0, breathe: 0.02, hz: 0.4, sparkle: 0.35, glow: 0.95, shiver: 0, spin: 0.5, droop: 0, tilt: 0, hold: 3200 },
   sorry: { hue: 0.5, ramp: 0.3, grey: 0.75, chaos: 0.1, breathe: 0.02, hz: 0.15, sparkle: 0, glow: 0.25, shiver: 0, spin: 0.4, droop: 1, tilt: 0, hold: 4200 },
-  mischief: { hue: 0.85, ramp: 0.8, grey: 0, chaos: 0.85, breathe: 0.03, hz: 2, sparkle: 1, glow: 0.9, shiver: 0.35, spin: 2.5, droop: 0, tilt: 0.5 },
-  tickled: { hue: 0.85, ramp: 0.95, grey: 0, chaos: 0.3, breathe: 0.06, hz: 3, sparkle: 1, glow: 1, shiver: 0.8, spin: 3, droop: 0, tilt: 0.6, hold: 1100 },
-  sleepy: { hue: 0.6, ramp: 0.15, grey: 0.2, chaos: 0.02, breathe: 0.06, hz: 0.12, sparkle: 0.03, glow: 0.2, shiver: 0, spin: 0.15, droop: 0.45, tilt: 0 },
+  mischief: { hue: 0, ramp: 0.8, grey: 0, chaos: 0.85, breathe: 0.03, hz: 2, sparkle: 1, glow: 0.9, shiver: 0.35, spin: 2.5, droop: 0, tilt: 0.5 },
+  sleepy: { hue: 0, ramp: 0.15, grey: 0.2, chaos: 0.02, breathe: 0.06, hz: 0.12, sparkle: 0.03, glow: 0.2, shiver: 0, spin: 0.15, droop: 0.45, tilt: 0 },
 };
 // Lo que el motor llama de otra forma.
 const MOOD_ALIAS = { neutral: 'calm', idle: 'calm' };
 // Por si el CSS aún no ha cargado los tokens: los mismos valores.
 const MOOD_FALLBACK = {
-  attentive: '#2ee6ff', curious: '#34f5c5', thinking: '#8f5bff', happy: '#ffb23f', proud: '#ffd75e',
-  sorry: '#8a8fb3', mischief: '#ff3fd2', tickled: '#ff6f91', sleepy: '#4a3bd1',
+  attentive: '#2ee6ff', thinking: '#8f5bff', sorry: '#8a8fb3',
 };
 
 const readColor = (el, name, fallback) => {
@@ -1059,7 +1066,7 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       kick(1600);
     },
     // Ánimo con nombre (MOODS). Los de un momento —happy, proud, curious,
-    // sorry, tickled— caducan solos; `hold` lo cambia.
+    // sorry— caducan solos; `hold` lo cambia.
     setMood(name, hold) {
       name = MOOD_ALIAS[name] || name;
       if (name === 'happy') {
@@ -1077,8 +1084,7 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       setMoodTarget(name, hold != null ? { hold } : {});
       kick(1800);
     },
-    // Reacciones pequeñas: teclear la hace centellear; acercarse, curiosear;
-    // un clic encima, cosquillas.
+    // Reacciones pequeñas: teclear la hace centellear; acercarse, curiosear.
     react(kind) {
       if (kind === 'type') {
         sparkBoost = Math.min(1, sparkBoost + 0.35);
@@ -1087,10 +1093,6 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       } else if (kind === 'near') {
         if (moodName === baseMood || moodName === 'sleepy') api.setMood('curious');
         else kick(400);
-      } else if (kind === 'tickle') {
-        if (!reducedMotion) shiverBoost = 1;
-        bounce = 1;
-        api.setMood('tickled');
       }
     },
     // Aterrizar: el golpe se lee en el aplastado (0–1 según la velocidad).

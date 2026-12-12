@@ -62,18 +62,20 @@
     --component-laiya-spring-flight: 600 0.1;
     --component-laiya-spring-hop: 450 0.25;
 
-    // Tema «ma»: LAIYA deja de ser luz sobre navy y pasa a ser tinta sobre
-    // papel. El cuerpo del enjambre es la tinta del texto, el fondo es el de
-    // la página, las bandas y los hilos van en tinta tenue y lo único azul es
-    // el brillo: las partículas más encendidas, que hacen de sello.
+    // LAIYA es la trama de la portada vista del revés: allí, puntos de
+    // semitono blancos sobre azul de marca; aquí, puntos azules sobre el
+    // papel de la página. El cuerpo del enjambre es el azul de marca, lo que
+    // queda al fondo se aclara hacia el papel, y lo único en tinta es el
+    // sello: las partículas más encendidas. Los hilos, las marcas y los
+    // filetes que LAIYA pinta sobre la página van en ese mismo azul tenue.
     //
-    // Antes: núcleo azul de marca, fondo navy, bandas en `brand-glow` y un
-    // borde en el blanco del contexto navy. Se recupera cambiando estas
-    // cuatro líneas y `--component-laiya-ink`.
-    --component-laiya-orb-core: var(--semantic-color-text);
+    // Antes (tema «ma»): cuerpo en la tinta del texto, tinta tenue al fondo y
+    // el azul solo en el sello. Sobre la portada se leía como un gris ajeno a
+    // la paleta.
+    --component-laiya-orb-core: var(--semantic-color-primary);
     --component-laiya-orb-deep: var(--semantic-color-surface);
-    --component-laiya-orb-light: var(--semantic-color-text-muted);
-    --component-laiya-orb-glow: var(--semantic-color-primary);
+    --component-laiya-orb-light: color-mix(in srgb, var(--semantic-color-primary) 55%, var(--semantic-color-surface));
+    --component-laiya-orb-glow: var(--semantic-color-text);
     // Cómo se funde el enjambre con lo que tiene detrás. `1` es tinta: mezcla
     // normal, las partículas tapan. `0` es luz: mezcla aditiva, que solo se ve
     // sobre fondo oscuro —sobre papel, sumar color lleva al blanco y el
@@ -81,27 +83,25 @@
     // orbe.
     --component-laiya-ink: 1;
 
-    // Ánimos: el color hacia el que vira el enjambre cuando siente algo
-    // (`MOODS` en `js/laiya-avatar.js`). En reposo no se usa ninguno.
+    // Estados: el color hacia el que vira el enjambre cuando escucha, piensa
+    // o no lo sabe (`MOODS` en `js/laiya-avatar.js`). En reposo no se usa
+    // ninguno, y los demás ánimos solo cambian el movimiento.
     --component-laiya-mood-attentive: var(--semantic-color-mood-attentive);
-    --component-laiya-mood-curious: var(--semantic-color-mood-curious);
     --component-laiya-mood-thinking: var(--semantic-color-mood-thinking);
-    --component-laiya-mood-happy: var(--semantic-color-mood-happy);
-    --component-laiya-mood-proud: var(--semantic-color-mood-proud);
     --component-laiya-mood-sorry: var(--semantic-color-mood-sorry);
-    --component-laiya-mood-mischief: var(--semantic-color-mood-mischief);
-    --component-laiya-mood-tickled: var(--semantic-color-mood-tickled);
-    --component-laiya-mood-sleepy: var(--semantic-color-mood-sleepy);
 
-    // Lo que se aparta alrededor del elemento aislado. En el tema «ma» no se
-    // oscurece: se cubre de papel, como una hoja de calco encima de la
+    // Lo que se aparta alrededor del elemento aislado. No se oscurece: se
+    // cubre de papel, como una hoja de calco encima de la
     // página, y lo aislado queda nítido y a su contraste de siempre.
     --component-laiya-scrim: color-mix(in srgb, var(--semantic-color-surface) 88%, transparent);
 
     // La lente: lo que no es el elemento pierde nitidez y color. Un cuarto
     // del desenfoque de los paneles de cristal: se nota, no emborrona.
     --component-laiya-lens-filter: grayscale(1) blur(calc(var(--semantic-blur-panel) / 4));
-    // El velo, cuando LAIYA ocupa el centro: la mitad de ese desenfoque.
-    --component-laiya-veil-filter: blur(calc(var(--semantic-blur-panel) / 2));
+    // El velo, cuando LAIYA ocupa el centro: la mitad de ese desenfoque, y
+    // sin color, como la lente. Sin el `grayscale`, el papel del velo sobre la
+    // portada azul daba un lavanda que no está en la paleta; así da el gris
+    // frío de los neutros y el único azul a la vista es el del enjambre.
+    --component-laiya-veil-filter: grayscale(1) blur(calc(var(--semantic-blur-panel) / 2));
   }
 }

@@ -511,9 +511,9 @@
     closeDock();
   });
 
-  // Personalidad: el puntero cerca la pone curiosa y un clic encima le hace
-  // cosquillas (sin quitarle el clic a lo que haya debajo si es un enlace o
-  // un botón). Escribir la hace centellear.
+  // Gestos mínimos: el puntero cerca la pone curiosa y escribir la hace
+  // centellear. Las cosquillas se retiraron: con quien se juega es con el
+  // retrato de la portada, y LAIYA es el instrumento.
   const nearOrb = (e, f = 0.4) => {
     const r = stage.body.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
@@ -533,15 +533,6 @@
         lastNear = performance.now();
         orb.react('near');
       }
-    },
-    { passive: true },
-  );
-  window.addEventListener(
-    'pointerdown',
-    e => {
-      if (!orb || !stage || !open || !orb.react) return;
-      if (e.target.closest && e.target.closest('a, button, input, textarea, select, label, [role="button"]')) return;
-      if (nearOrb(e, 0.32)) orb.react('tickle');
     },
     { passive: true },
   );

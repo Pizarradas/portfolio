@@ -159,27 +159,28 @@ reaparece, es un error.
 Los complementarios (cian, violeta, fucsia) existen como acento y **nunca** como
 superficie dominante.
 
-**LAIYA tiene paleta propia de ánimos**, y es la única excepción a la paleta
-única. En reposo es tinta sobre papel —un enjambre de partículas de tinta que
-descansa como un ensō abierto— y el único azul de marca es el sello: las
-partículas más encendidas. Cuando siente algo vira hacia un tono:
+**LAIYA tiene tres tonos de estado**, y son la única excepción a la paleta
+única. En reposo es la trama de la portada vista del revés: allí, puntos de
+semitono blancos sobre azul de marca; aquí, un enjambre de puntos en azul de
+marca sobre el papel de la página, con unas pocas partículas en tinta que
+hacen de sello. Solo cambia de color para decir qué está haciendo:
 
-| Ánimo | Tono |
+| Estado | Tono |
 |---|---|
-| atenta | cian `#2EE6FF` |
-| curiosa | menta `#34F5C5` |
-| pensando | violeta `#8F5BFF` |
-| contenta | ámbar `#FFB23F` |
-| orgullosa | oro `#FFD75E` |
-| apenada | gris lila `#8A8FB3` |
-| traviesa | fucsia `#FF3FD2` |
-| cosquillas | coral `#FF6F91` |
-| dormida | índigo `#4A3BD1` |
+| escucha | cian `#2EE6FF` |
+| piensa | violeta `#8F5BFF` |
+| no lo sabe | gris lila `#8A8FB3` |
 
 Son color de partícula, no superficie ni texto: no se usan fuera del enjambre
-(`--component-laiya-mood-*`). Los tonos claros (oro, menta) pierden presencia
-sobre papel; es aceptable porque nunca llevan información sola: el ánimo
-también se ve en el movimiento.
+(`--component-laiya-mood-*`). Lo demás —contenta, orgullosa de una cifra,
+curiosa, dormida— se queda en azul y se dice con el movimiento.
+
+**LAIYA es el instrumento; el personaje es el retrato.** Hasta el 12/12/2026
+LAIYA tenía nueve ánimos con color y cosquillas, porque era la única
+presencia del sitio. Desde que la portada tiene cara, la emoción y el juego
+son del retrato («LAIYA contesta por mí. Yo vigilo.») y LAIYA se limita a
+señalar, medir y citar. Cuando ocupa el centro, la página de detrás pierde
+foco y color: el único azul a la vista es el suyo.
 
 **El azul es superficie dos veces por página y acento el resto.** La portada y
 el cierre van a sangre en azul de marca con tinta blanca (`.syx-on-brand`);
@@ -223,8 +224,8 @@ edición revista (papel kinari, numerales de cartel, etiquetas en vertical).
 - **Pendiente:** las etiquetas en vertical de los encabezados de sección de
   los casos (`scss/utilities/_revista.scss`).
 
-LAIYA no cambia: tinta sobre papel, y sus ánimos como única excepción a la
-paleta.
+LAIYA cambió el 12/12/2026: de tinta sobre papel con nueve ánimos a semitono
+azul con tres tonos de estado (ver «Color»).
 
 ### Imagen
 
