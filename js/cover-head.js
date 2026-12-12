@@ -44,6 +44,14 @@
  *     baja y una ceja en alto, y remata con un golpe de barbilla, el «¿y
  *     bien?», sin apartar la mirada. Mover el puntero antes también se lo
  *     quita, con un parpadeo.
+ *   - Si la marean —el puntero de un lado a otro a toda prisa durante varios
+ *     segundos, clics al aire— para probar qué hace, se planta: deja de
+ *     seguir al puntero, se vuelve a cámara con el ceño fruncido y se va
+ *     acercando muy despacio, entornando los ojos, hasta quedarse encima.
+ *     Allí mira de arriba abajo, levanta una ceja y cierra los ojos una vez,
+ *     sin prisa. Luego se retira poco a poco, sin quitar la vista hasta el
+ *     final, y vuelve a lo suyo. Son casi diez segundos, a propósito. Pasa pocas
+ *     veces: tras cada una descansa y la siguiente cuesta más (ver FUSS).
  *   - Los enlaces de la cabecera tienen cada uno un microgesto, sin dejar de
  *     mirar al puntero: reconoce su nombre en el logotipo, asiente ante
  *     «Work», se ladea ante «About», se arrima atenta ante «Contact», se
@@ -205,6 +213,10 @@ const MOOD = {
   // párpado de abajo tenso, la barbilla baja —mira desde debajo de las
   // cejas— y la cabeza ladeada. Llega de golpe.
   indignant: { lid: 0.05, low: 0.24, brow: -0.15, skew: 1, nod: 0.07, tilt: 0.085, pace: 1.7, stretch: 0.02 },
+  // Juzgando a quien la marea, a cámara: el ceño fruncido, los párpados
+  // tensos, la barbilla baja —mira desde debajo de las cejas— y sin ladearse.
+  // Va despacio: pesa.
+  judging: { lid: 0.16, low: 0.26, brow: -0.8, skew: 0, nod: 0.09, tilt: 0, pace: 0.6, stretch: 0 },
   // Concentrada en lo que selecciona quien lee: párpados entornados, ceño
   // fruncido y la barbilla algo baja.
   focused: { lid: 0.4, low: 0.3, brow: -0.55, skew: 0, nod: 0.05, tilt: 0.03, pace: 0.7, stretch: -0.015 },
@@ -275,6 +287,7 @@ const FLOAT = {
     [MOOD.annoyed, [0.5, 1.4]],
     [MOOD.sceptical, [0.7, 0.9]],
     [MOOD.indignant, [0.3, 1]],
+    [MOOD.judging, [0.12, 0.6]],
     [MOOD.dizzy, [0.3, 1]],
     [MOOD.squint, [0.3, 1]],
     [MOOD.wry, [0.7, 0.8]],
@@ -481,6 +494,36 @@ const GESTURE = {
   // un parpadeo, y la cabeza los sigue (`back`, `headOut`). `after` es lo que
   // espera tras el alivio (ms).
   demand: { after: 520, time: 2.7, go: 0.07, hold: 0.8, back: 0.9, brow: 0, head: 0.85, near: 0.36, headIn: [0.045, 0.2], headOut: [0.84, 1], dip: 0.05, wind: [2.6, 0.7], chin: 0.5, beat: 400, pop: 0.3 },
+  // Juzgar a quien la marea (ver FUSS): la misma mirada a cámara, larga y
+  // lenta, que es lo que la hace incómoda. Va por poses, cada una con su
+  // pausa, y cada tiempo sale de un principio de la animación clásica:
+  //   1. El parón. Se queda clavada, coge impulso hacia atrás (`wind`) y solo
+  //      se mueven los ojos, que van a cámara: mandan ellos.
+  //   2. La cabeza los sigue y se pone de frente sin prisa (`headIn`), bajando
+  //      a mitad del giro (`dip`): el arco.
+  //   3. Antes de venir se echa un poco atrás (`recoil`: entre qué partes del
+  //      tiempo, y cuánto, en parte del `zoom`): la anticipación.
+  //   4. Viene (`loom`: entre qué partes del tiempo se acerca, y entre cuáles
+  //      se va; `zoom`, cuánto, en unidades: la cámara está a 14,5). Sale y
+  //      llega despacio, y no en línea recta: baja a mitad de camino (`arc`,
+  //      unidades). Según se acerca estira el cuello (`stretch`), baja la
+  //      barbilla (`chin`, radianes) —mira cada vez más desde debajo de las
+  //      cejas—, entorna los ojos (`squint`: lo que cierra el párpado de
+  //      arriba y lo que sube el de abajo), la luz le baja (`lamp`: las
+  //      sombras suben por la cara) y la trama de detrás se aquieta (`hush`):
+  //      la puesta en escena, que no deja mirar a otro sitio.
+  //   5. No llega del todo: se queda a `creep` del camino, aguanta, y el
+  //      último tramo lo hace de un golpe (`lean`), encogiéndose al frenar
+  //      (`stop`, estiramiento/s), con las gafas y el tupé pasándose de largo.
+  //      Al llegar ladea la cabeza (`cock`, radianes).
+  //   6. Ya encima, lo que hace mientras juzga: baja la mirada a la mano que
+  //      tiene el ratón y la vuelve a subir (`scan`: entre qué partes del
+  //      tiempo, y cuánto, en radianes), levanta una ceja (`quirk`) y cierra
+  //      los ojos despacio, una vez (`droop`: entre qué partes, y cuánto).
+  //   7. Se retira más despacio de lo que vino. La cabeza se va primero y los
+  //      ojos se quedan en quien mira hasta el final (`hold`, `back`).
+  // `mood` es la parte del tiempo que dura la cara.
+  judge: { time: 9.6, mood: 0.87, go: 0.03, hold: 0.93, back: 0.97, brow: 0, head: 1, near: 0.2, headIn: [0.05, 0.2], headOut: [0.85, 1], dip: 0.05, wind: [3, 0.8], recoil: [0.15, 0.24, 0.08], loom: [0.2, 0.56, 0.82, 0.99], creep: 0.8, lean: [0.6, 0.635], stop: 0.7, zoom: 3.3, arc: 0.08, chin: 0.05, stretch: 0.025, squint: [0.16, 0.12], cock: 0.085, scan: [0.67, 0.78, 0.12], quirk: 0.5, droop: [0.79, 0.86, 1], lamp: 0.45, hush: 0.75 },
   // Las cejas, arriba dos veces seguidas, y no iguales, que quedaba mecánico:
   // un toque corto y luego uno más alto y más largo (`size`, de -1 a 1;
   // `split` es la parte del tiempo que se lleva el primero). Las dos cejas van
@@ -560,6 +603,15 @@ const FIDGET = { every: [3000, 6000], hold: [600, 1500], eyes: 0.09, yaw: 0.05, 
 // `orb`: dónde está el orbe de LAIYA en la ventana (fracción del ancho y del
 // alto) y los ms que le sostiene la mirada antes de volver a seguir al puntero.
 const REACT = { read: { odds: 0.5, hold: 1.6 }, back: 3000, orb: { x: 0.5, y: 0.38, hold: 1400 } };
+// El mareo a propósito: quien mueve el puntero a toda prisa un buen rato, o
+// pincha al aire, está probando qué hace. Lo mide un depósito que se llena y
+// se vacía. Se llena mientras el puntero va más deprisa que `fast` (anchos de
+// ventana por segundo: cruzar la pantalla una vez no cuenta, agitarlo sí), y
+// tarda `fill` segundos seguidos en llenarse; cada clic fuera de un enlace o
+// un botón suma `click`. Se vacía solo en `drain` segundos. Lleno, juzga (ver
+// GESTURE.judge). Para que no sea un recurso: después descansa `again`
+// segundos sin contar nada y la vez siguiente hace falta `harder` veces más.
+const FUSS = { fast: 1.5, fill: 3.6, drain: 7, click: 0.15, again: 45, harder: 1.6 };
 // Lo que la hace un objeto y no un vídeo.
 // `LAMP`: cuánto se desplaza la luz principal con el puntero (unidades de la
 // escena, a los lados y en vertical); las sombras de cejas, nariz y gafas se
@@ -1421,14 +1473,37 @@ async function start() {
         moving = true;
       }
     }
-    want.lid = base.lid + face.lid + STARE.wide * red;
+    // Juzgando (ver GESTURE.judge): `loomed` es lo que se ha acercado, de 0 a
+    // 1 y vuelve (un poco por debajo de cero mientras coge impulso);
+    // `cocked`, el ladeo al llegar; `scanned`, la mirada de arriba abajo;
+    // `quirked`, la ceja; `drooped`, el parpadeo lento.
+    let loomed = 0;
+    let cocked = 0;
+    let scanned = 0;
+    let quirked = 0;
+    let drooped = 0;
+    if (glanceAt >= 0 && glancing.loom && t >= glanceAt) {
+      const { loom, creep, lean, recoil, scan, droop } = glancing;
+      const p = (t - glanceAt) / 1000 / glancing.time;
+      const bump = (a, b) => Math.sin(Math.PI * clamp((p - a) / (b - a), 0, 1)) ** 2;
+      const gone = 1 - ramp(p, loom[2], loom[3]);
+      const last = ramp(p, lean[0], lean[1]);
+      loomed = (creep * ramp(p, loom[0], loom[1]) + (1 - creep) * last) * gone - recoil[2] * bump(recoil[0], recoil[1]);
+      cocked = last * gone;
+      scanned = bump(scan[0], scan[1]) * scan[2];
+      quirked = ramp(p, (scan[0] + scan[1]) / 2, scan[1]) * gone;
+      drooped = bump(droop[0], droop[1]) * droop[2];
+    }
+    const close = Math.max(0, loomed);
+    const [narrow, tense] = glancing.squint || [0, 0];
+    want.lid = base.lid + face.lid + STARE.wide * red + loomed * narrow;
     want.brow = clamp(base.brow * (face.ease ?? 1) + face.brow + idle.brow + STARE.brow * red, -1, 1);
     want.sway = idle.sway;
     want.lean = idle.lean;
-    want.skew = face.skew;
-    want.nod = face.nod;
-    want.tilt = face.tilt;
-    want.low = face.low + STARE.low * red;
+    want.skew = face.skew + quirked * (glancing.quirk || 0);
+    want.nod = face.nod + close * (glancing.chin || 0);
+    want.tilt = face.tilt + cocked * (glancing.cock || 0);
+    want.low = face.low + STARE.low * red + loomed * tense;
     for (let i = kicks.length - 1; i >= 0; i--) {
       const k = kicks[i];
       vel[k.key] += (k.amount * Math.min(dt, k.left)) / MOTION.kick;
@@ -1505,6 +1580,8 @@ async function start() {
         // deshacen ese giro y la mirada no se mueve de quien mira.
         ex += (clamp(-(REST_YAW + was.y) * 0.85, -LIMIT.eye[0], LIMIT.eye[0]) - ex) * glanced;
         ey += (clamp(-was.x, -LIMIT.eye[1], LIMIT.eye[1]) - ey) * glanced;
+        // Y desde ahí, la mirada de arriba abajo de quien juzga.
+        ey += scanned;
         moving = true;
       }
     } else if (glanceAt >= 0) moving = true;
@@ -1594,7 +1671,7 @@ async function start() {
     const eased = lid + (FACE.wide - lid) * pried;
     // Abiertos a la fuerza tiemblan, más cuanto más ceden.
     const open = eased + (FACE.wide + FIGHT.wide - eased) * forced + Math.sin((t / 1000) * FIGHT.rate) * FIGHT.shake * (perked - forced) * 3;
-    const angle = open + (FACE.blink - open) * Math.max(shut, kept, wound * GESTURE.roll.shut, squeezed, sunk * FIGHT.shut);
+    const angle = open + (FACE.blink - open) * Math.max(shut, kept, drooped, wound * GESTURE.roll.shut, squeezed, sunk * FIGHT.shut);
     // El guiño (ver GESTURE.wink): el ojo más cercano a la cámara en la pose
     // de reposo cierra, aguanta y abre.
     let winked = 0;
@@ -1702,7 +1779,7 @@ async function start() {
     }
 
     const wink = Math.max(0, winked);
-    want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + (face === MOOD.wary ? PUSH.wary : 0) + (face === MOOD.coy ? PUSH.coy : 0) + (face.near || 0) + headed * glancing.near + STARE.near * red - thrown * GESTURE.roll.back + now.cross * PUSH.press + wink * GESTURE.wink.near;
+    want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + (face === MOOD.wary ? PUSH.wary : 0) + (face === MOOD.coy ? PUSH.coy : 0) + (face.near || 0) + headed * glancing.near + loomed * (glancing.zoom || 0) + STARE.near * red - thrown * GESTURE.roll.back + now.cross * PUSH.press + wink * GESTURE.wink.near;
     pose.position.z = depth + now.push + backIn;
     // La flotación (ver FLOAT). La calibración llega despacio y la fase no se
     // corta nunca: cambia el ritmo, no el sitio por donde va.
@@ -1717,14 +1794,14 @@ async function start() {
     const afloat = Math.sin(hover.phase) * hover.gain;
     const tipped = Math.cos(hover.phase) * hover.gain * FLOAT.nod;
     const leant = Math.sin(hover.phase * 0.5 + 1) * hover.gain * FLOAT.roll;
-    pose.position.y = afloat * FLOAT.rise;
+    pose.position.y = afloat * FLOAT.rise - Math.sin(Math.PI * close) * (glancing.arc || 0);
     // Se aplasta al asentir y al girar deprisa, y se estira con la cara.
-    want.squash = face.stretch + afloat * FLOAT.swell + snored * SNORE.swell + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + thrown * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
+    want.squash = face.stretch + loomed * (glancing.stretch || 0) + afloat * FLOAT.swell + snored * SNORE.swell + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + thrown * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
     const tall = 1 + clamp(now.squash, -MOTION.squash.max, MOTION.squash.max);
     const wide = 1 / Math.sqrt(tall);
     neck.scale.set(wide, tall, wide);
     const [kx, ky, kz] = key.userData.at;
-    key.position.set(kx + now.lx * LAMP.x, ky - now.ly * LAMP.y, kz);
+    key.position.set(kx + now.lx * LAMP.x, ky - (now.ly + close * (glancing.lamp || 0)) * LAMP.y, kz);
 
     // El giro va en arco (ver MOTION.arc), según lo deprisa que se vuelve.
     // Llega frenando y al tope se acerca sin tocarlo: la velocidad cambia de
@@ -1751,7 +1828,7 @@ async function start() {
     tide.lift = afloat;
     tide.turn[0] = Math.sin(ry);
     tide.turn[1] = rx;
-    tide.calm = 1 - 0.6 * red;
+    tide.calm = (1 - 0.6 * red) * (1 - close * (glancing.hush || 0));
     tide.reel = Math.sin(wobble) * daze;
     // Lo suelto persigue a la cabeza: se retrasa cuando arranca y se pasa
     // cuando para. Solo las aceleraciones: a velocidad constante va con ella.
@@ -2147,6 +2224,73 @@ async function start() {
   window.addEventListener('pointermove', look, { passive: true });
   document.documentElement.addEventListener('pointerleave', rest, { passive: true });
 
+  // Juzgar a quien la marea (ver FUSS y GESTURE.judge). Deja de seguir al
+  // puntero lo que dura la mirada; al acabar lo vuelve a buscar donde esté.
+  const judging = () => glanceAt >= 0 && glancing === GESTURE.judge;
+  let judged = [];
+  const judge = () => {
+    const { time, mood: lasts, hold, back, wind, lean, stop } = GESTURE.judge;
+    const t = performance.now();
+    if (glanceAt >= 0 || gesture) mend();
+    gesture = null;
+    winkAt = flickAt = rollAt = waveAt = -1;
+    glancing = GESTURE.judge;
+    glanceAt = t;
+    fixed = t + time * back * 1000;
+    quiet();
+    still();
+    kick('push', -wind[0]);
+    kick('squash', -wind[1]);
+    tide.ring(0.9);
+    feel('judging', time * lasts * 1000);
+    blinked = 0;
+    blink();
+    for (const id of judged) clearTimeout(id);
+    const later = (part, run) => setTimeout(() => judging() && !asleep && run(), time * part * 1000);
+    judged = [
+      // El último tramo frena en seco: se encoge, y la trama lo acusa.
+      later(lean[1], () => {
+        kick('squash', -stop);
+        tide.ring(1.1);
+      }),
+      // Un parpadeo tapa la vuelta de la mirada, y sigue al puntero otra vez.
+      later(hold, () => {
+        blinked = 0;
+        blink();
+      }),
+      later(back, () => !dragging && !aim && !away && look({ clientX: fuss.x, clientY: fuss.y }, true)),
+    ];
+  };
+  const fuss = { level: 0, need: 1, at: 0, x: 0, y: 0, free: 0 };
+  const fret = e => {
+    const t = performance.now();
+    const gap = (t - fuss.at) / 1000;
+    const far = Math.hypot(e.clientX - fuss.x, e.clientY - fuss.y) / Math.max(1, window.innerWidth);
+    const click = e.type === 'pointerdown';
+    fuss.x = e.clientX;
+    fuss.y = e.clientY;
+    if (!click && gap < 0.012) return;
+    fuss.at = t;
+    // Descansando, dormida, cogida o fuera de pantalla no cuenta nada.
+    if (t < fuss.free || !roused || asleep || dragging || !visible) {
+      fuss.level = 0;
+      return;
+    }
+    // Tras una pausa el primer movimiento no tiene velocidad que medir.
+    if (!click && gap < 0.2 && far / gap > FUSS.fast) fuss.level += gap / FUSS.fill;
+    else fuss.level -= Math.min(gap, FUSS.drain) / FUSS.drain;
+    if (click && e.button === 0 && !(e.target instanceof Element && e.target.closest('a, button, input, textarea, select, summary, label, canvas, [role="button"], [tabindex]'))) fuss.level += FUSS.click;
+    fuss.level = clamp(fuss.level, 0, fuss.need);
+    // Llena, juzga, salvo que esté en otra cosa: entonces espera a que acabe.
+    if (fuss.level < fuss.need || mood !== MOOD.neutral || glanceAt >= 0 || t < fixed || squeezeAt >= 0) return;
+    fuss.level = 0;
+    fuss.need *= FUSS.harder;
+    fuss.free = t + (GESTURE.judge.time + FUSS.again) * 1000;
+    judge();
+  };
+  window.addEventListener('pointermove', fret, { passive: true });
+  window.addEventListener('pointerdown', fret, { passive: true });
+
   // Los botones de la portada: cada uno tiene su cara, que dura mientras el
   // puntero o el foco están en él, y un gesto que se hace una vez al llegar y
   // no se repite hasta pasados unos segundos. Las dos son a cámara: deja de
@@ -2354,7 +2498,8 @@ async function start() {
       if (!asleep) {
         const fresh = t - done > 4000;
         due = setTimeout(() => {
-          if (aim !== face || asleep || dragging) return;
+          // Juzgando no hace gracias: ni habla ni gesticula.
+          if (aim !== face || asleep || dragging || judging()) return;
           if (line) say(line, HINT);
           if (!fresh) return;
           done = performance.now();
@@ -2415,8 +2560,8 @@ async function start() {
     aim = MOOD.wary;
     const t = performance.now();
     clearTimeout(hinting);
-    if (!asleep) hinting = setTimeout(() => aim === MOOD.wary && !asleep && say('laiya', HINT), MOTION.dwell);
-    if (!asleep && t - suspected > 4000) {
+    if (!asleep) hinting = setTimeout(() => aim === MOOD.wary && !asleep && !judging() && say('laiya', HINT), MOTION.dwell);
+    if (!asleep && !judging() && t - suspected > 4000) {
       suspected = t;
       // Mira a cámara y, con la cabeza ya llegando, le baila las cejas. Un
       // parpadeo al ir y otro al volver.
