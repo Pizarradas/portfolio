@@ -19,8 +19,9 @@
  *   network  IA — nodos y conexiones
  *   octa     evidencia — un dato, una medida
  *
- * Entre forma y forma las partículas viajan con un retardo propio, así que el
- * cambio se lee como algo que se reorganiza y no como un fundido. Los hilos
+ * Entre forma y forma el enjambre hace un solo gesto: se recoge, se suelta
+ * por orden describiendo un arco y la figura nueva se dibuja del corazón al
+ * contorno (MORPH). Se lee como algo que se reorganiza y no como un fundido. Los hilos
  * que las unen aparecen cuando la forma es estructura y se rompen cuando se
  * divide.
  *
@@ -182,15 +183,25 @@ function shapes() {
     return [(R + r * Math.cos(v)) * Math.cos(u / 24 * 1), r * Math.sin(v), (R + r * Math.cos(v)) * Math.sin(u / 24)];
   });
 
-  // Red: 14 nodos y partículas repartidas por los enlaces entre ellos.
-  const nodes = Array.from({ length: 14 }, (_, k) => fib(Math.floor((k / 14) * N), 0.9));
-  out.network = make(i => {
-    const a = nodes[i % 14];
-    if (i % 5 === 0) return a.map(v => v + (rand() - 0.5) * 0.08);
-    const b = nodes[(i * 7 + 3) % 14];
-    const t = rand();
-    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-  });
+  // Red: un grafo de frente —un nodo central, ocho alrededor y los enlaces
+  // entre ellos—. Era una maraña de 14 nodos sobre una esfera que giraba:
+  // con los enlaces cruzándose en profundidad no se leía en ningún ángulo.
+  // Plana e irregular se distingue de `neural`, que va por capas.
+  {
+    const NODES = [[0, 0.05], [-0.75, 0.6], [0.7, 0.7], [1.05, -0.1], [0.45, -0.78], [-0.5, -0.72], [-1.08, -0.12], [0.08, 0.98], [-0.22, -0.42]];
+    const LINKS = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 6], [0, 8], [1, 7], [2, 7], [3, 4], [5, 8], [6, 1], [6, 5], [2, 3]];
+    out.network = make(i => {
+      if (i % 5 < 2) {
+        const k = Math.floor(rand() * NODES.length);
+        const p = fib(i, k === 0 ? 0.17 : 0.1);
+        return [NODES[k][0] + p[0], NODES[k][1] + p[1], p[2] * 0.3];
+      }
+      const l = LINKS[Math.floor(rand() * LINKS.length)];
+      const a = NODES[l[0]], b = NODES[l[1]];
+      const t = rand();
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (rand() - 0.5) * 0.04];
+    });
+  }
 
 
   /* ------------------------------------------------- formas temáticas */
@@ -247,20 +258,23 @@ function shapes() {
     void R;
   }
 
-  // ATLAS: un globo con meridianos y paralelos — un atlas.
-  out.globe = make(i => {
-    const kind = i % 5;
-    const t = rand() * Math.PI * 2;
-    if (kind < 2) {
-      const m = Math.floor(rand() * 12) * (Math.PI / 6);
-      return [Math.cos(t) * Math.cos(m), Math.sin(t), Math.cos(t) * Math.sin(m)].map(v => v * 0.98);
-    }
-    if (kind < 4) {
-      const lat = (Math.floor(rand() * 7) - 3) * (Math.PI / 8);
-      return [Math.cos(lat) * Math.cos(t), Math.sin(lat), Math.cos(lat) * Math.sin(t)].map(v => v * 0.98);
-    }
-    return fib(i, 0.98);
-  });
+  // ATLAS: un globo terráqueo — solo meridianos y paralelos, con el eje
+  // inclinado 23°. Sin relleno y con menos líneas: con doce meridianos, siete
+  // paralelos y una quinta parte de las partículas sueltas por la superficie
+  // se confundía con el balón del Mundial.
+  {
+    const TILT = 0.41, ct = Math.cos(TILT), st = Math.sin(TILT);
+    const lean = p => [(p[0] * ct - p[1] * st) * 0.98, (p[0] * st + p[1] * ct) * 0.98, p[2] * 0.98];
+    out.globe = make(i => {
+      const t = rand() * TAU;
+      if (i % 2) {
+        const m = Math.floor(rand() * 4) * (Math.PI / 4);
+        return lean([Math.cos(t) * Math.cos(m), Math.sin(t), Math.cos(t) * Math.sin(m)]);
+      }
+      const lat = (Math.floor(rand() * 5) - 2) * (Math.PI / 6.5);
+      return lean([Math.cos(lat) * Math.cos(t), Math.sin(lat), Math.cos(lat) * Math.sin(t)]);
+    });
+  }
 
   // Ilustraciones: un lápiz, de punta.
   out.pencil = make(() => {
@@ -276,16 +290,26 @@ function shapes() {
     return [c[0] + (n1[0] * Math.cos(a) + n2[0] * Math.sin(a)) * r, c[1] + (n1[1] * Math.cos(a) + n2[1] * Math.sin(a)) * r, c[2] + (n1[2] * Math.cos(a) + n2[2] * Math.sin(a)) * r];
   });
 
-  // Ubicación: la chincheta de un mapa.
-  out.pin = make(i => {
-    if (i % 3 === 0) {
-      const p = fib(i, 0.5);
-      return [p[0], p[1] + 0.45, p[2]];
-    }
-    const t = rand(), a = rand() * Math.PI * 2;
-    const r = 0.47 * (1 - t);
-    return [Math.cos(a) * r, 0.45 - t * 1.5, Math.sin(a) * r];
-  });
+  // Ubicación: el marcador de un mapa, de frente: la gota con su hueco. En
+  // volumen —una bola sobre un cono— y girando se leía como un cucurucho; lo
+  // que lo hace marcador es el agujero, y solo se ve de cara.
+  {
+    const CY = 0.4, R = 0.62, TIP = -1.05, HOLE = 0.25;
+    const reach = Math.sqrt((CY - TIP) ** 2 - R * R), half = Math.asin(R / (CY - TIP));
+    out.pin = make(i => {
+      if (i % 8 === 0) {
+        const a = rand() * TAU;
+        return [Math.cos(a) * HOLE, CY + Math.sin(a) * HOLE, 0];
+      }
+      for (;;) {
+        const x = (rand() * 2 - 1) * R, y = TIP + rand() * (CY + R - TIP);
+        const d = Math.hypot(x, y - CY);
+        if (d < HOLE) continue;
+        const cone = Math.hypot(x, y - TIP) <= reach && Math.abs(Math.atan2(x, y - TIP)) <= half;
+        if (d <= R || cone) return [x, y, (rand() - 0.5) * 0.05];
+      }
+    });
+  }
 
   // Contacto: un sobre — la caja fina, la solapa en V y el borde.
   out.envelope = make(i => {
@@ -304,19 +328,25 @@ function shapes() {
     return [-0.55 + rand() * w * 1.4 * 0.8, 0.72 - line * 0.18, 0.04];
   });
 
-  // Formación: un birrete.
+  // Formación: un birrete, dibujado en tres cuartos y quieto: el tablero en
+  // rombo, el casquete debajo y la borla colgando de una esquina. En volumen
+  // y girando, el tablero se veía de canto casi siempre y parecía una mesa.
   out.cap = make(i => {
     const k = i % 6;
+    const z = (rand() - 0.5) * 0.05;
     if (k < 3) {
       const u = rand() * 2 - 1, v = rand() * 2 - 1;
-      const x = (u - v) * 0.75, z = (u + v) * 0.75;
-      return [x, 0.32 + (rand() - 0.5) * 0.04, z];
+      return [(u - v) * 0.55, 0.35 + (u + v) * 0.2, z];
     }
     if (k < 5) {
-      const a = rand() * Math.PI * 2, y = 0.32 - rand() * 0.6;
-      return [Math.cos(a) * 0.48, y, Math.sin(a) * 0.48];
+      const x = (rand() * 2 - 1) * 0.55;
+      const top = -0.09 + Math.abs(x) * 0.3636;
+      const bottom = -0.5 - 0.12 * (1 - (x / 0.55) ** 2);
+      return [x, bottom + rand() * (top - bottom), z];
     }
-    return along([0.7, 0.32, 0], [0.8, -0.5, 0.1], rand());
+    if (rand() < 0.6) return [0.82 + (rand() - 0.5) * 0.03, 0.26 - rand() * 0.62, z];
+    const p = fib(i, 0.09);
+    return [0.82 + p[0], -0.44 + p[1] * 1.4, p[2] * 0.3];
   });
 
   // IA: una red neuronal de tres capas, nodos y conexiones.
@@ -489,8 +519,27 @@ const LINE_WEIGHT = {
   sphere: 0.35, cloud: 0, split: 0.15, ring: 0.6, cube: 0.8, grid: 1, helix: 0.9, line: 0.7, torus: 0.5, network: 1, octa: 0.5,
   bars: 0.5, ball: 0.6, globe: 0.8, pencil: 0.5, pin: 0.4, envelope: 0.6, page: 0.7, cap: 0.4, neural: 0.9, stairs: 0.5, stack: 0.6, access: 0.5, spain: 0.6,
 };
+// Cómo se deshace una figura y se forma la siguiente. Se busca elegancia,
+// no gag: un solo gesto que se lee de principio a fin.
+//  · anticipación — antes de soltarse, el cuerpo se recoge (`gather`, durante
+//    el primer `lead` del cambio): toma aire.
+//  · puesta en escena y acción solapada — las partículas no salen al azar:
+//    salen por orden (`spread` es la parte del cambio que ocupa el escalonado)
+//    y llegan en ese mismo orden, así la figura nueva se dibuja del corazón
+//    al contorno —o de abajo arriba, si es una cáscara— y lo último que se
+//    cierra es el perfil.
+//  · arcos — nadie viaja en línea recta: el enjambre entero describe un giro
+//    (`swirl`, rad) y se abre en profundidad (`depth`) a mitad de camino, y
+//    los dos vuelven a cero al llegar.
+//  · entrada y salida lentas — cada partícula sale con decisión y frena
+//    largo, sin el temblor que antes las agitaba a medio viaje.
+//  · continuidad — al cerrarse la figura el cuerpo se expande un punto y
+//    vuelve (`swell`, en `settle` s), sin rebote, y centellea apenas.
+// `time` es lo que dura el cambio a una figura con nombre (s).
+const MORPH = { time: 1.5, spread: 0.4, swirl: 0.5, depth: 0.22, gather: 0.05, lead: 0.2, swell: 0.025, settle: 0.7, glint: 0.25 };
+
 // Las que tienen cara: se leen de frente y no deben girar.
-const FLAT = new Set(['spain', 'envelope', 'page', 'access', 'grid', 'line', 'neural', 'stairs', 'bars', 'pencil']);
+const FLAT = new Set(['spain', 'envelope', 'page', 'access', 'grid', 'line', 'neural', 'stairs', 'bars', 'pencil', 'network', 'pin', 'cap']);
 // Formas de texto (`text:42`): los renglones del muestreo hacen de hilos.
 const TEXT_LINES = 0.45;
 
@@ -639,6 +688,8 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
   let shapeName = 'sphere';
   let morph = 1;
   let morphDur = 1.1;
+  // Lo que hace que la figura se cerró: el pulso de llegada sale de aquí.
+  let landed = 10;
   let time = 0;
   let level = 0, levelTarget = 0;
   let tint = 0, tintTarget = 0, flare = 0, dim = 0, bounce = 0;
@@ -685,7 +736,6 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
   let visible = true, destroyed = false;
 
   const lerp = (a, b, t) => a + (b - a) * t;
-  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   // Texto hecho de partículas: se dibuja en un lienzo oculto con la letra
   // de display del sitio y se muestrean los píxeles llenos, renglón a
@@ -786,6 +836,25 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
     }
     to = SHAPES[name];
     shapeName = name;
+    // El orden de salida y de llegada lo pone la figura de destino: del
+    // corazón al contorno. Una cáscara —la esfera, el balón, el globo— no
+    // tiene corazón (todo está a la misma distancia del centro), así que se
+    // enrolla de abajo arriba. Una pizca de azar deshace el frente para que
+    // no se vea una línea que barre.
+    let rMin = Infinity, rMax = 0, yMin = Infinity, yMax = -Infinity;
+    for (let i = 0; i < N * 3; i += 3) {
+      const r = Math.hypot(to[i], to[i + 1], to[i + 2]);
+      if (r < rMin) rMin = r;
+      if (r > rMax) rMax = r;
+      if (to[i + 1] < yMin) yMin = to[i + 1];
+      if (to[i + 1] > yMax) yMax = to[i + 1];
+    }
+    const shell = rMax - rMin < rMax * 0.3;
+    for (let i = 0; i < N; i++) {
+      const j = i * 3;
+      const order = shell ? (to[j + 1] - yMin) / (yMax - yMin || 1) : (Math.hypot(to[j], to[j + 1], to[j + 2]) - rMin) / (rMax - rMin || 1);
+      delay[i] = MORPH.spread * (order * 0.75 + seeds[i] * 0.25);
+    }
     morph = 0;
     morphDur = reducedMotion ? 0.001 : dur;
   }
@@ -839,7 +908,15 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       }
     }
 
-    if (morph < 1) morph = Math.min(1, morph + dt / morphDur);
+    if (morph < 1) {
+      morph = Math.min(1, morph + dt / morphDur);
+      if (morph >= 1) {
+        // La figura se ha cerrado: un pulso y un centelleo leve.
+        landed = 0;
+        sparkBoost = Math.max(sparkBoost, MORPH.glint);
+        settleUntil = Math.max(settleUntil, now + MORPH.settle * 1000 + 200);
+      }
+    } else landed += dt;
 
     // Partículas: cada una con su propio retardo dentro del cambio, más un
     // temblor de ruido barato y, al hablar, una onda que recorre el cuerpo.
@@ -867,19 +944,36 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       }
     }
     const dragF = flat ? 0.35 : 1;
+    const travel = 1 - MORPH.spread;
     for (let i = 0; i < N; i++) {
       const j = i * 3;
       const d = delay[i];
-      const t = ease(Math.max(0, Math.min(1, (morph - d) / (1 - d))));
+      // Todas tardan lo mismo en hacer su viaje; lo que cambia es cuándo
+      // salen. Así llegan escalonadas, no todas en el último fotograma.
+      const u = Math.max(0, Math.min(1, (morph - d) / travel));
+      // Sale con decisión y frena largo: la mitad smootherstep, la mitad
+      // salida cúbica. Solo con la primera, el arranque era tan suave que
+      // durante medio segundo no parecía pasar nada.
+      const v = 1 - u;
+      const t = (u * u * u * (u * (u * 6 - 15) + 10)) * 0.55 + (1 - v * v * v) * 0.45;
       const s = seeds[i] * 40;
       let x = from[j] + (to[j] - from[j]) * t;
       let y = from[j + 1] + (to[j + 1] - from[j + 1]) * t;
       let z = from[j + 2] + (to[j + 2] - from[j + 2]) * t;
-      // A mitad de viaje las partículas se abren un poco: se reorganizan,
-      // no se deslizan.
-      const mid = Math.sin(t * Math.PI) * 0.18;
+      // Arcos: a mitad de viaje la partícula va girada respecto de su línea
+      // recta y algo más cerca o más lejos del que mira. Como todas giran
+      // hacia el mismo lado, se lee un solo movimiento y no una nube.
+      if (t > 0 && t < 1 && !reducedMotion) {
+        const arc = Math.sin(t * Math.PI);
+        const a = arc * MORPH.swirl * (0.7 + seeds[i] * 0.3);
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const x0 = x;
+        x = x0 * ca - y * sa;
+        y = x0 * sa + y * ca;
+        z += arc * MORPH.depth * (seeds[i] * 2 - 1);
+      }
       // Con movimiento reducido el enjambre no tiembla: quieto en su forma.
-      const wob = reducedMotion ? 0 : amp + mid * 0.6;
+      const wob = reducedMotion ? 0 : amp;
       x += Math.sin(time * 2.1 + s) * wob;
       y += Math.cos(time * 1.7 + s * 1.3) * wob;
       z += Math.sin(time * 1.3 + s * 0.7) * wob;
@@ -945,7 +1039,18 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
     // ni se inclinan: un «86 %» torcido ya no dice nada.
     const stretch = reducedMotion ? 0 : Math.min(speed / 2400, flat ? 0.08 : 0.28);
     const breath = reducedMotion ? 0 : Math.sin(clock * Math.PI * 2 * mood.hz) * mood.breathe;
-    const sc = (1 + Math.sin(bounce * Math.PI) * 0.12 + level * 0.05 + breath) * (1 - dim * 0.12) * (state === 'listening' ? 1.08 : 1);
+    // El cambio de figura respira: se recoge antes de soltarse y, al
+    // cerrarse, se expande un punto y vuelve. Pensando no: ahí los cambios
+    // se encadenan y el pulso se volvería un latido nervioso.
+    let pulse = 0;
+    if (!reducedMotion && state !== 'thinking') {
+      if (morph < MORPH.lead) pulse = -MORPH.gather * Math.sin((morph / MORPH.lead) * Math.PI);
+      else if (morph >= 1 && landed < MORPH.settle) {
+        const q = landed / MORPH.settle;
+        pulse = MORPH.swell * Math.sin(q * Math.PI) * (1 - q);
+      }
+    }
+    const sc = (1 + Math.sin(bounce * Math.PI) * 0.12 + level * 0.05 + breath + pulse) * (1 - dim * 0.12) * (state === 'listening' ? 1.08 : 1);
     // Squash conserva el volumen: lo que baja en alto lo gana en ancho.
     const sq = reducedMotion ? 0 : squash.v * (flat ? 0.4 : 1);
     group.scale.set(sc * (1 + stretch) * (1 + sq * 0.6), sc * (1 - stretch * 0.5) * (1 - mood.droop * 0.06) * (1 - sq), sc);
@@ -1062,7 +1167,7 @@ export function createOrb(canvas, { tokensFrom = canvas, reducedMotion = false, 
       }
       pending = null;
       restShape = name;
-      if (state !== 'thinking' && state !== 'listening') goTo(name, 1.2);
+      if (state !== 'thinking' && state !== 'listening') goTo(name, MORPH.time);
       kick(1600);
     },
     // Ánimo con nombre (MOODS). Los de un momento —happy, proud, curious,

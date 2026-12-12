@@ -812,7 +812,7 @@
     identity: 'text:LAIYA',
     person: 'text:JLP',
     projects: 'stack',
-    selfDirected: 'network',
+    selfDirected: 'neural', // «AI-native execution»: lo que une a los tres es la IA
     career: 'stairs',
     tools: 'grid',
     ai: 'neural',
@@ -900,7 +900,15 @@
         };
         const chosen = ids.slice(1).map((id, i) => [id, i, weight(id)]).sort((x, y) => y[2] - x[2] || x[1] - y[1]).slice(0, CASE_TOUR_MAX - 1).sort((x, y) => x[1] - y[1]).map(x => x[0]);
         add(fromAnchor('case', { text: a.text, shape }) || { node: frame(document.querySelector('h1') && document.querySelector('h1').id), text: a.text, blocks: [], shape, fx: ['kinetic', 'marks'] });
-        for (const id of chosen) add(fromAnchor(id, { shape }));
+        // Cada sección con una cifra se cuenta con ella («86 %», con dos
+        // decimales como mucho: «8.333333%» es un ancho de columna); las demás,
+        // con la forma del caso. Antes todo el recorrido llevaba la misma
+        // figura y el enjambre no decía nada al pasar de una sección a otra.
+        const figureOf = id => {
+          const hit = ((guide.entry(id) || {}).s || []).map(x => x[0] || '').join(' ').match(/\b\d{1,3}(?:[.,]\d{1,2})?\s?%/);
+          return hit ? 'text:' + hit[0] : shape;
+        };
+        for (const id of chosen) add(fromAnchor(id, { shape: figureOf(id) }));
       } else add(fromAnchor(`project.${slug(a.focus.file)}`, { text: a.text, blocks: (a.blocks || []).map(b => (b.type === 'project' ? { ...b, compact: true } : b)), shape, fx: ['scatter', 'tilt'] }));
     }
 
