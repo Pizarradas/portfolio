@@ -29,8 +29,9 @@
  *     están en él, y las dos son a cámara: deja de seguir al puntero y mira a
  *     quien va a pulsar. Ante «Selected work», irónica: de medio lado, los
  *     párpados a media asta, una ceja muy arriba y los ojos en blanco, de
- *     hastío, con toda la cabeza: aprieta los párpados, hace el arco entero
- *     echándose atrás y acaba en un suspiro.
+ *     hastío, con toda la cabeza: aprieta los párpados, los ojos hacen el
+ *     arco, la cabeza los sigue echándose atrás y acaba en un suspiro. Dura
+ *     poco más de un segundo.
  *     Ante «About me», que va de ella, picantona: de frente, la barbilla
  *     baja, mirando desde debajo de las cejas, que suben dos veces seguidas,
  *     y un guiño. Al hacer scroll agacha la cabeza hacia donde va la página.
@@ -424,20 +425,29 @@ const HINT = 5000;
 //
 // Los ojos en blanco (`roll`), en tres tiempos y a lo grande. Primero el
 // impulso (`lead`, parte del tiempo): aprieta los párpados (`shut`, de 0 a 1),
-// baja la barbilla (`dip`) y se encoge (`squash`). Luego la vuelta: la mirada
-// sube por un lado, pasa por arriba, donde se demora (`linger`: 1 no se
-// demora; más, más), y baja por el otro (`side` y `up`, radianes), con los
-// párpados donde están, así que el iris se esconde debajo. La cabeza hace el
-// mismo arco detrás de los ojos: se echa atrás (`head`), va de un lado al
-// otro (`sway`) ladeándose (`tilt`), se aleja (`back`, unidades) y se estira
-// (`stretch`), y las cejas suben (`brow`). Al acabar, el suspiro (`sigh`):
-// la cabeza cae de golpe y se recoge (rad/s y estiramiento/s), con un
-// parpadeo lento.
+// baja la barbilla (`dip`) y se encoge (`squash`). Entra despacio y suelta
+// deprisa: `peak` es la parte del impulso en que llega al fondo. Si llega
+// parpadeando, no abre para volver a cerrar: sigue desde ahí. Luego la
+// vuelta: la mirada sube por un lado, pasa por arriba y baja por el otro
+// (`side` y `up`, radianes), con los párpados donde están, así que el iris se
+// esconde debajo. Arriba no se para: sigue de un lado al otro, más despacio.
+// `drift` es la parte de la vuelta que va a ritmo constante y `linger` lo que
+// se demora arriba el resto (1 no se demora; más, más). Con todo demorándose,
+// los ojos se quedaban en blanco más de un segundo y el gesto se moría.
+// La cabeza hace el mismo arco: se echa atrás (`head`), va de un lado al otro
+// (`sway`) ladeándose (`tilt`), se aleja (`back`, unidades) y se estira
+// (`stretch`), y las cejas suben (`brow`). Pero no a la vez. `lag` es cuándo
+// sale cada cosa respecto al final del impulso (parte del tiempo): los ojos,
+// antes de que los párpados acaben de abrir; la cabeza, detrás de los ojos;
+// las cejas, las últimas. A la vuelta bajan en el mismo orden, así que la
+// mirada ya está en su sitio cuando la cabeza cae. Y ahí, el suspiro
+// (`sigh`): la cabeza sigue cayendo y se recoge (rad/s y estiramiento/s), con
+// un parpadeo lento.
 const GESTURE = {
   nod: { time: 0.72, size: 0.14, lead: 0.24, back: 0.32, squash: 0.3 },
   shake: { time: 1.05, size: 0.18, lead: 0.14, back: 0.4 },
   wink: { time: 1, close: 0.2, hold: 0.52, brow: 0.55, squint: 0.1, tilt: 0.05, turn: 0.07, near: 0.18, dip: 0.045, squash: 0.03, after: 160 },
-  roll: { time: 1.75, lead: 0.17, shut: 0.75, dip: 0.07, squash: 0.05, linger: 1.7, side: 0.3, up: 0.44, head: 0.15, sway: 0.1, tilt: 0.075, back: 0.3, stretch: 0.06, brow: 0.65, sigh: [1.5, 0.9] },
+  roll: { time: 1.1, lead: 0.18, peak: 0.6, lag: [-0.04, 0.03, 0.07], shut: 0.75, dip: 0.07, squash: 0.05, drift: 0.8, linger: 3, side: 0.3, up: 0.44, head: 0.15, sway: 0.1, tilt: 0.075, back: 0.3, stretch: 0.06, brow: 0.65, sigh: [1.5, 0.9] },
   // La mirada de reojo a cámara: los ojos dejan lo que miran, van a quien
   // mira la página, aguantan y vuelven. `after` es lo que espera (ms), `go` y
   // `hold` la parte del tiempo en que llegan y hasta la que aguantan, y `brow`
@@ -1331,6 +1341,10 @@ async function start() {
   let flickAt = -1;
   let flickSize = 1;
   let rollAt = -1;
+  // Lo cerrados que van los párpados por el parpadeo en curso (de 0 a 1) y lo
+  // que de eso hereda el impulso de los ojos en blanco (ver GESTURE.roll).
+  let shutting = 0;
+  let pressed = 0;
   // La mirada fija (ver STARE): desde cuándo está quieto el puntero (ms), lo
   // rojos que tiene los ojos (de 0 a 1), si ya se alivió y desde cuándo
   // aprieta los párpados (ms, o -1).
@@ -1523,23 +1537,42 @@ async function start() {
 
     // Los ojos en blanco (ver GESTURE.roll). `wound` es el impulso, de 0 a 1 y
     // vuelve; `rolled`, la vuelta, igual; `round` va de un lado al otro
-    // pasando por cero arriba del todo.
+    // pasando por cero arriba del todo. Esos dos son los de los ojos. La
+    // cabeza lleva los suyos (`thrown`, `swept`), que salen después, y las
+    // cejas el suyo (`arched`), el último.
     let wound = 0;
     let rolled = 0;
     let round = 0;
+    let thrown = 0;
+    let swept = 0;
+    let arched = 0;
+    let kept = 0;
     if (rollAt >= 0) {
-      const { time, lead, linger } = GESTURE.roll;
+      const { time, lead, peak, lag, drift, linger } = GESTURE.roll;
       const p = (t - rollAt) / 1000 / time;
       if (p >= 1) rollAt = -1;
       else {
-        if (p < lead) wound = Math.sin((Math.PI * p) / lead) ** 2;
-        else {
-          // Sale deprisa, se demora arriba y baja deprisa.
-          const x = (2 * (p - lead)) / (1 - lead) - 1;
-          const q = 0.5 + 0.5 * Math.sign(x) * Math.abs(x) ** linger;
-          rolled = Math.sin(Math.PI * q);
-          round = -Math.sin(2 * Math.PI * q);
-        }
+        // El impulso entra despacio y suelta deprisa.
+        const u = p / lead;
+        if (u < peak) wound = Math.sin((Math.PI / 2) * (u / peak)) ** 2;
+        else if (u < 1) wound = Math.cos((Math.PI / 2) * ((u - peak) / (1 - peak))) ** 2;
+        // El parpadeo que venía de camino no vuelve a abrir: lo que llevaba
+        // cerrado se queda hasta que aprieta.
+        kept = pressed * (1 - ramp(u, 0, peak));
+        // La vuelta de cada cosa, que sale `late` después del impulso: sale
+        // deprisa, cruza por arriba más despacio, sin pararse, y baja deprisa.
+        const span = 1 - lead - Math.max(...lag);
+        const sweep = late => {
+          const x = (2 * (p - lead - late)) / span - 1;
+          if (x <= -1 || x >= 1) return 0;
+          return 0.5 + 0.5 * (drift * x + (1 - drift) * Math.sign(x) * Math.abs(x) ** linger);
+        };
+        const [eyes, head, brow] = lag.map(sweep);
+        rolled = Math.sin(Math.PI * eyes);
+        round = -Math.sin(2 * Math.PI * eyes);
+        thrown = Math.sin(Math.PI * head);
+        swept = -Math.sin(2 * Math.PI * head);
+        arched = Math.sin(Math.PI * brow);
         moving = true;
       }
     }
@@ -1554,13 +1587,14 @@ async function start() {
         moving = true;
       }
     }
+    shutting = shut;
     // El párpado acompaña a la mirada: baja al mirar abajo. Hacia arriba casi
     // no sube: se metía bajo la ceja y se llevaba las pestañas con él.
     const lid = now.lid + now.ey * (now.ey > 0 ? 0.7 : 0.15);
     const eased = lid + (FACE.wide - lid) * pried;
     // Abiertos a la fuerza tiemblan, más cuanto más ceden.
     const open = eased + (FACE.wide + FIGHT.wide - eased) * forced + Math.sin((t / 1000) * FIGHT.rate) * FIGHT.shake * (perked - forced) * 3;
-    const angle = open + (FACE.blink - open) * Math.max(shut, wound * GESTURE.roll.shut, squeezed, sunk * FIGHT.shut);
+    const angle = open + (FACE.blink - open) * Math.max(shut, kept, wound * GESTURE.roll.shut, squeezed, sunk * FIGHT.shut);
     // El guiño (ver GESTURE.wink): el ojo más cercano a la cámara en la pose
     // de reposo cierra, aguanta y abre.
     let winked = 0;
@@ -1668,7 +1702,7 @@ async function start() {
     }
 
     const wink = Math.max(0, winked);
-    want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + (face === MOOD.wary ? PUSH.wary : 0) + (face === MOOD.coy ? PUSH.coy : 0) + (face.near || 0) + headed * glancing.near + STARE.near * red - rolled * GESTURE.roll.back + now.cross * PUSH.press + wink * GESTURE.wink.near;
+    want.push = asleep ? 0 : (over ? PUSH.near : 0) + (face === MOOD.focused ? PUSH.read : 0) + (face === MOOD.wary ? PUSH.wary : 0) + (face === MOOD.coy ? PUSH.coy : 0) + (face.near || 0) + headed * glancing.near + STARE.near * red - thrown * GESTURE.roll.back + now.cross * PUSH.press + wink * GESTURE.wink.near;
     pose.position.z = depth + now.push + backIn;
     // La flotación (ver FLOAT). La calibración llega despacio y la fase no se
     // corta nunca: cambia el ritmo, no el sitio por donde va.
@@ -1685,7 +1719,7 @@ async function start() {
     const leant = Math.sin(hover.phase * 0.5 + 1) * hover.gain * FLOAT.roll;
     pose.position.y = afloat * FLOAT.rise;
     // Se aplasta al asentir y al girar deprisa, y se estira con la cara.
-    want.squash = face.stretch + afloat * FLOAT.swell + snored * SNORE.swell + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + rolled * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
+    want.squash = face.stretch + afloat * FLOAT.swell + snored * SNORE.swell + pried * 0.03 - sunk * FIGHT.squash + perked * FIGHT.stretch - squeezed * SQUEEZE.squash + thrown * GESTURE.roll.stretch - wound * GESTURE.roll.squash + flicked * GESTURE.flick.stretch - wink * GESTURE.wink.squash - Math.max(0, nodded) * GESTURE.nod.squash - (loose ? clamp(Math.abs(spin.x) / SPIN.max, 0, 1) * MOTION.squash.spin : 0);
     const tall = 1 + clamp(now.squash, -MOTION.squash.max, MOTION.squash.max);
     const wide = 1 / Math.sqrt(tall);
     neck.scale.set(wide, tall, wide);
@@ -1708,9 +1742,9 @@ async function start() {
     const turned = headed * glancing.head;
     // Todo lo que se pinta pasa por su costura (ver `sew`): sin nada que
     // coser, no le suma nada.
-    const rx = sew(stitch.rx, tipped - snored * SNORE.lift + now.pitch * (1 - turned) - waved * GESTURE.wave.chin + now.nod + now.bow + nodded + now.tip + liftIn + dip + swung + sunk * FIGHT.dip - reared * FIGHT.lift + squeezed * SQUEEZE.dip + wound * GESTURE.roll.dip - rolled * GESTURE.roll.head - flicked * GESTURE.flick.lift + wink * GESTURE.wink.dip + Math.sin(wobble) * MOTION.daze.head[1] * daze, dt);
-    const ry = sew(stitch.ry, now.yaw + (-REST_YAW * 0.85 - now.yaw) * turned + now.drag + now.sway + shaken + turnIn - wink * GESTURE.wink.turn + round * GESTURE.roll.sway + Math.cos(wobble) * MOTION.daze.head[0] * daze, dt);
-    neck.rotation.set(rx, ry, sew(stitch.rz, leant + now.tilt + now.lean + roll + wink * GESTURE.wink.tilt + round * GESTURE.roll.tilt, dt));
+    const rx = sew(stitch.rx, tipped - snored * SNORE.lift + now.pitch * (1 - turned) - waved * GESTURE.wave.chin + now.nod + now.bow + nodded + now.tip + liftIn + dip + swung + sunk * FIGHT.dip - reared * FIGHT.lift + squeezed * SQUEEZE.dip + wound * GESTURE.roll.dip - thrown * GESTURE.roll.head - flicked * GESTURE.flick.lift + wink * GESTURE.wink.dip + Math.sin(wobble) * MOTION.daze.head[1] * daze, dt);
+    const ry = sew(stitch.ry, now.yaw + (-REST_YAW * 0.85 - now.yaw) * turned + now.drag + now.sway + shaken + turnIn - wink * GESTURE.wink.turn + swept * GESTURE.roll.sway + Math.cos(wobble) * MOTION.daze.head[0] * daze, dt);
+    neck.rotation.set(rx, ry, sew(stitch.rz, leant + now.tilt + now.lean + roll + wink * GESTURE.wink.tilt + swept * GESTURE.roll.tilt, dt));
     // Lo que la trama necesita saber de este fotograma (ver `tide`). El giro,
     // por su seno: dando vueltas enteras, el fondo se mece y no se escapa.
     tide.pace = face.pace;
@@ -1767,7 +1801,7 @@ async function start() {
     const popped = glanced * (glancing.pop || 0) * clamp(-nodded / GESTURE.nod.size, 0, 1);
     for (const b of brows) {
       // La ceja del ojo que guiña baja con él.
-      const lift = clamp(sew(b.seam, clamp(now.brow + (b.out > 0 ? flicked : late) + glanced * glancing.brow + popped + perked * FIGHT.brow - sunk * FIGHT.droop + risen - b.out * now.skew * dancing + rolled * GESTURE.roll.brow + b.out * now.skew - squeezed * SQUEEZE.brow - (b.out < 0 ? winked * GESTURE.wink.brow : 0), -1, 1), dt), -1.15, 1.15);
+      const lift = clamp(sew(b.seam, clamp(now.brow + (b.out > 0 ? flicked : late) + glanced * glancing.brow + popped + perked * FIGHT.brow - sunk * FIGHT.droop + risen - b.out * now.skew * dancing + arched * GESTURE.roll.brow + b.out * now.skew - squeezed * SQUEEZE.brow - (b.out < 0 ? winked * GESTURE.wink.brow : 0), -1, 1), dt), -1.15, 1.15);
       const up = lift * FACE.brow;
       b.outer.position.set(b.at[0], b.at[1] + up, b.at[2] - up * 0.3);
       b.outer.rotation.z = -b.out * lift * 0.16;
@@ -2130,9 +2164,16 @@ async function start() {
       face: MOOD.wry,
       turn: 0.45,
       once: () => {
+        const { time, lag } = GESTURE.roll;
         const at = (rollAt = performance.now());
+        // Llega parpadeando, de volverse a cámara. Abrir para apretar acto
+        // seguido eran dos parpadeos en un tercio de segundo, un tic: el
+        // parpadeo se queda en el impulso.
+        pressed = blinkAt >= 0 ? shutting : 0;
+        blinkAt = -1;
         wake();
-        // El suspiro remata la vuelta: si la cortaron, no hay suspiro.
+        // El suspiro remata la vuelta, cuando acaba de caer la cabeza, que
+        // llega antes que las cejas: si la cortaron, no hay suspiro.
         setTimeout(() => {
           if (asleep || rollAt !== at) return;
           kick('nod', GESTURE.roll.sigh[0]);
@@ -2140,7 +2181,7 @@ async function start() {
           tide.ring(0.6);
           blinked = 0;
           blink();
-        }, GESTURE.roll.time * 960);
+        }, (1 - lag[2] + lag[1]) * time * 960);
       },
       // Al irse el puntero, la vuelta se queda donde iba y se deshace.
       drop: () => {
