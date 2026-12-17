@@ -225,6 +225,10 @@ function mapJsonStrings(source, translate) {
 
 // Spanish pages live in es/, one level below the shared assets.
 function rewriteUrl(url) {
+  // Enlaces a la home en forma corta: `/` y `/#ancla` son la home inglesa; su
+  // gemela española es `/es/`. Sin esto la regla de abajo los dejaría intactos
+  // y el español enlazaría al inglés.
+  if (url === '/' || url.startsWith('/#')) return `/es${url}`;
   if (!url || /^(https?:|mailto:|tel:|data:|javascript:|#|\/\/|\/)/i.test(url)) return url;
   // El CV es el único activo que no es el mismo fichero en los dos idiomas: se
   // sustituye, no solo se reubica. Va antes que nada porque si no cayera en la
@@ -464,8 +468,11 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
 // open-menu, read, choose. Each link points at the translated twin of the page
 // being read, never back to the home page.
 function switchBlock(page, lang) {
-  const enHref = lang === 'es' ? `../${page}` : page;
-  const esHref = lang === 'es' ? page : `es/${page}`;
+  // La home se enlaza en su forma corta (`/` y `/es/`), nunca como `index.html`:
+  // así Google no descubre la URL duplicada `/index.html`.
+  const isHome = page === 'index.html';
+  const enHref = isHome ? '/' : lang === 'es' ? `../${page}` : page;
+  const esHref = isHome ? '/es/' : lang === 'es' ? page : `es/${page}`;
   const current = l =>
     l === lang ? ` aria-current="true" title="${UI[lang].selfTitle}"` : ` title="${UI[lang].otherTitle}"`;
   return [
