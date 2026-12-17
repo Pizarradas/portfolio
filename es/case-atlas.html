@@ -7,6 +7,17 @@
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
+// Excluir mis propias visitas. Se activa una vez por navegador abriendo
+// cualquier página con ?excluir=1 (se quita con ?excluir=0). Queda en
+// localStorage y desde entonces ese navegador no envía nada a GA4.
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get('excluir');
+    if (q === '1') localStorage.setItem('jlp-excluir-ga', '1');
+    if (q === '0') localStorage.removeItem('jlp-excluir-ga');
+    if (localStorage.getItem('jlp-excluir-ga') === '1') window['ga-disable-G-B01K8E4SDY'] = true;
+  } catch (e) {}
+})();
 gtag('js', new Date());
 gtag('config', 'G-B01K8E4SDY');
 // gtag.js se pide después de `load`, no como `async` en el <head>: en móvil
@@ -14,6 +25,7 @@ gtag('config', 'G-B01K8E4SDY');
 // (auditado el 05/09/2026). Los eventos ya están en dataLayer y se envían en
 // cuanto llega, así que la vista de página no se pierde.
 addEventListener('load', function () {
+  if (window['ga-disable-G-B01K8E4SDY']) return;
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=G-B01K8E4SDY';
