@@ -29,8 +29,8 @@
 
   const STOP = new Set(
     (
-      'a al algo algun alguna ahora como con cual cuales cuando de del desde donde el ella ellos en entre era es esa ese eso esta este esto estos fue ha hace hay hizo hoy la las le les lo los mas me mi muy no nos o para pero por que quien se sea ser si sin sobre su sus te tiene tu un una uno unos y ya yo cuentame dime explicame ensename muestrame quiero saber puedes podrias sabe conoce conocer ' +
-      'a about an and are as at be been but by can could did do does for from had has have he her him his how i if in into is it its me my of on or our she so tell than that the their them then there these they this to was we were what when where which who why will with would you your show give explain please know knows'
+      'a al algo algun alguna ahora como con cual cuales cuando de del desde donde el ella ellos en entre era es esa ese eso esta este esto estos fue ha hace hay hizo hoy la las le les lo los mas me mi muy no nos o para pero por que quien se sea ser si sin sobre su sus te tiene tu un una uno unos y ya yo cuentame dime explicame ensename muestrame quiero saber puedes podrias sabe conoce conocer hecho hecha ' +
+      'a about an and are as at be been but by can could did do does for from had has have he her him his how i if in into is it its me my of on or our she so tell than that the their them then there these they this to was we were what when where which who why will with would you your show give explain please know knows made done'
     ).split(' '),
   );
 
@@ -44,6 +44,8 @@
   // Puentes entre los dos idiomas para la búsqueda: quien pregunta en inglés
   // en la página española (o al revés) no debería quedarse sin respuesta.
   const SYN = {
+    // La clave va como la deja stem(): «elecciones» → «eleccon».
+    eleccon: ['electorales'],
     result: ['resultado', 'impacto', 'impact', 'outcome'],
     resultado: ['result', 'impacto', 'impact'],
     impacto: ['impact', 'resultado', 'result'],
@@ -204,6 +206,9 @@
       // resumen y responde a «de qué va».
       if (p.file !== 'index.html') docs.push({ file: p.file, id: null, title: p.headline, kicker: p.name, text: p.description, page: p });
       for (const s of p.sections) docs.push({ file: p.file, id: s.id, title: s.title, kicker: s.kicker, text: s.text, image: s.image, page: p });
+      // Cada proyecto del índice, para lo que se pregunta sin nombrarlo
+      // («¿ha hecho algo sobre elecciones?»).
+      for (const g of p.works || []) for (const w of g.items) docs.push({ file: p.file, id: w.id, title: w.name, kicker: g.label, text: w.text, page: p, work: { ...w, group: g } });
     }
     for (const d of docs) {
       d.tf = new Map();
@@ -270,7 +275,12 @@
     const pageByFile = new Map(K.pages.map(p => [p.file, p]));
     const cases = K.pages.filter(p => p.file !== 'index.html');
     const isOwn = p => p.selfDirected === true || p.selfDirected === 'true';
-    const fix = corrector(cases.flatMap(p => p.aliases.flatMap(a => norm(a).split(' '))));
+    // «periódico» existe: no es una errata de «periodismo».
+    const fix = corrector(['periodico', 'periodicos'].concat(cases.flatMap(p => [
+      ...p.aliases.flatMap(a => norm(a).split(' ')),
+      // Solo palabras largas: «cast» o «modes» corregirían preguntas ajenas.
+      ...(p.works || []).flatMap(g => g.items.flatMap(w => w.names.flatMap(a => norm(a).split(' ')))).filter(w => w.length >= 7),
+    ])));
     const V = K.voice;
     // Las cifras de la voz se calculan, no se escriben: «Six cases» deja de
     // ser verdad en cuanto se añade uno. Los años son la excepción: el sitio
@@ -344,6 +354,55 @@
 
     const R = o => Object.assign({ text: '', blocks: [], suggestions: [], mood: 'neutral', focus: null, topic: undefined }, o);
 
+    // Un proyecto del índice, por su nombre. «Atelier y Obsidiana» o «Terra y
+    // Velox» son dos nombres en una fila: vale cualquiera de los dos. El año
+    // («Hemiciclo 2026») sobra al preguntar.
+    const works = index.docs.filter(d => d.work).map(d => ({ doc: d, names: d.work.names.flatMap(x => [x, x.replace(/ 20\d\d$/, ''), ...x.split(/ (?:and|y) /)]).map(norm) }));
+    function detectWork(n) {
+      let best = null;
+      for (const w of works) for (const a of w.names) if (has(n, a) && (!best || a.length > best.len)) best = { doc: w.doc, len: a.length };
+      return best && best.doc;
+    }
+
+    function workAnswer(d) {
+      return R({
+        kind: 'search',
+        work: true,
+        text: fill(V.work, { name: d.title, case: d.page.name }),
+        blocks: [excerptBlock({ doc: d })],
+        focus: { file: d.file, id: d.id },
+        suggestions: d.page.works.filter(g => g !== d.work.group && /\d/.test(g.label)).slice(0, 3).map(g => g.label),
+        topic: d.file,
+      });
+    }
+
+    // «SYX 4.1.0» o «¿qué hiciste con SYX 5?»: los proyectos de esa versión.
+    // «¿Qué ha construido con SYX?»: los de las dos últimas y una ficha por
+    // cada una de las demás.
+    const BUILT = /\b(proyectos?|projects?|construid[oa]s?|construiste|built|build|hech[oa]s?|hizo|made|lista|listado|list|index|indice|repos?|repositorios?|repositor(?:y|ies)|versiones|versions)\b/;
+    function worksAnswer(page, n) {
+      if (!page || !page.works) return null;
+      const all = page.works.filter(g => /\d/.test(g.label));
+      const asked = (n.match(/(?:^|\s)v?(\d+(?:\.\d+){0,2})(?=\s|$)/) || [])[1];
+      const mine = asked && all.filter(g => (g.label.match(/\d[\d.]*/) || [''])[0].startsWith(asked));
+      if (asked && !mine.length) return null;
+      if (!asked && !BUILT.test(n)) return null;
+      const shown = asked ? mine : all.slice(0, 2);
+      const line = g => `${g.items.map(w => w.name).join(' · ')}.`;
+      const total = page.works.slice(0, -1).reduce((x, g) => x + g.items.length, 0);
+      return R({
+        kind: 'search',
+        work: true,
+        named: true,
+        group: !!asked,
+        text: asked ? fill(V.worksOf, { version: shown.map(g => g.label).join(', ') }) : fill(V.worksAll, { N: cap(word(total)), case: page.name }),
+        blocks: shown.map(g => ({ type: 'excerpt', file: page.file, id: g.items[0].id, page: page.name, title: g.label, kicker: '', text: asked ? `${g.note} ${line(g)}` : line(g), image: null, selfDirected: page.selfDirected })),
+        focus: { file: page.file, id: asked && shown.length === 1 ? shown[0].items[0].id : 'project-index-title' },
+        suggestions: all.filter(g => !shown.includes(g)).slice(0, 4).map(g => g.label),
+        topic: page.file,
+      });
+    }
+
     const excerptBlock = hit => {
       const d = hit.doc;
       return {
@@ -352,7 +411,8 @@
         id: d.id,
         page: d.page.name,
         title: d.title,
-        kicker: d.kicker,
+        kicker: d.work ? `${d.kicker} · ${d.work.when}` : d.kicker,
+        links: d.work ? [d.work.live && { href: d.work.live, label: 'openLive' }, d.work.repo && { href: d.work.repo, label: 'openRepo' }].filter(Boolean) : null,
         text: lead(d.text),
         image: d.image || null,
         selfDirected: d.page.selfDirected,
@@ -495,7 +555,7 @@
       const rest = residue(n, page);
       if (rest.length) {
         const hits = search(index, rest.join(' '), { file: page.file, k: 1 });
-        if (hits.length && hits[0].score > 1.2 && hits[0].doc.id) return sectionAnswer(page, hits[0]);
+        if (hits.length && hits[0].score > 1.2 && hits[0].doc.id) return hits[0].doc.work ? workAnswer(hits[0].doc) : sectionAnswer(page, hits[0]);
       }
       return R({
         kind: 'project',
@@ -540,6 +600,17 @@
         top = intents[0][0];
       }
 
+      // Un proyecto del índice: si se nombra, es de lo que se habla, aunque la
+      // pregunta diga también «SYX». Un caso con página propia manda sobre él.
+      // Salvo que el nombre del proyecto sea más largo que el del caso: «Mapa
+      // del clima emocional» no es el mapa de medios.
+      let work = detectWork(n) || (!intents.length && !project ? detectWork(fix(n)) : null);
+      if (work && project && !project.works) {
+        const alias = Math.max(0, ...project.aliases.map(norm).filter(a => has(n, a)).map(a => a.length));
+        if (work.work.case === project.file || norm(work.title).length <= alias) work = null;
+      }
+      if (work) project = work.page;
+
       if (!project && top === 'here' && ctx.currentFile && ctx.currentFile !== 'index.html') project = pageByFile.get(ctx.currentFile);
 
       // ¿Encargo o propio? Sobre el caso nombrado o, si no hay, el de la
@@ -549,15 +620,25 @@
       // por «is this» que por «self-directed», y sigue preguntando lo mismo.
       const asks = id => intents.some(([x, sc]) => x === id && sc >= 1.5);
       const aboutHere = intents.some(([id]) => id === 'here');
-      if (asks('ownership') || (asks('selfDirected') && (project || aboutHere))) {
+      if (asks('ownership') || (work && intents.some(([id]) => id === 'ownership')) || (asks('selfDirected') && (project || aboutHere))) {
         const page = project || topicPage || (ctx.currentFile && ctx.currentFile !== 'index.html' ? pageByFile.get(ctx.currentFile) : null);
-        if (page) return Object.assign(ownershipAnswer(page), { kind: 'intent', intent: 'ownership' });
+        if (page) {
+          const own = ownershipAnswer(page);
+          // «¿Ingravity es de un cliente?» se contesta de Ingravity.
+          if (work) own.text = fill(V.ownershipOwn, { case: work.title });
+          return Object.assign(own, { kind: 'intent', intent: 'ownership' });
+        }
         if (top === 'ownership') top = 'selfDirected';
       }
 
       // Un caso nombrado manda sobre una intención genérica: «el design system
       // de 42DS» es una pregunta sobre 42DS, no sobre design systems.
       const generic = ['greet', 'projects', 'systems', 'ai', 'accessibility', 'tools', 'here', 'person', 'selfDirected', null];
+      // `named`: se ha pedido por su nombre, así que manda sobre lo que LAIYA
+      // esté señalando en ese momento (laiya.js, strongElsewhere).
+      if (work) return Object.assign(workAnswer(work), { named: true });
+      const list = worksAnswer(project || (topicPage && /\d+\.\d/.test(n) ? topicPage : null), n);
+      if (list) return list;
       if (project && generic.includes(top)) return projectAnswer(project, n);
 
       // «¿Qué es esto?» en la portada: lo que LAIYA puede enseñar. (En un
@@ -570,7 +651,7 @@
       // hablando, después en todo el sitio.
       if (topicPage) {
         const local = search(index, question, { file: topicPage.file, k: 1 });
-        if (local.length && local[0].doc.id && local[0].score > 2.4 && local[0].coverage >= 0.5) return sectionAnswer(topicPage, local[0]);
+        if (local.length && local[0].doc.id && local[0].score > 2.4 && local[0].coverage >= 0.5) return local[0].doc.work ? workAnswer(local[0].doc) : sectionAnswer(topicPage, local[0]);
       }
       // Una sola palabra de la pregunta en común no basta para citar una
       // sección («¿Qué TIEMPO hace hoy?» no es el Mundial): hacen falta dos,
@@ -579,6 +660,7 @@
       const hits = search(index, question, { k: 3 });
       if (hits.length && enough(hits[0])) {
         const h = hits[0];
+        if (h.doc.work) return workAnswer(h.doc);
         const related = hits.slice(1).filter(x => x.score > h.score * 0.6 && x.doc.file !== h.doc.file);
         const page = h.doc.page;
         return R({

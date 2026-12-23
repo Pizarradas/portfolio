@@ -11,6 +11,7 @@
 //   'private'                 lo que el portfolio no publica
 //   'file:case-42ds.html'     cualquier respuesta centrada en ese caso
 //   'own:case-worldcup.html'  dice si el caso es propio o profesional
+//   'work:project-helio'      un proyecto concreto del índice de SYX
 //   'found'                   cita alguna sección del sitio
 //   '!intent:projects'        cualquier cosa menos esa intención
 // Una pregunta nueva que contesta mal se añade aquí ANTES de arreglarla.
@@ -133,6 +134,21 @@ const CASES = [
   ['en', 'Tell me about ATLAS', 'project:case-atlas.html'],
   ['es', 'cuéntame lo del mapa', 'project:case-map.html'],
   ['en', 'How did he use Style Dictionary?', 'file:case-42ds.html'],
+  // El índice de SYX: cada proyecto, por su nombre, en los dos idiomas (abajo se
+  // comprueban todos uno a uno), y lo que se pregunta sin nombrarlo.
+  ['es', '¿Rédito está hecho con SYX?', 'work:project-redito'],
+  ['en', 'Which SYX version does Ingravity use?', 'work:project-ingravity'],
+  ['es', 'háblame de Castelvania', 'work:project-castlevania'],
+  ['es', '¿Ingravity es de un cliente?', 'own:case-syx.html'],
+  ['es', '¿Ha hecho algo sobre elecciones?', 'work:project-hemiciclo-2026'],
+  ['en', 'Has he made a Chrome extension?', 'work:project-monitora'],
+  ['es', 'háblame de Hemiciclo', 'work:project-hemiciclo-2026'],
+  ['es', '¿Tiene algún periódico?', '!intent:education'],
+  ['es', '¿Qué ha construido con SYX?', 'work:project-index-title'],
+  ['en', 'What has he built with SYX?', 'work:project-index-title'],
+  ['es', '¿Qué proyectos usan SYX 5.1.0?', 'work:project-cast'],
+  ['en', 'SYX 4.1.0', 'work:project-meridian'],
+  ['es', 'háblame del Mundial 2026', 'project:case-worldcup.html'],
   // Los temas sin alias siguen encontrando su caso, por el buscador.
   ['en', 'How did he measure the cards?', 'file:case-sport.html'],
   ['en', 'Tell me about design tokens', 'file:case-42ds.html'],
@@ -147,12 +163,21 @@ function verdict(a, want) {
   if (w.startsWith('intent:')) ok = a.kind === 'intent' && a.intent === w.slice(7);
   else if (w === 'none') ok = a.kind === 'none';
   else if (w === 'found') ok = ['search', 'section', 'project'].includes(a.kind);
+  else if (w.startsWith('work:')) ok = a.work === true && a.focus.id === w.slice(5);
   else if (w === 'private') ok = a.intent === 'private';
   else if (w.startsWith('file:')) ok = files.has(w.slice(5));
   else if (w.startsWith('project:')) ok = a.kind === 'project' && files.has(w.slice(8));
   else if (w.startsWith('own:')) ok = a.intent === 'ownership' && files.has(w.slice(4));
   else throw new Error('expectativa desconocida: ' + want);
   return neg ? !ok : ok;
+}
+
+// Todos los proyectos del índice, preguntados por su nombre. Los que tienen caso
+// propio (ATLAS, el Mundial) abren su caso.
+for (const lang of ['en', 'es']) {
+  const k = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/laiya/knowledge-${lang}.json`), 'utf8'));
+  for (const g of k.pages.flatMap(p => p.works || [])) for (const w of g.items)
+    CASES.push([lang, `${lang === 'en' ? 'Tell me about' : 'Háblame de'} ${w.name}`, { 'project-atlas': 'project:case-atlas.html', 'project-world-cup-2026': 'project:case-worldcup.html' }[w.id] || `work:${w.id}`]);
 }
 
 let fail = 0;

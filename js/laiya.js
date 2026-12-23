@@ -678,6 +678,7 @@
   function strongElsewhere(question, anchor) {
     const a = engine.answer(question, { currentFile: FILE, topic, greeted: true });
     const e = (anchor && guide.entry(anchor)) || {};
+    if (a.named) return true;
     return (a.kind === 'intent' && !['greet', 'help', 'here'].includes(a.intent)) || (a.kind === 'project' && a.focus && a.focus.file !== e.case && a.focus.file !== FILE);
   }
 
@@ -1005,7 +1006,12 @@
   const CASE_TOUR_MAX = 6;
 
   function buildScene(a) {
-    const frame = id => stage.frameFor(id);
+    // Un proyecto del índice se señala solo, sin el grupo que lo rodea.
+    const frame = id => {
+      const item = a.work && document.getElementById(id) && document.getElementById(id).closest('li');
+      // Si se pregunta por una versión, se señala la versión.
+      return (item && ((a.group && item.closest('section').querySelector('.mol-project-index__version')) || item)) || stage.frameFor(id);
+    };
     const steps = [];
     const base = SHAPE_BY_INTENT[a.intent] || (a.focus && SHAPE_BY_FILE[a.focus.file]) || 'octa';
     const add = step => step && step.node && steps.push(step);
@@ -1059,13 +1065,13 @@
       if (a.focus.file === FILE) {
         const id = `section.${a.focus.id.replace(/-title$/, '')}`;
         const shape = figure ? 'text:' + figure[0] : SHAPE_BY_FILE[FILE] || 'octa';
-        add(fromAnchor(id, { text: a.text, shape }) || { node: frame(a.focus.id), anchor: id, text: a.text, blocks: [], shape, fx: ['kinetic', 'marks'] });
-        const more = (a.blocks || []).slice(1);
+        add(fromAnchor(id, { text: a.text, shape, ...(a.work ? { blocks: a.blocks } : {}) }) || { node: frame(a.focus.id), anchor: id, text: a.text, blocks: a.work ? a.blocks : [], shape, fx: ['kinetic', 'marks'] });
+        const more = a.work ? [] : (a.blocks || []).slice(1);
         if (steps.length && more.length) steps.push({ node: null, text: '', blocks: more, shape: SHAPE_BY_FILE[FILE] || 'octa' });
       } else {
         // Vive en un caso cuya tarjeta está en esta página: se señala la
         // tarjeta y el extracto va en el subtítulo, con su enlace al caso.
-        add(fromAnchor(`project.${slug(a.focus.file)}`, { text: a.text, blocks: (a.blocks || []).slice(0, 1), shape: figure ? 'text:' + figure[0] : SHAPE_BY_FILE[a.focus.file] || base, fx: ['scatter', 'tilt'] }));
+        add(fromAnchor(`project.${slug(a.focus.file)}`, { text: a.text, blocks: a.work ? a.blocks : (a.blocks || []).slice(0, 1), shape: figure ? 'text:' + figure[0] : SHAPE_BY_FILE[a.focus.file] || base, fx: ['scatter', 'tilt'] }));
       }
     }
 
@@ -1092,8 +1098,9 @@
       // Con ancla, el paso es de la guía: se puede preguntar sobre él.
       const step = stepFromAnchor(id ? `section.${id.replace(/-title$/, '')}` : 'case');
       if (step && step.node) return stage.play({ steps: [step] });
-      const node = id ? stage.frameFor(id) : document.querySelector('h1');
-      const text = (node && (node.querySelector('h1, h2, h3') || node).textContent.trim()) || '';
+      const own = id && document.getElementById(id);
+      const node = own && own.matches('.mol-project-index li') ? own : id ? stage.frameFor(id) : document.querySelector('h1');
+      const text = (node && (node.querySelector('h1, h2, h3, h4') || node).textContent.replace(/[→↗]\s*$/, '').trim()) || '';
       // Un ancla que ya no existe: mejor saludar que un cuadro vacío.
       if (!node || !text) return welcome();
       stage.play({ steps: [{ node, text, blocks: [] }] });
@@ -1157,7 +1164,10 @@
   <p class="mol-laiya-excerpt__source">${esc(b.page)}${b.kicker ? ' · ' + esc(b.kicker) : ''}${sourceLabel(b.selfDirected)}</p>
   <p class="mol-laiya-excerpt__title">${esc(b.title)}</p>
   <blockquote class="mol-laiya-quote mol-laiya-quote--plain"><p>${esc(b.text)}</p></blockquote>
-  <a class="atom-text-link mol-laiya-excerpt__go" href="${esc(pageHref(b.file, b.id))}" data-goto="${esc(b.file + (b.id ? '#' + b.id : ''))}">${esc(here ? U.showOnPage : U.goTo)} ${ICON.arrow}</a>
+  <a class="atom-text-link mol-laiya-excerpt__go" href="${esc(pageHref(b.file, b.id))}" data-goto="${esc(b.file + (b.id ? '#' + b.id : ''))}">${esc(here ? U.showOnPage : U.goTo)} ${ICON.arrow}</a>${(b.links || [])
+          .map(l => `
+  <a class="atom-text-link mol-laiya-excerpt__go" href="${esc(l.href)}" rel="noopener" target="_blank">${esc(U[l.label])} ↗</a>`)
+          .join('')}
 </div>`;
       }
 

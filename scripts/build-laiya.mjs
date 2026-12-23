@@ -127,6 +127,30 @@ function sectionsOf(html) {
   return out;
 }
 
+// El índice de proyectos de un caso (`.mol-project-index`), proyecto a
+// proyecto. Como sección se quedaba en los 900 caracteres de SECTION_TEXT_MAX:
+// LAIYA conocía seis de veintisiete y de los demás decía que no estaban.
+function worksOf(src) {
+  const groups = [...src.matchAll(/<section class="mol-project-index__group">\s*<div[^>]*>\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>[\s\S]*?<ul>([\s\S]*?)<\/ul>\s*<\/section>/gi)];
+  return groups.map(g => ({
+    label: textOf(g[1]),
+    note: textOf(g[2]),
+    items: [...g[3].matchAll(/<li id="([^"]+)">([\s\S]*?)<\/li>/gi)].map(m => {
+      const links = [...m[2].matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)].map(l => decodeAll(l[1]));
+      const external = links.filter(h => /^https?:/.test(h));
+      return {
+        id: m[1],
+        name: textOf(first(m[2], /<h4>([\s\S]*?)<\/h4>/i)).replace(/\s*[→↗]$/, ''),
+        text: textOf(first(m[2], /<\/h4>\s*<p>([\s\S]*?)<\/p>/i)),
+        when: textOf(first(m[2], /<p class="atom-index">([\s\S]*?)<\/p>/i)),
+        live: external.find(h => !/^https:\/\/github\.com\//.test(h)) || '',
+        case: links.find(h => /^case-[^#]+\.html/.test(h)) || '',
+        repo: external.find(h => /^https:\/\/github\.com\//.test(h)) || '',
+      };
+    }),
+  }));
+}
+
 function pageOf(file, lang) {
   const src = readFileSync(join(ROOT, lang === 'es' ? 'es' : '', file), 'utf8');
   const kicker = textOf(first(src, /<p\b[^>]*class="[^"]*\batom-eyebrow\b[^"]*"[^>]*>([\s\S]*?)<\/p>/i));
@@ -220,6 +244,14 @@ function knowledge(lang) {
     const en = lang === 'en' ? p : pageOf(p.file, 'en').page;
     p.selfDirected = /self-directed/i.test(en.kicker);
     p.aliases = CASE_ALIASES[p.file] || [];
+    const works = worksOf(pageOf(p.file, lang).src);
+    if (works.length) {
+      // Se pregunta por el nombre en cualquiera de los dos idiomas.
+      const names = LANGS.map(l => worksOf(pageOf(p.file, l).src).flatMap(g => g.items));
+      let i = 0;
+      for (const g of works) for (const w of g.items) { w.names = [...new Set(names.map(list => list[i].name))]; i++; }
+      p.works = works;
+    }
     if (home.capabilities[p.file]) p.capability = home.capabilities[p.file];
   }
   const facts = Object.fromEntries(home.facts.map((f, i) => [['location', 'languages', 'education', 'focus'][i] || f.label, f]));
@@ -303,7 +335,10 @@ const firstSentence = s => (s.match(/^.+?[.!?](?=\s|$)/) || [s])[0];
 // cuerpo (la vista previa, el «Leer el caso» y la numeración no son
 // contenido), y un par dt/dd se lee como «Rol: Diseño editorial.».
 function readable(inner) {
-  const body = inner.match(/<div\b[^>]*class="[^"]*__(?:body|copy|intro)\b[^"]*"[^>]*>/i);
+  // Con varios cuerpos —una fila de tarjetas— se lee el nodo entero: quedarse
+  // con el primero contaba solo la primera tarjeta.
+  const bodies = inner.match(/<div\b[^>]*class="[^"]*__(?:body|copy|intro)\b[^"]*"[^>]*>/gi) || [];
+  const body = bodies.length === 1 ? inner.match(/<div\b[^>]*class="[^"]*__(?:body|copy|intro)\b[^"]*"[^>]*>/i) : null;
   let html = body ? inner.slice(body.index, closeIndex(inner, 'div', body.index)) : inner;
   return html
     .replace(/<wbr\s*\/?>/gi, '')
@@ -340,7 +375,9 @@ function tourOf(lang, k) {
       if (!title && kind === 'item') title = textOf(first(inner, /<dt>([\s\S]*?)<\/dt>/i) || first(inner, /class="mol-contact-list__label">([\s\S]*?)</i));
 
       const text = textOf(readable(inner));
-      const caseFile = (inner.match(/\shref="(case-[^"#]+\.html)"/) || [])[1] || '';
+      // «Ir al caso» solo si el nodo lleva a uno: un índice enlaza a varios.
+      const caseFiles = [...new Set([...inner.matchAll(/\shref="(case-[^"#]+\.html)"/g)].map(l => l[1]))];
+      const caseFile = caseFiles.length === 1 && !/mol-project-index/.test(inner) ? caseFiles[0] : '';
       const entry = { kind, title };
       if (a['data-laiya-topic']) entry.topics = a['data-laiya-topic'].split(/\s+/);
       if (a['data-laiya-shape']) entry.shape = a['data-laiya-shape'];
