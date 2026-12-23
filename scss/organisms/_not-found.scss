@@ -1,0 +1,31 @@
+// Página 404.
+//
+// Reutiliza la portada de caso, la lista de contacto y las acciones de la
+// portada. Aquí solo está lo que esas piezas no resuelven fuera de su sitio.
+
+@layer syx.organisms {
+  // El menú existe en los dos idiomas y `404.html` esconde uno. `.mol-nav`
+  // declara su `display`, que gana al `hidden` del navegador.
+  .org-not-found .mol-nav[hidden] {
+    display: none;
+  }
+
+  // Página corta: en una ventana alta, el pie baja hasta el borde.
+  .org-not-found {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  .org-not-found > main {
+    flex: 1 0 auto;
+  }
+
+  .org-not-found .org-cover__actions {
+    margin-block-start: var(--semantic-space-component-xl);
+  }
+
+  .org-not-found__note {
+    margin-block-start: var(--semantic-space-component-xl);
+  }
+}
