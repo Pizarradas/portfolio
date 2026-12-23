@@ -26,7 +26,7 @@ export const SITE = {
   email: 'profesional.pizarro@gmail.com',
   locality: 'Madrid',
   country: 'ES',
-  sameAs: ['https://www.linkedin.com/in/joseluispizarrodesign'],
+  sameAs: ['https://www.linkedin.com/in/joseluispizarrodesign', 'https://github.com/Pizarradas'],
   // Claims the site actually backs with a case, not a keyword list.
   knowsAbout: [
     'Design Systems',
@@ -97,6 +97,8 @@ export const PAGES = [
     schema: 'CreativeWork',
     priority: '0.9',
     crumb: { en: 'SYX', es: 'SYX' },
+    // El caso trata de un código publicado: se declara con su repositorio.
+    code: { name: 'SYX', repo: 'https://github.com/Pizarradas/syx', license: 'https://opensource.org/license/mit' },
   },
   {
     file: 'case-worldcup.html',

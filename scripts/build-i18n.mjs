@@ -369,7 +369,7 @@ function headBlock(html, page, lang) {
     `<link href="${up}assets/favicon.ico" rel="alternate icon" sizes="32x32"/>`,
     `<link href="${up}assets/apple-touch-icon.png" rel="apple-touch-icon"/>`,
     // rel="me" ties the page to the profile that claims authorship of it.
-    `<link href="${SITE.sameAs[0]}" rel="me"/>`,
+    ...SITE.sameAs.map(href => `<link href="${href}" rel="me"/>`),
     '',
     jsonLd(page, lang, { url, title: plain(title), description: plain(description), headline, image }),
   );
@@ -449,6 +449,15 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
       author: { '@id': person },
       creator: { '@id': person },
       isPartOf: { '@id': website },
+      ...(meta.code && {
+        about: {
+          '@type': 'SoftwareSourceCode',
+          name: meta.code.name,
+          codeRepository: meta.code.repo,
+          license: meta.code.license,
+          author: { '@id': person },
+        },
+      }),
     });
     graph.push({
       '@type': 'BreadcrumbList',
