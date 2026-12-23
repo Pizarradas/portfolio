@@ -36,6 +36,8 @@
     --component-laiya-caption-width-docked: var(--semantic-measure-prose);
     // Nunca más alto que 1/φ de la pantalla: el resto es de la página.
     --component-laiya-caption-height: 61.8dvh;
+    // Acoplado y con algo señalado encima: 1/φ².
+    --component-laiya-caption-height-pointing: 38.2dvh;
 
     // La miniatura de un caso es su tarjeta social: 1200 × 630.
     --component-laiya-thumb-ratio: 1200 / 630;

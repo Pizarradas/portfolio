@@ -26,6 +26,9 @@
   const LANG = (document.documentElement.lang || 'en').toLowerCase().startsWith('es') ? 'es' : 'en';
   const FILE = location.pathname.split('/').pop() || 'index.html';
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+  // Se maneja con el dedo: el teclado tapa media pantalla, y solo sale si se
+  // toca el campo.
+  const TOUCH = matchMedia('(hover: none) and (pointer: coarse)');
   const KEY = 'laiya:' + LANG;
 
   const store = {
@@ -80,6 +83,8 @@
   let state = 'idle';
   let topic = null;
   let history = [];
+  // El del navegador: aquí `history` es la conversación.
+  const history_ = window.history;
   let busy = false;
   let recognition = null;
   let voiceOn = !!store.get('localStorage', 'laiya:voice');
@@ -113,6 +118,7 @@
 <p class="syx-laiya-sr" role="status" aria-live="polite"></p>
 </div>`;
   const dock = tpl.content.firstElementChild;
+  dock.tabIndex = -1;
   // En el orden de tabulación va justo después del «Saltar al contenido»:
   // al final del documento quedaba a cincuenta tabulaciones. Se ve fija
   // abajo igual; el sitio en el DOM solo decide cuándo llega el foco.
@@ -145,15 +151,28 @@
     });
 
   function load() {
-    if (!loading)
-      loading = Promise.all([
-        fetch(asset(`assets/laiya/knowledge-${LANG}.json`), { credentials: 'same-origin' }).then(r => {
+    if (!loading) {
+      const ctrl = new AbortController();
+      const get = path => fetch(asset(path), { credentials: 'same-origin', signal: ctrl.signal });
+      loading = Promise.race([
+        // Una red que ni contesta ni falla dejaba el botón en «Cargando»
+        // para siempre. A los 15 s se da por perdida y se ofrece reintentar.
+        // Y se aborta: una petición colgada retiene su entrada en la caché, y
+        // el reintento se quedaba esperando detrás de ella.
+        new Promise((_, reject) =>
+          setTimeout(() => {
+            reject(new Error('timeout'));
+            ctrl.abort();
+          }, 15000),
+        ),
+        Promise.all([
+        get(`assets/laiya/knowledge-${LANG}.json`).then(r => {
           if (!r.ok) throw new Error(r.status);
           return r.json();
         }),
         // El recorrido es un extra: sin él LAIYA sigue contestando, solo que
         // sin apartes dentro de los recorridos.
-        fetch(asset(`assets/laiya/tour-${LANG}.json`), { credentials: 'same-origin' })
+        get(`assets/laiya/tour-${LANG}.json`)
           .then(r => (r.ok ? r.json() : null))
           .catch(() => null),
         loadScript('js/laiya-engine.js', () => window.LaiyaEngine),
@@ -162,6 +181,7 @@
         loadScript('js/laiya-fx.js', () => window.LaiyaFx),
         // GSAP ya está en la home y en algunos casos; si no, se pide aquí.
         loadScript('js/vendor/gsap.min.js', () => window.gsap),
+        ]),
       ])
         .then(([k, tour]) => {
           K = k;
@@ -176,6 +196,7 @@
           loading = null;
           throw err;
         });
+    }
     return loading;
   }
 
@@ -226,9 +247,80 @@
       onState: setState,
       announce,
       onStep: stepChips,
-      // Cortado por un scroll o un gesto: se ofrece retomarlo.
-      onInterrupt: () => guide && renderSuggestions([guide.label('resume'), ...K.suggestions.start.slice(0, 2)]),
+      onInterrupt: afterScene,
+      // La página a la que se iba no llega: se vuelve a esta y se dice.
+      onStuck: () => {
+        closeDock({ focus: false });
+        openDock({ greet: false }).then(() => note(K.voice.stuck));
+      },
     });
+  }
+
+  // La escena se ha cortado —un scroll, un toque fuera, el botón de salir— y
+  // la página vuelve a ser del visitante. Lo que queda en la barra son las
+  // salidas: retomar lo que se estaba viendo y volver a donde se estaba.
+  function afterScene({ quiet, total, moved }) {
+    if (quiet && 'speechSynthesis' in window) speechSynthesis.cancel();
+    if (!open) return;
+    if (quiet && document.activeElement !== el.input) focusDock();
+    const list = [];
+    if (total > 1 && guide) list.push(guide.label('resume'));
+    else if (quiet) list.push({ act: 'again', label: K.ui.again });
+    if (moved) list.push({ act: 'origin', label: K.ui.origin });
+    if (list.length) renderSuggestions([...list, ...K.suggestions.start.slice(0, 2)]);
+  }
+
+  // Con el dedo, el foco va a la barra y no al campo: enfocar el campo abre
+  // el teclado encima de lo que LAIYA está a punto de enseñar.
+  const focusDock = () => (TOUCH.matches ? dock : el.input).focus({ preventScroll: true });
+
+  // Un aviso de la propia LAIYA: sobre lo que se está viendo, sin moverlo; o
+  // en el centro, si no se está viendo nada.
+  const note = text => (stage.current() ? stage.aside({ text }) : sayAlone(text));
+
+  // El teclado en pantalla no encoge la ventana: tapa lo que hay fijo abajo,
+  // que es justo el campo donde se escribe. Se mide cuánto pisa y la barra
+  // sube eso. Con la página ampliada con los dedos no se toca nada.
+  {
+    const vv = window.visualViewport;
+    let lift = 0;
+    const sync = () => {
+      let need = 0;
+      if (open && document.activeElement === el.input && Math.abs(vv.scale - 1) < 0.05) {
+        const rest = dock.getBoundingClientRect().bottom + lift;
+        need = Math.max(0, Math.round(rest + 8 - (vv.offsetTop + vv.height)));
+      }
+      if (need === lift) return;
+      lift = need;
+      dock.style.setProperty('--laiya-keyboard', `${lift}px`);
+      if (stage) stage.reflow();
+    };
+    if (vv) {
+      vv.addEventListener('resize', sync);
+      vv.addEventListener('scroll', sync);
+      el.input.addEventListener('focus', sync);
+      el.input.addEventListener('blur', sync);
+    }
+  }
+
+  // El gesto o botón «Atrás» de Android sale de lo que haya delante —primero
+  // la escena, luego LAIYA— en vez de abandonar la web. Solo táctil: en
+  // escritorio de eso se encarga Escape. Donde no exista, no cambia nada.
+  let watcher = null;
+  function watchBack() {
+    if (watcher || !TOUCH.matches || !('CloseWatcher' in window)) return;
+    try {
+      watcher = new window.CloseWatcher();
+    } catch {
+      return;
+    }
+    watcher.onclose = () => {
+      watcher = null;
+      if (!open) return;
+      if (!stage.showing()) return closeDock();
+      stage.leave();
+      watchBack();
+    };
   }
 
   // ¿Hay WebGL? Se pregunta antes de descargar Three.js (el módulo más
@@ -303,7 +395,9 @@
   }
 
   let opening = false;
+  let closing = 0;
   async function openDock({ greet = true } = {}) {
+    clearTimeout(closing);
     if (opening) return;
     opening = true;
     // Solo se anuncia la carga si tarda: con todo en caché no parpadea.
@@ -334,9 +428,10 @@
     restore();
     requestAnimationFrame(() => {
       stage.settle();
-      el.input.focus({ preventScroll: true });
+      focusDock();
     });
     if (greet) {
+      watchBack();
       stage.wake();
       const hello = engine.answer('', { currentFile: FILE, greeted: history.length > 0 });
       perform(hello, { record: false });
@@ -354,8 +449,11 @@
   });
 
   function closeDock({ focus = true } = {}) {
+    clearTimeout(closing);
     if (!open) return;
     open = false;
+    if (watcher) watcher.destroy();
+    watcher = null;
     if (recognition) recognition.abort();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     stage.sleep();
@@ -480,12 +578,21 @@
     if (a === 'close') closeDock();
     else if (a === 'voice') toggleVoice();
     else if (a === 'mic') listen();
+    else if (a === 'again') stage.resume();
+    else if (a === 'origin') {
+      stage.goBack();
+      renderSuggestions(K.suggestions.start);
+    } else if (a === 'return') goHome();
   });
 
   el.form.addEventListener('submit', e => {
     e.preventDefault();
     const q = el.input.value.trim();
-    if (q) ask(q);
+    if (!q) return;
+    // Se guarda el teclado antes de medir la escena: si no, la respuesta se
+    // encuadraba en la media pantalla que queda y luego se quedaba allí.
+    if (TOUCH.matches) dock.focus({ preventScroll: true });
+    ask(q);
   });
 
   // Ctrl+K (⌘K en Mac) abre LAIYA o vuelve al campo, como el buscador de
@@ -506,6 +613,8 @@
     const t = document.activeElement;
     const caption = document.querySelector('.mol-laiya-caption');
     if (t && t !== document.body && !dock.contains(t) && !(caption && caption.contains(t))) return;
+    // Escape también dispara el «Atrás» de Android (CloseWatcher): una sola vez.
+    if (watcher) e.preventDefault();
     if (recognition) return recognition.abort();
     if (stage.busy()) return stage.interrupt();
     closeDock();
@@ -604,6 +713,11 @@
       // Sin recorrido a la vista: las órdenes retoman el último (si una
       // interrupción lo cortó) o lo dicen claro, en vez de caer al buscador.
       const cmd = guide.command(question);
+      if (cmd === 'leave') {
+        el.input.value = '';
+        stage.leave();
+        return true;
+      }
       if (!cmd) {
         // Una pregunta concreta sobre esta página: LAIYA va a donde está la
         // respuesta. Solo si el motor no reconoce algo más específico.
@@ -657,7 +771,11 @@
       if (!g.quote && !g.text) return true;
     }
     if (g.command) {
-      if (g.command === 'next') stage.next();
+      if (g.command === 'leave') stage.leave();
+      else if (g.command === 'next') {
+        // En el último paso no hay más: se dice, en vez de no hacer nada.
+        if (!stage.next()) stage.aside({ text: guide.copy.end });
+      }
       else if (g.command === 'back') stage.back();
       else if (g.command === 'again') stage.again();
       else stage.pause();
@@ -692,6 +810,8 @@
     // Vacío o solo espacios: no hay pregunta.
     question = String(question || '').trim();
     if (!question || busy) return;
+    clearTimeout(closing);
+    watchBack();
     if (askHere(question)) return;
     busy = true;
     el.input.value = '';
@@ -763,7 +883,8 @@
     store.set('sessionStorage', KEY, { history, topic, suggestions: answer.suggestions || [] });
     renderSuggestions(answer.suggestions);
     stage.play(buildScene(answer));
-    if (answer.dock) setTimeout(closeDock, 2400);
+    // Una despedida cierra la barra, salvo que se pregunte otra cosa antes.
+    if (answer.dock) closing = setTimeout(closeDock, 2400);
   }
 
   function restore() {
@@ -787,11 +908,29 @@
     if (voiceOn && text) speak(text);
   }
 
+  // De qué página se viene, si trajo LAIYA (lo rellena el retorno, abajo).
+  let cameFrom = null;
+  // La vuelta: «Atrás» del navegador, que devuelve la página como estaba y en
+  // su sitio. Si desde que se llegó se ha navegado por esta, «Atrás» ya no
+  // lleva allí, y se cruza el portal en sentido contrario.
+  function goHome() {
+    track('laiya_return', { from: FILE, to: cameFrom.file });
+    if (history_.length === cameFrom.length) history_.back();
+    else goTo(cameFrom.file);
+  }
+
   function renderSuggestions(list) {
-    el.suggest.innerHTML = (list || [])
+    const chips = (list || [])
       .slice(0, 4)
-      .map(s => `<button type="button" class="atom-laiya-chip" data-ask="${esc(s)}">${esc(s)}</button>`)
-      .join('');
+      .map(s => (s.act ? `<button type="button" class="atom-laiya-chip" data-laiya="${s.act}">${esc(s.label)}</button>` : `<button type="button" class="atom-laiya-chip" data-ask="${esc(s)}">${esc(s)}</button>`));
+    // Si se ha llegado aquí de la mano de LAIYA, la vuelta va siempre la
+    // primera: a la vista sin arrastrar la fila.
+    if (cameFrom) {
+      const label = K.ui.returnTo.replace('{page}', cameFrom.name || K.ui.home);
+      chips.unshift(`<button type="button" class="atom-laiya-chip" data-laiya="return" aria-label="${esc(label)}" title="${esc(label)}"><span aria-hidden="true">←&nbsp;</span>${esc(cameFrom.name || K.ui.homeShort)}</button>`);
+    }
+    el.suggest.innerHTML = chips.join('');
+    el.suggest.scrollLeft = 0;
   }
 
   /* -------------------------------------------------------------- escenas */
@@ -954,12 +1093,14 @@
       if (step && step.node) return stage.play({ steps: [step] });
       const node = id ? stage.frameFor(id) : document.querySelector('h1');
       const text = (node && (node.querySelector('h1, h2, h3') || node).textContent.trim()) || '';
+      // Un ancla que ya no existe: mejor saludar que un cuadro vacío.
+      if (!node || !text) return welcome();
       stage.play({ steps: [{ node, text, blocks: [] }] });
       return;
     }
     // A otra página: la conversación viaja en sessionStorage, y al llegar la
     // escena sigue donde estaba.
-    store.set('sessionStorage', KEY + ':resume', { focus: id || null });
+    store.set('sessionStorage', KEY + ':resume', { focus: id || null, from: FILE });
     stage.portalOut(pageHref(file, id));
   }
 
@@ -1086,6 +1227,7 @@
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return;
     if (recognition) return recognition.stop();
+    let problem = '';
     recognition = new SR();
     recognition.lang = K.ui.locale;
     recognition.interimResults = true;
@@ -1103,29 +1245,41 @@
       el.input.value = (finalText + interim).trim();
       if (orb) orb.pulse(0.7);
     };
-    recognition.onend = () => {
+    const done = () => {
       recognition = null;
       el.mic.setAttribute('aria-pressed', 'false');
       el.mic.setAttribute('aria-label', K.ui.mic);
       if (state === 'listening') setState('idle');
+    };
+    recognition.onend = () => {
+      done();
+      if (!open) return;
       const q = finalText.trim();
       if (q) ask(q);
+      else if (problem) note(problem);
     };
-    recognition.onerror = () => {};
+    // Sin permiso, o sin haber oído nada, el botón se apagaba sin más y no
+    // había forma de saber por qué. Cancelar a propósito no es un fallo.
+    recognition.onerror = e => {
+      if (e.error !== 'aborted') problem = e.error === 'no-speech' ? K.voice.micSilent : K.voice.micBlocked;
+    };
     try {
       recognition.start();
     } catch {
-      recognition = null;
-      setState('idle');
+      done();
+      note(K.voice.micBlocked);
     }
   }
+
+  // El saludo, sin que nadie haya preguntado.
+  const welcome = () => perform(engine.answer('', { currentFile: FILE, greeted: history.length > 0 }), { record: false });
 
   // Llegar a un caso desde la capa: LAIYA dice dónde estás, señala la
   // apertura y ofrece recorrerlo; desde aquí ya se le puede preguntar.
   function arrive() {
     const name = guide && (guide.copy && (K.pages.find(p => p.file === FILE) || {}).name);
     const step = guide && stepFromAnchor('case');
-    if (!step || !step.node || !name) return stage.wake();
+    if (!step || !step.node || !name) return welcome();
     const e = guide.entry('case') || {};
     step.text = `${guide.copy.arrive.replace('{case}', name)} ${e.say || ''}`.trim();
     stage.play({ steps: [step] });
@@ -1142,9 +1296,25 @@
     // está listo para abrirlo; sin esto se ve un instante la página desnuda.
     document.documentElement.classList.add('syx-laiya-arriving');
     store.drop('sessionStorage', KEY + ':resume');
+    // Con mala cobertura LAIYA puede tardar, o no llegar: la página que se
+    // pidió ya está debajo, y a los 4 s se enseña sin esperarla.
+    let late = false;
+    const uncover = setTimeout(() => {
+      late = true;
+      document.documentElement.classList.remove('syx-laiya-arriving');
+    }, 4000);
     load()
       .then(async () => {
+        clearTimeout(uncover);
+        if (resume.from && resume.from !== FILE)
+          cameFrom = { file: resume.from, length: history_.length, name: resume.from === 'index.html' ? '' : (K.pages.find(p => p.file === resume.from) || {}).name };
         await openDock({ greet: false });
+        // Si ya se está leyendo la página, no se le echa encima el portal ni
+        // un recorrido: LAIYA se abre abajo y espera.
+        if (late) {
+          store.drop('sessionStorage', 'laiya:portal');
+          return renderSuggestions(guide ? [guide.copy.walk, ...K.suggestions.start.slice(0, 2)] : K.suggestions.start);
+        }
         const opening = stage.portalIn();
         document.documentElement.classList.remove('syx-laiya-arriving');
         await opening;

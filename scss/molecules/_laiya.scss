@@ -23,12 +23,15 @@
     @include fixed($top: 0, $left: 0);
     z-index: calc(var(--semantic-z-overlay) + 1);
     display: grid;
-    gap: var(--semantic-space-component-sm);
+    // Se desplaza el texto, no el cuadro: el pie, que es donde se sale, está
+    // siempre a la vista por larga que sea la respuesta.
+    grid-template-rows: minmax(0, 1fr) auto;
+    container: laiya-caption / inline-size;
     inline-size: var(--component-laiya-caption-width);
-    max-block-size: var(--component-laiya-caption-height);
-    padding: var(--semantic-space-component-md) var(--semantic-space-component-lg);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    // `--laiya-room` lo mide el escenario: lo que queda entre la cabecera y la
+    // barra. Con el teclado abierto o el móvil tumbado es menos que 1/φ.
+    max-block-size: min(var(--component-laiya-caption-height), var(--laiya-room, 100dvh));
+    overflow: hidden;
     // El fondo lo pintaba el contexto navy. Sin él, el subtítulo es una hoja
     // de papel con un filete de tinta, encima del velo, que también es papel.
     border: var(--semantic-border-width) solid var(--semantic-color-text);
@@ -40,12 +43,51 @@
     display: none;
   }
 
+  .mol-laiya-caption[data-cramped="true"] {
+    visibility: hidden;
+  }
+
+  // Un móvil tumbado: el texto va al lado de lo que señala. Cinco columnas de
+  // doce (PROPORTIONS.md §6.4); la misma condición que `lying()` en
+  // js/laiya-stage.js.
+  @media (37.5rem <= width < #{$bp-lg}) and (height < 30rem) {
+    .mol-laiya-caption[data-docked="false"] {
+      inline-size: calc((100vw + var(--semantic-space-component-lg)) * 5 / 12 - var(--semantic-space-component-lg));
+    }
+  }
+
+  // Entre un paso y el siguiente: quedan los mandos.
+  .mol-laiya-caption[data-turning="true"] .mol-laiya-caption__body {
+    display: none;
+  }
+
+  .mol-laiya-caption__body {
+    display: grid;
+    align-content: start;
+    gap: var(--semantic-space-component-sm);
+    padding: var(--semantic-space-component-md) var(--semantic-space-component-lg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .mol-laiya-caption[data-docked="true"] {
     // `--laiya-dock-clear` lo fija el escenario: la altura real de la barra,
     // que cambia con las sugerencias.
     inset: auto auto var(--laiya-dock-clear, var(--semantic-space-section)) 50%;
     inline-size: min(calc(100vw - var(--semantic-space-page-inline) * 2), var(--component-laiya-caption-width-docked));
     transform: translateX(-50%);
+  }
+
+  // Acoplado y señalando algo, como mucho 1/φ² del alto: lo que se señala
+  // tiene que caber encima.
+  .mol-laiya-caption[data-docked="true"][data-pointing="true"] {
+    max-block-size: min(var(--component-laiya-caption-height-pointing), var(--laiya-room, 100dvh));
+  }
+
+  @include until($bp-sm) {
+    .mol-laiya-caption__body {
+      padding-inline: var(--semantic-space-component-md);
+    }
   }
 
   .mol-laiya-caption__text {
@@ -76,16 +118,76 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--semantic-space-component-2xs);
-    padding-block-start: var(--semantic-space-component-xs);
+    padding: var(--semantic-space-component-2xs) var(--semantic-space-component-md);
     border-block-start: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
-  .mol-laiya-caption__foot[hidden] {
+  // Con el dedo, los mandos del recorrido miden lo que un objetivo cómodo.
+  @include until($bp-lg) {
+    .mol-laiya-caption__foot > .atom-laiya-chip {
+      min-block-size: var(--semantic-size-target-comfortable);
+    }
+  }
+
+  // Los cuatro mandos en una sola línea: donde no caben, Pausa se queda en su
+  // icono (el nombre sigue para el lector); más estrecho aún se va la cuenta y,
+  // al final, también Siguiente es su flecha.
+  .mol-laiya-caption__foot > .atom-laiya-chip svg {
+    display: none;
+    inline-size: 1.174em;
+    block-size: 1.174em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mol-laiya-caption__foot > [aria-pressed="false"] .is-play,
+  .mol-laiya-caption__foot > [aria-pressed="true"] .is-pause {
     display: none;
   }
 
+  @container laiya-caption (width < 21rem) {
+    .mol-laiya-caption__foot > [data-laiya="pause"] svg {
+      display: block;
+    }
+
+    .mol-laiya-caption__foot > [data-laiya="pause"] span {
+      @include absolute();
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  @container laiya-caption (width < 18rem) {
+    .mol-laiya-caption__foot > [data-laiya="next"] svg {
+      display: block;
+    }
+
+    .mol-laiya-caption__foot > [data-laiya="next"] span {
+      @include absolute();
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  @container laiya-caption (width < 20rem) {
+    .mol-laiya-caption__count {
+      display: none;
+    }
+
+    .mol-laiya-caption__foot > [data-laiya="leave"] {
+      margin-inline-end: auto;
+    }
+  }
+
   .mol-laiya-caption__count {
-    margin: 0 auto 0 0;
+    margin: 0 auto 0 var(--semantic-space-component-2xs);
     font-size: var(--semantic-font-size-caption);
     font-weight: var(--semantic-font-weight-strong);
     letter-spacing: var(--semantic-letter-spacing-eyebrow);
@@ -468,6 +570,7 @@
   @include until($bp-sm) {
     .mol-laiya-suggest {
       flex-wrap: nowrap;
+      touch-action: pan-x;
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scrollbar-width: none;
@@ -507,6 +610,10 @@
     color: var(--semantic-color-text);
     font: inherit;
     font-size: var(--semantic-font-size-body);
+  }
+
+  .mol-laiya-composer__input:placeholder-shown {
+    text-overflow: ellipsis;
   }
 
   .mol-laiya-composer__input::placeholder {

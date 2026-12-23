@@ -152,7 +152,7 @@
   /* ------------------------------------------------------------ escenario */
 
   function create(opt) {
-    const { gsap, reduced, file, ui, renderBlocks, onGoto, onState, announce, onStep, onInterrupt } = opt;
+    const { gsap, reduced, file, ui, renderBlocks, onGoto, onState, announce, onStep, onInterrupt, onStuck } = opt;
     const root = document.documentElement;
     const main = document.querySelector('main') || document.body;
     const dock = opt.dock;
@@ -178,12 +178,16 @@
     const veil = make('<div class="org-laiya-veil" aria-hidden="true" hidden></div>');
     const body = make('<div class="atom-laiya-body" aria-hidden="true"><span class="atom-laiya-orb"></span><canvas></canvas></div>');
     const caption = make(`<div class="mol-laiya-caption" role="group" aria-label="${ui.title || 'LAIYA'}" hidden>
+<div class="mol-laiya-caption__body">
 <p class="mol-laiya-caption__text" aria-hidden="true"></p>
 <div class="mol-laiya-caption__blocks"></div>
+</div>
 <div class="mol-laiya-caption__foot">
+  <button type="button" class="atom-laiya-chip" data-laiya="leave">${ui.exit}</button>
   <p class="mol-laiya-caption__count"></p>
-  <button type="button" class="atom-laiya-chip" data-laiya="pause" aria-pressed="false">${ui.pause}</button>
-  <button type="button" class="atom-laiya-chip" data-laiya="next">${ui.next}</button>
+  <button type="button" class="atom-laiya-tool" data-laiya="back" aria-label="${ui.back}" title="${ui.back}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <button type="button" class="atom-laiya-chip" data-laiya="pause" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="is-pause" d="M9 6v12M15 6v12"/><path class="is-play" d="M8 5l11 7-11 7z"/></svg><span>${ui.pause}</span></button>
+  <button type="button" class="atom-laiya-chip" data-laiya="next"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>${ui.next}</span></button>
 </div>
 </div>`);
     const portal = make('<div class="org-laiya-portal" aria-hidden="true" hidden></div>');
@@ -199,10 +203,12 @@
     const el = {
       text: caption.querySelector('.mol-laiya-caption__text'),
       blocks: caption.querySelector('.mol-laiya-caption__blocks'),
-      foot: caption.querySelector('.mol-laiya-caption__foot'),
+      body: caption.querySelector('.mol-laiya-caption__body'),
       count: caption.querySelector('.mol-laiya-caption__count'),
       pause: caption.querySelector('[data-laiya="pause"]'),
       next: caption.querySelector('[data-laiya="next"]'),
+      back: caption.querySelector('[data-laiya="back"]'),
+      leave: caption.querySelector('[data-laiya="leave"]'),
     };
 
     const M = readMotion(caption);
@@ -235,6 +241,12 @@
       return h ? h.getBoundingClientRect().bottom : 0;
     };
     const wide = () => vw() >= 1002;
+    // Un móvil tumbado: sobra ancho y falta alto. El subtítulo acoplado
+    // tapaba entero lo que señalaba, así que va en columna, como en escritorio.
+    const lying = () => !wide() && vw() >= 600 && vh() < 480;
+    // ¿Hay columna para el texto? Con movimiento reducido no hay vuelo, y el
+    // texto se acopla abajo, salvo que no quepa debajo (móvil tumbado).
+    const columnar = () => lying() || (wide() && !isReduced());
     const gap = () => rem() * 1.272; // E(1)
     // Lo que se ve del orbe es el 62 % del lienzo (1/φ): el resto es halo.
     let bodyW = body.offsetWidth || 120;
@@ -492,8 +504,16 @@
       lens.hidden = hole.hidden;
     }
 
+    // Dónde está LAIYA ahora mismo: `rest` (en su ranura), `center`, `float`
+    // (apartada en la esquina) o `stage` (señalando). Cualquier cambio de
+    // tamaño la devuelve a SU sitio: antes volvía siempre al centro, y en un
+    // móvil bastaba con que se escondiera la barra del navegador para que el
+    // enjambre se plantara encima de lo que se estaba leyendo.
+    let mode = 'rest';
     const veilState = { o: 0 };
+    let veiled = false;
     function setVeil(on) {
+      veiled = on;
       gsap.killTweensOf(veilState);
       veil.hidden = false;
       gsap.to(veilState, {
@@ -549,11 +569,11 @@
       // Con movimiento reducido no hay columna ni vuelo: el texto se acopla
       // abajo y el orbe se queda en su ranura (07-accesibilidad: el
       // movimiento se limita al elemento enfocado, nada en la periferia).
-      const columnar = wide() && !isReduced();
+      const cols = columnar();
 
       let zone, side = 'right';
       const capW = captionBox.w;
-      if (columnar) {
+      if (cols) {
         // Columna para el texto en el lado con más aire.
         side = r0.x + r0.w / 2 > W / 2 + W * 0.08 ? 'left' : 'right';
         const col = capW + G * 2;
@@ -567,7 +587,8 @@
       // salirse por un lado. Con un suelo: por debajo de 0,6 ya no se lee.
       const maxScale = wide() ? 1.32 : 1.14;
       const fit = Math.min((zone.w * 0.94) / r0.w, (zone.h * 0.9) / r0.h);
-      let s = Math.max(0.6, Math.min(fit, maxScale));
+      // Tumbado, la zona es media pantalla y las tarjetas la ocupan entera.
+      let s = Math.max(lying() ? 0.5 : 0.6, Math.min(fit, maxScale));
       if (isReduced()) s = 1;
 
       // Desplazamiento de página: el centro del marco al centro de la zona.
@@ -602,7 +623,8 @@
       // El hueco nunca sale de la pantalla: un marco más alto que la zona se
       // recorta por abajo.
       R.y = Math.max(header() + pad * 0.5, R.y);
-      R.h = Math.min(R.h, dockTop - G * 0.5 - R.y);
+      // Y acoplado, tampoco se mete debajo del subtítulo.
+      R.h = Math.max(0, Math.min(R.h, (cols ? dockTop : dockTop - captionBox.h - G) - G * 0.5 - R.y));
 
       // Orbe y texto. Junto a un elemento el enjambre se encoge: el
       // protagonista es lo que señala, no él. Pero no tanto que su forma
@@ -613,7 +635,7 @@
       // pisen el hueco.
       const ov = orbVisible() * near * 1.25;
       let orbAt, capAt;
-      if (columnar) {
+      if (cols) {
         const colX = side === 'right' ? Math.min(R.x + R.w + G, W - capW - G) : Math.max(G, R.x - G - capW);
         orbAt = { x: side === 'right' ? colX + ov / 2 : colX + capW - ov / 2, y: Math.max(top + ov / 2, R.y + ov / 2), s: near };
         capAt = { x: colX, y: orbAt.y + ov / 2 + G * 0.5 };
@@ -628,18 +650,21 @@
         } else orbAt.y = Math.min(orbAt.y, capAt.y - G * 0.5 - ov / 2);
       } else {
         // Sin columna (móvil): el orbe busca aire fuera del hueco —entre el
-        // hueco y el subtítulo acoplado, o encima— y solo si no lo hay se
-        // posa en su esquina.
+        // hueco y el subtítulo acoplado, o encima— y si no lo hay señala
+        // desde su ranura. Antes se posaba en la esquina del hueco, y en una
+        // pantalla estrecha esa esquina es texto que se está leyendo.
         const capTop = dockTop - captionBox.h - G;
         const below = capTop - (R.y + R.h);
         const above = R.y - top;
         const x = Math.min(W - ov / 2 - G * 0.5, Math.max(ov / 2 + G * 0.5, R.x + R.w - ov / 2));
         if (below >= ov * 0.9) orbAt = { x, y: R.y + R.h + below / 2, s: near };
         else if (above >= ov * 0.9) orbAt = { x, y: R.y - above / 2, s: near };
-        else orbAt = { x: Math.min(W - ov / 2 - G * 0.5, R.x + R.w - ov / 3), y: Math.max(top + ov / 2, R.y), s: near };
+        else orbAt = restPoint();
         capAt = null; // acoplado sobre la barra
       }
-      if (isReduced()) orbAt = restPoint();
+      // Tumbado no hay alto para el orbe y el texto: él espera en su ranura.
+      if (lying()) capAt.y = top;
+      if (isReduced() || lying()) orbAt = restPoint();
 
       return { scrollTo, cam: isReduced() ? { s: 1, tx: 0, ty: 0 } : { s, tx, ty }, spot: R, orb: orbAt, caption: capAt, side };
     }
@@ -648,7 +673,9 @@
 
     let runId = 0;
     let paused = false;
-    let skip = null;
+    // «Seguir» sigue ya: quien lo pulsa ha terminado de leer. Antes corría
+    // entero el tiempo que faltaba, hasta doce segundos sin que pasara nada.
+    let nudge = false;
     const live = new Set();
 
     function guard(id) {
@@ -656,6 +683,7 @@
     }
 
     function wait(ms, id, { pausable = false } = {}) {
+      if (pausable) nudge = false;
       return new Promise((resolve, reject) => {
         let left = ms;
         let t0 = performance.now();
@@ -666,19 +694,11 @@
           // animaciones también, así que el guion espera a que vuelvan.
           if (!document.hidden && !(pausable && paused)) left -= now - t0;
           t0 = now;
-          if (left <= 0) {
-            if (pausable) skip = null;
-            return resolve();
-          }
+          if (pausable && nudge) left = Math.min(left, 400);
+          if (left <= 0) return resolve();
           timer = setTimeout(tick, Math.min(left, 120));
         };
         let timer = setTimeout(tick, Math.min(ms, 120));
-        if (pausable)
-          skip = () => {
-            clearTimeout(timer);
-            skip = null;
-            resolve();
-          };
       });
     }
 
@@ -711,18 +731,44 @@
     }
 
     function fillCaption(step, index, total) {
+      delete caption.dataset.turning;
       el.text.textContent = '';
       el.blocks.innerHTML = step.blocks && step.blocks.length ? renderBlocks(step.blocks) : '';
       el.count.textContent = total > 1 ? `${index + 1} / ${total}` : '';
-      el.foot.hidden = total <= 1;
-      // En el último paso no hay siguiente.
-      el.next.hidden = index >= total - 1;
-      caption.dataset.docked = wide() && !isReduced() && step.node ? 'false' : 'true';
+      // El pie está siempre, también en una respuesta suelta y en el último
+      // paso: es la salida. Antes desaparecía justo al terminar, y la única
+      // forma de recuperar la página era cerrar LAIYA entera.
+      const last = index >= total - 1;
+      const held = document.activeElement;
+      el.next.hidden = el.pause.hidden = last;
+      el.back.hidden = index <= 0;
+      el.leave.textContent = last ? ui.toPage : ui.exit;
+      // Si el foco estaba en un botón que ya no toca, pasa a la salida.
+      if (held && held.hidden && caption.contains(held)) el.leave.focus({ preventScroll: true });
+      el.body.scrollTop = 0;
+      caption.dataset.docked = columnar() && step.node ? 'false' : 'true';
+      // Con algo que enseñar, el texto ocupa menos (ver `_laiya.scss`).
+      caption.dataset.pointing = String(!!step.node);
     }
+
+    // El sitio que la barra le deja al subtítulo: cambia con las sugerencias,
+    // con el teclado en pantalla y con la barra del navegador.
+    function syncRoom() {
+      const top = dock.getBoundingClientRect().top;
+      const seen = window.visualViewport ? visualViewport.offsetTop : 0;
+      const room = top - gap() * 0.6 - Math.max(header(), seen, 0) - gap() * 0.4;
+      caption.style.setProperty('--laiya-dock-clear', `${vh() - top + gap() * 0.6}px`);
+      caption.style.setProperty('--laiya-room', `${Math.max(0, room)}px`);
+      // Tumbado y con el teclado abierto no queda alto ni para una línea: el
+      // texto espera a que se cierre.
+      caption.dataset.cramped = String(room < rem() * 5);
+    }
+    if ('ResizeObserver' in window) new ResizeObserver(syncRoom).observe(dock);
 
     function measureCaption(step, index, total) {
       fillCaption(step, index, total);
       if (caption.dataset.docked === 'true') placeCaption(null);
+      else syncRoom();
       el.text.textContent = step.text;
       const prevHidden = caption.hidden;
       caption.hidden = false;
@@ -744,7 +790,7 @@
       } else {
         // Acoplado: justo encima de la barra, sugerencias incluidas.
         caption.style.transform = '';
-        caption.style.setProperty('--laiya-dock-clear', `${vh() - dock.getBoundingClientRect().top + gap() * 0.6}px`);
+        syncRoom();
         caption.dataset.docked = 'true';
       }
     }
@@ -752,6 +798,10 @@
     let textSince = 0;
     // Lo que se está diciendo ahora, para que un aparte espere a que acabe.
     let speaking = Promise.resolve();
+    // La frase entera que se está escribiendo, para poder completarla si algo
+    // la corta; y la prisa: si llega otra pregunta, no se espera a que acabe.
+    let line = '';
+    let hurry = false;
     function speak(text, id) {
       const p = say(text, id);
       speaking = p.catch(() => {});
@@ -771,6 +821,7 @@
 
     async function say(text, id) {
       textSince = performance.now();
+      line = text;
       // El lector oye la frase Y lo que la acompaña (cita, ficha, extracto,
       // contacto): la entradilla sola («Las cifras, tal como se publicaron:»)
       // no contesta nada. La voz sintetizada sigue leyendo solo la frase.
@@ -785,6 +836,10 @@
       const words = text.split(/(\s+)/);
       for (const w of words) {
         guard(id);
+        if (hurry) {
+          el.text.textContent = text;
+          break;
+        }
         el.text.textContent += w;
         if (w.trim()) {
           orb && orb.pulse(0.45 + Math.random() * 0.4);
@@ -795,9 +850,11 @@
     }
 
     async function showCaption(id) {
+      const turning = caption.dataset.turning === 'true';
+      delete caption.dataset.turning;
       caption.hidden = false;
       gsap.killTweensOf(caption);
-      if (isReduced()) {
+      if (isReduced() || turning) {
         gsap.set(caption, { autoAlpha: 1 });
         return;
       }
@@ -833,6 +890,10 @@
     // estuvo oculta—. Se mide de verdad y el hueco se corrige sobre la marcha.
     let current = null;
     let plan = null;
+    // Dónde quedó la página al llegar. Si se mueve sin que LAIYA la mueva
+    // —la inercia de un gesto, tocar la barra de estado en un iPhone—, el
+    // marco se quedaría señalando otra cosa.
+    let settledY = null;
     function refit(node, want) {
       if (!node || !node.isConnected) return;
       const real = node.getBoundingClientRect();
@@ -852,10 +913,17 @@
         }
       }
       const top = Math.max(header() + pad * 0.5, box.y);
-      const fix = { x: box.x, y: top, w: box.w, h: Math.min(box.h - (top - box.y), dock.getBoundingClientRect().top - gap() * 0.5 - top) };
+      const fix = { x: box.x, y: top, w: box.w, h: Math.max(0, Math.min(box.h - (top - box.y), floorOf(want) - top)) };
       if (Math.abs(fix.x - spot.x) + Math.abs(fix.y - spot.y) + Math.abs(fix.w - spot.w) + Math.abs(fix.h - spot.h) > 6) {
         tween(spot, { ...fix, duration: isReduced() ? 0 : M.slow, ease: M.standard, onUpdate: paintSpot });
       }
+    }
+    // Hasta dónde puede bajar el hueco: lo planeado o, si ya se está
+    // hablando, el subtítulo acoplado; si no, la barra.
+    function floorOf(want) {
+      const docked = caption.dataset.docked === 'true';
+      if (want && docked) return want.y + want.h;
+      return (docked && !caption.hidden ? caption : dock).getBoundingClientRect().top - gap() * 0.5;
     }
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && root.classList.contains('syx-laiya-staging')) requestAnimationFrame(() => refit(current, plan));
@@ -869,6 +937,7 @@
         releaseCamera(true);
         setVeil(true);
         undoFx();
+        mode = 'center';
         if (step.shape && orb) orb.shape(step.shape);
         // Si sube desde la barra, el texto espera a que haya pasado: si no,
         // el enjambre cruza por encima de la frase mientras se escribe.
@@ -888,6 +957,8 @@
       // medir, y de golpe: un titular partido en palabras o una tarjeta a
       // medio volver a su sitio miden distinto que el original.
       undoFx(true);
+      mode = 'stage';
+      current = plan = settledY = null;
       const L = layout(step.node, box);
       const firstSpot = spot.o < 0.05;
       const travel = travelTime(window.scrollY - L.scrollTo + (L.orb.y - orbSpring.pos.y));
@@ -900,7 +971,14 @@
       onState('thinking');
       orb && orb.tint(0.75);
       if (step.shape && orb) orb.shape(step.shape);
-      hideCaption();
+      // Acoplado, el cuadro no se va entre paso y paso: se vacía y sus
+      // mandos se quedan quietos bajo el dedo. Al esconderse, el segundo toque
+      // de «Siguiente, Siguiente» caía en la página.
+      if (!caption.hidden && caption.dataset.docked === 'true') {
+        gsap.killTweensOf(caption);
+        gsap.set(caption, { autoAlpha: 1 });
+        caption.dataset.turning = 'true';
+      } else hideCaption();
       fly(L.orb, M.flight);
 
       if (isReduced()) {
@@ -927,8 +1005,10 @@
           const grow = gap();
           Object.assign(spot, { x: L.spot.x - grow, y: L.spot.y - grow, w: L.spot.w + grow * 2, h: L.spot.h + grow * 2 });
           paintSpot();
-          tween(spot, { o: 1, duration: M.slower, ease: 'none', onUpdate: paintSpot });
         }
+        // También si «Siguiente» cortó el paso anterior a medio encender: si
+        // no, el foco se quedaba a media luz.
+        if (spot.o < 1) tween(spot, { o: 1, duration: M.slower, ease: 'none', onUpdate: paintSpot });
         tween(spot, { x: L.spot.x, y: L.spot.y, w: L.spot.w, h: L.spot.h, duration: Math.max(M.slower, travel), ease: M.emphasized, onUpdate: paintSpot });
       }
       root.dataset.laiyaSide = L.side;
@@ -942,6 +1022,7 @@
       // Ajuste fino sobre la posición real (ver `refit`).
       current = step.node;
       plan = L.spot;
+      settledY = window.scrollY;
       refit(step.node, plan);
 
       // Compás 3 — llegada: destello breve, pasada de escáner y texto. El
@@ -973,6 +1054,7 @@
         return;
       }
       setVeil(false);
+      mode = 'float';
       fly(floatPoint(), M.flight);
       orb && orb.burst();
       orb && orb.setMood('mischief', 30000);
@@ -997,6 +1079,7 @@
         el.text.textContent = '';
         await speak(step.after, id);
       }
+      mode = 'center';
       fly(centerPoint(), M.hop);
     }
 
@@ -1005,11 +1088,19 @@
     let scene0 = null;
     let at = -1;
     let beating = Promise.resolve();
-    async function play(scene, { from = 0 } = {}) {
+    // Dónde estaba leyendo el visitante cuando LAIYA empezó a mover la
+    // página, para poder devolverlo allí. Una escena nueva después de haber
+    // salido de la anterior parte de donde esté ahora.
+    let origin = null;
+    let left = false;
+    async function play(scene, { from = 0, hold = false } = {}) {
       const id = ++runId;
+      if (origin === null || (left && scene !== scene0)) origin = window.scrollY;
+      left = false;
+      hurry = false;
       scene0 = scene;
       orb && orb.stay && orb.stay(true);
-      paused = false;
+      paused = hold;
       syncPause();
       killAll();
       root.classList.add('syx-laiya-active');
@@ -1029,7 +1120,6 @@
           // mientras se escribe ya se está leyendo.
           if (more) await wait(Math.max(600, holdFor(steps[i].text, extra) - (performance.now() - textSince)), id, { pausable: true });
         }
-        el.foot.hidden = true;
       } catch (e) {
         if (e !== CANCEL) throw e;
       } finally {
@@ -1044,13 +1134,20 @@
     // recorrido se queda en pausa (Siguiente lo reanuda) y el subtítulo
     // cambia de contenido en su sitio; si crece, sube lo justo para no
     // meterse detrás de la barra.
+    let asides = 0;
     async function aside({ text, blocks = [], node = null }) {
       const id = runId;
+      const mine = ++asides;
       paused = true;
       syncPause();
+      // Quien pregunta ya no está leyendo: la frase en curso se completa de
+      // golpe en vez de hacerle esperar. Y si pregunta dos veces seguidas,
+      // manda la última: antes las dos respuestas se escribían mezcladas.
+      hurry = true;
       await beating;
       await speaking;
-      if (id !== runId) return;
+      if (id !== runId || mine !== asides) return;
+      hurry = false;
       // Si lo que se cita está en otro sitio —más abajo en una sección alta,
       // u otra sección del caso—, la cámara va allí sin salir del recorrido:
       // el paso sigue siendo el mismo y «Siguiente» continúa desde él.
@@ -1068,6 +1165,7 @@
       }
       el.blocks.innerHTML = blocks.length ? renderBlocks(blocks) : '';
       el.text.textContent = '';
+      el.body.scrollTop = 0;
       caption.hidden = false;
       gsap.killTweensOf(caption);
       gsap.set(caption, { autoAlpha: 1 });
@@ -1078,7 +1176,7 @@
       }
       orb && orb.flash();
       try {
-        await speak(text, id);
+        await (beating = speak(text, id));
       } catch (e) {
         if (e !== CANCEL) throw e;
       }
@@ -1089,20 +1187,20 @@
       const step = scene0.steps[at];
       return step ? { step, index: at, total: scene0.steps.length, anchor: step.anchor || null, steps: scene0.steps } : null;
     };
-    const jump = i => scene0 && play(scene0, { from: i });
+    const jump = (i, hold = false) => scene0 && play(scene0, { from: i, hold });
+    // Siguiente manda siempre, también a mitad de frase o de vuelo. Antes solo
+    // valía en la espera entre pasos: el resto del tiempo el botón estaba a la
+    // vista y no hacía nada. Devuelve si había adónde ir.
     function next() {
-      if (skip) {
-        paused = false;
-        syncPause();
-        return skip();
-      }
-      if (scene0 && at < scene0.steps.length - 1) jump(at + 1);
+      if (!scene0 || at >= scene0.steps.length - 1) return false;
+      jump(at + 1);
+      return true;
     }
 
     /* ------------------------------------------------------ liberación */
 
     function releaseCamera(keepCaption = false) {
-      current = plan = null;
+      current = plan = settledY = null;
       killAll();
       undoFx();
       root.classList.remove('syx-laiya-staging');
@@ -1127,24 +1225,92 @@
       if (!keepCaption) hideCaption();
     }
 
+    // ¿Hay algo de LAIYA entre el visitante y la página? El foco o el velo.
+    const covering = () => veiled || root.classList.contains('syx-laiya-staging');
+
     // Lo que hace el visitante manda: rueda, gesto o teclas de desplazamiento
     // cortan la escena en el acto y devuelven la página (nunca se anima
-    // contra un scroll del usuario — 02-proposito).
+    // contra un scroll del usuario — 02-proposito). Vale también para el
+    // velo: si no, la página corría borrosa detrás de una respuesta suelta.
     function interrupt() {
-      if (!root.classList.contains('syx-laiya-staging')) return;
+      if (covering()) letGo(!wide());
+    }
+
+    // Soltar la página. `quiet`: LAIYA se calla y vuelve a su ranura; es lo
+    // que hace el botón de salir y, en un móvil, también un scroll, porque el
+    // texto acoplado tapaba media pantalla de lo que se quería leer. Si no,
+    // la frase se queda, entera, acoplada sobre la barra.
+    function letGo(quiet) {
       runId++;
-      skip = null;
-      releaseCamera(true);
-      el.foot.hidden = true;
-      onState('idle');
-      // El texto se queda, acoplado sobre la barra, para no perder la frase.
-      if (!caption.hidden) placeCaption(null);
+      left = true;
+      el.text.textContent = line;
+      delete caption.dataset.turning;
+      releaseCamera(!quiet);
       setVeil(false);
-      requestAnimationFrame(() => fly(floatPoint(), M.flight));
+      onState('idle');
+      if (!quiet && !caption.hidden) placeCaption(null);
+      mode = quiet ? 'rest' : 'float';
+      if (quiet) {
+        root.classList.remove('syx-laiya-active');
+        orb && orb.shape('sphere');
+        orb && orb.stay && orb.stay(false);
+      }
+      requestAnimationFrame(settle);
       // El recorrido no se olvida: la escena y el paso se quedan para que
       // «sigue» lo retome donde estaba.
-      if (scene0 && scene0.steps.length > 1) onInterrupt && onInterrupt(at, scene0.steps.length);
+      if (onInterrupt && scene0)
+        onInterrupt({ quiet, index: at, total: scene0.steps.length, moved: origin !== null && Math.abs(window.scrollY - origin) > vh() / 2 });
     }
+    const leave = () => letGo(true);
+
+    // Cada modo tiene su sitio; señalando, lo coloca `layout`.
+    function settle() {
+      if (mode === 'rest') fly(restPoint());
+      else if (mode === 'center') fly(centerPoint());
+      else if (mode === 'float') fly(floatPoint());
+    }
+
+    // De vuelta a donde estaba antes de que LAIYA moviera la página.
+    function goBack() {
+      const y = origin;
+      if (covering() || !caption.hidden) leave();
+      origin = null;
+      if (y !== null) window.scrollTo({ top: y, behavior: isReduced() ? 'instant' : 'smooth' });
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => settledY !== null && Math.abs(window.scrollY - settledY) > vh() / 4 && interrupt(),
+      { passive: true },
+    );
+
+    // Tocar lo apagado es salir, no pulsar lo que hay debajo: el foco y el
+    // velo dejan pasar el puntero, y un toque «para quitarlo» abría un enlace
+    // que no se leía. Lo iluminado sí se puede pulsar. Se decide al bajar el
+    // dedo, porque el foco que ese mismo toque mueve ya corta la escena.
+    let shielded = false;
+    document.addEventListener(
+      'pointerdown',
+      e => {
+        const t = e.target;
+        shielded = covering() && !dock.contains(t) && !caption.contains(t) && !(current && current.contains(t));
+      },
+      true,
+    );
+    document.addEventListener(
+      'click',
+      e => {
+        // `detail` 0: un clic de teclado, que no viene de ningún toque.
+        if (!shielded || e.detail === 0) return;
+        shielded = false;
+        e.preventDefault();
+        e.stopPropagation();
+        // Mientras viaja de un paso a otro el toque no llega a la página,
+        // pero tampoco la echa: suele ser un «Siguiente» repetido.
+        if (covering() && !(mode === 'stage' && !current)) leave();
+      },
+      true,
+    );
     const NAV_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
     window.addEventListener('wheel', interrupt, { passive: true });
     // En un móvil, un roce no es un scroll: solo corta un arrastre de verdad
@@ -1178,26 +1344,40 @@
     document.addEventListener('focusin', e => {
       const t = e.target;
       if (!t || t === document.body || dock.contains(t) || caption.contains(t)) return;
-      if (!root.classList.contains('syx-laiya-active')) return;
+      if (!root.classList.contains('syx-laiya-active') || shielded) return;
       interrupt();
-      setVeil(false);
     });
     // Redimensionar no corta el recorrido: cuando la ventana se queda
-    // quieta, el paso actual se vuelve a encuadrar con las medidas nuevas.
+    // quieta, el paso actual se vuelve a encuadrar con las medidas nuevas, y
+    // si estaba en pausa sigue en pausa. Un cambio solo de alto y pequeño es
+    // la barra del navegador, y uno grande con el campo en uso, el teclado:
+    // ahí basta con ajustar el hueco, sin volver a contar el paso.
     let resizeTimer = 0;
+    let lastW = vw(), lastH = vh();
     window.addEventListener('resize', () => {
-      if (root.classList.contains('syx-laiya-staging') && scene0) {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => root.classList.contains('syx-laiya-staging') && jump(at), 260);
-      } else if (!root.classList.contains('syx-laiya-active')) fly(restPoint());
-      else fly(centerPoint());
+      const dw = Math.abs(root.clientWidth - lastW), dh = Math.abs(vh() - lastH);
+      lastW = root.clientWidth;
+      lastH = vh();
+      syncRoom();
+      if (!root.classList.contains('syx-laiya-staging')) return settle();
+      if (!dw && (dh < vh() / 4 || dock.contains(document.activeElement))) return reflow();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => root.classList.contains('syx-laiya-staging') && jump(at, paused), 260);
     });
+
+    // La barra ha cambiado de sitio (teclado, barra del navegador): texto,
+    // hueco y orbe la siguen.
+    function reflow() {
+      syncRoom();
+      if (mode !== 'stage') settle();
+      else if (current) refit(current);
+    }
 
     /* -------------------------------------------------- pausa y salto */
 
     function syncPause() {
       el.pause.setAttribute('aria-pressed', String(paused));
-      el.pause.textContent = paused ? ui.resume : ui.pause;
+      el.pause.querySelector('span').textContent = paused ? ui.resume : ui.pause;
     }
     caption.addEventListener('click', e => {
       const t = e.target.closest('[data-laiya], [data-goto]');
@@ -1212,8 +1392,11 @@
       }
       if (t.dataset.laiya === 'pause') {
         paused = !paused;
+        nudge = !paused;
         syncPause();
-      } else if (t.dataset.laiya === 'next' && skip) skip();
+      } else if (t.dataset.laiya === 'next') next();
+      else if (t.dataset.laiya === 'back') jump(Math.max(0, at - 1));
+      else if (t.dataset.laiya === 'leave') leave();
     });
 
     /* ---------------------------------------------------------- portal */
@@ -1222,6 +1405,16 @@
     // y en la página nueva se cierra de vuelta al orbe (container transform).
     function portalOut(href) {
       const p = orbSpring.pos;
+      // Con la página nueva en camino esta queda tapada. Si no llega —sin
+      // cobertura, o porque se ha parado la carga—, se destapa: no hay otra
+      // forma de volver a ella.
+      const go = () => {
+        location.href = href;
+        setTimeout(() => {
+          reset();
+          onStuck && onStuck();
+        }, 8000);
+      };
       const radius = Math.hypot(Math.max(p.x, vw() - p.x), Math.max(p.y, vh() - p.y));
       portal.style.setProperty('--laiya-portal-x', `${p.x}px`);
       portal.style.setProperty('--laiya-portal-y', `${p.y}px`);
@@ -1230,11 +1423,11 @@
         sessionStorage.setItem('laiya:portal', JSON.stringify({ x: p.x / vw(), y: p.y / vh() }));
       } catch {}
       if (isReduced()) {
-        gsap.fromTo(portal, { autoAlpha: 0, '--laiya-portal-r': `${radius}px` }, { autoAlpha: 1, duration: M.moderate, ease: 'none', onComplete: () => (location.href = href) });
+        gsap.fromTo(portal, { autoAlpha: 0, '--laiya-portal-r': `${radius}px` }, { autoAlpha: 1, duration: M.moderate, ease: 'none', onComplete: go });
         return;
       }
       orb && orb.tint(1);
-      gsap.fromTo(portal, { autoAlpha: 1, '--laiya-portal-r': '0px' }, { '--laiya-portal-r': `${radius}px`, duration: M.slow * 1.25, ease: M.emphasizedExit, onComplete: () => (location.href = href) });
+      gsap.fromTo(portal, { autoAlpha: 1, '--laiya-portal-r': '0px' }, { '--laiya-portal-r': `${radius}px`, duration: M.slow * 1.25, ease: M.emphasizedExit, onComplete: go });
     }
 
     function portalIn() {
@@ -1259,6 +1452,39 @@
       });
     }
 
+    // Deja la página limpia de golpe, sin animar: portal, cámara, lente,
+    // velo, efectos y clases. Para cuando el navegador devuelve la página
+    // desde la bfcache (botón Atrás tras cruzar el portal) tal como se
+    // quedó: tapada por el portal y con la cámara puesta.
+    function reset() {
+      runId++;
+      current = plan = settledY = null;
+      killAll();
+      undoFx(true);
+      gsap.killTweensOf(portal);
+      portal.removeAttribute('style');
+      portal.hidden = true;
+      camOn = false;
+      cam.s = 1;
+      cam.tx = cam.ty = 0;
+      paintCam();
+      spot.o = 0;
+      paintSpot();
+      hole.classList.remove('is-scanning');
+      hideCaption(true);
+      gsap.killTweensOf(veilState);
+      veiled = false;
+      mode = 'rest';
+      veilState.o = 0;
+      veil.style.opacity = 0;
+      veil.hidden = true;
+      root.classList.remove('syx-laiya-staging', 'syx-laiya-active');
+      delete root.dataset.laiyaSide;
+      orb && orb.shape('sphere');
+      fly(restPoint());
+      orbSpring.jump(restPoint());
+    }
+
     /* --------------------------------------------------------- arranque */
 
     fly(restPoint());
@@ -1277,53 +1503,28 @@
       // Despierta: sale de la ranura y se queda flotando sobre la barra.
       wake() {
         setVeil(true);
+        mode = 'center';
         fly(centerPoint(), M.hop);
         orb && orb.flash();
       },
       sleep() {
         runId++;
-        skip = null;
+        left = true;
+        mode = 'rest';
         releaseCamera();
         setVeil(false);
         root.classList.remove('syx-laiya-active');
         orb && orb.shape('sphere');
         fly(restPoint(), M.flight);
       },
-      // Deja la página limpia de golpe, sin animar: portal, cámara, lente,
-      // velo, efectos y clases. Para cuando el navegador devuelve la página
-      // desde la bfcache (botón Atrás tras cruzar el portal) tal como se
-      // quedó: tapada por el portal y con la cámara puesta.
-      reset() {
-        runId++;
-        skip = null;
-        current = plan = null;
-        killAll();
-        undoFx(true);
-        gsap.killTweensOf(portal);
-        portal.removeAttribute('style');
-        portal.hidden = true;
-        camOn = false;
-        cam.s = 1;
-        cam.tx = cam.ty = 0;
-        paintCam();
-        spot.o = 0;
-        paintSpot();
-        hole.classList.remove('is-scanning');
-        hideCaption(true);
-        gsap.killTweensOf(veilState);
-        veilState.o = 0;
-        veil.style.opacity = 0;
-        veil.hidden = true;
-        root.classList.remove('syx-laiya-staging', 'syx-laiya-active');
-        delete root.dataset.laiyaSide;
-        orb && orb.shape('sphere');
-        fly(restPoint());
-        orbSpring.jump(restPoint());
-      },
-      settle() {
-        if (!root.classList.contains('syx-laiya-staging')) fly(root.classList.contains('syx-laiya-active') ? centerPoint() : restPoint());
-      },
+      reset,
+      settle,
+      reflow,
       interrupt,
+      leave,
+      goBack,
+      // ¿Hay algo que quitar de en medio antes de cerrar?
+      showing: () => covering() || !caption.hidden,
       busy: () => root.classList.contains('syx-laiya-staging'),
       current: here,
       aside,
@@ -1335,8 +1536,8 @@
       again: () => scene0 && jump(at),
       // Lo que se recuerda del último recorrido aunque una interrupción lo
       // haya cortado: para retomarlo con «sigue».
-      last: () => (scene0 && scene0.steps.length > 1 && at >= 0 ? { index: at, total: scene0.steps.length, anchor: (scene0.steps[at] || {}).anchor || null } : null),
-      resume: () => scene0 && jump(at),
+      last: () => (scene0 && at >= 0 && scene0.steps.length > 1 ? { index: at, total: scene0.steps.length, anchor: (scene0.steps[at] || {}).anchor || null } : null),
+      resume: () => scene0 && jump(Math.max(0, at)),
       pause() {
         paused = true;
         syncPause();

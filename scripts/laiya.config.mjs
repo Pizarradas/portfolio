@@ -69,6 +69,16 @@ export const UI = {
     pause: 'Pause',
     resume: 'Resume',
     next: 'Next',
+    back: 'Previous step',
+    // Las salidas. En un recorrido se sale de él; en una respuesta suelta o
+    // en el último paso, se vuelve a la página.
+    exit: 'Exit',
+    toPage: 'Back to the page',
+    again: 'Show me that again',
+    origin: 'Back to where I was',
+    returnTo: 'Go back to {page}',
+    home: 'the home page',
+    homeShort: 'Home',
   },
   es: {
     locale: 'es-ES',
@@ -104,6 +114,14 @@ export const UI = {
     pause: 'Pausa',
     resume: 'Seguir',
     next: 'Siguiente',
+    back: 'Paso anterior',
+    exit: 'Salir',
+    toPage: 'Volver a la página',
+    again: 'Enséñamelo otra vez',
+    origin: 'Volver a donde estaba',
+    returnTo: 'Volver a {page}',
+    home: 'la portada',
+    homeShort: 'Portada',
   },
 };
 
@@ -156,6 +174,9 @@ export const VOICE = {
     // Un fallo del propio LAIYA, no una pregunta sin respuesta: decir que
     // «no está en el portfolio» sería mentir.
     failed: 'Something went wrong on my side. Ask me again.',
+    stuck: 'That page isn’t loading. You’re still where you were; try again when the connection is back.',
+    micBlocked: 'I can’t use the microphone. Allow it in the browser, or type your question.',
+    micSilent: 'I didn’t hear anything. Try again, or type your question.',
   },
   es: {
     greet: [
@@ -195,6 +216,9 @@ export const VOICE = {
     notFound: 'Eso no está en el portfolio, y no me invento nada. Puedes preguntárselo a José directamente, o probar con alguna de estas.',
     remoteFail: '',
     failed: 'Algo ha fallado por mi parte. Vuelve a preguntármelo.',
+    stuck: 'Esa página no carga. Sigues donde estabas; prueba otra vez cuando vuelva la conexión.',
+    micBlocked: 'No puedo usar el micrófono. Permítelo en el navegador o escribe la pregunta.',
+    micSilent: 'No he oído nada. Prueba otra vez o escribe la pregunta.',
   },
 };
 
@@ -255,11 +279,13 @@ export const TOUR = {
     noCase: 'This step doesn’t lead to a case. Tell me which one you want to see.',
     arrive: 'This is {case}.',
     walk: 'Show me this case',
+    end: 'That was the last step. You can go back to the page or ask me something else.',
     commands: {
       next: ['next', 'carry on', 'continue', 'go on', 'keep going', 'onwards', 'resume', 'resume the tour'],
       back: ['back', 'previous', 'go back', 'the one before'],
       again: ['again', 'repeat', 'say that again', 'one more time'],
       stop: ['stop', 'pause', 'wait', 'hold on'],
+      leave: ['exit', 'leave', 'quit', 'back to the page'],
     },
   },
   es: {
@@ -290,11 +316,13 @@ export const TOUR = {
     noCase: 'Este paso no lleva a ningún caso. Dime cuál quieres ver.',
     arrive: 'Estás en {case}.',
     walk: 'Enséñame este caso',
+    end: 'Ese era el último paso. Puedes volver a la página o preguntarme otra cosa.',
     commands: {
       next: ['siguiente', 'sigue', 'continua', 'adelante', 'vale sigue', 'la siguiente', 'el siguiente', 'seguir', 'seguir el recorrido', 'reanuda'],
       back: ['atras', 'anterior', 'vuelve', 'el anterior', 'la anterior'],
       again: ['repite', 'otra vez', 'de nuevo', 'repitelo'],
       stop: ['para', 'pausa', 'espera', 'detente'],
+      leave: ['salir', 'sal', 'volver a la pagina', 'volver'],
     },
   },
 };

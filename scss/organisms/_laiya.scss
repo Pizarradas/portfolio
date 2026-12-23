@@ -34,6 +34,15 @@
     max-inline-size: calc(100vw - var(--semantic-space-page-inline) * 2);
     transform: translateX(-50%);
     background: transparent;
+    // Arrastrar sobre la barra no desplaza la página: la movía por debajo de
+    // la escena sin que LAIYA se enterase.
+    touch-action: none;
+  }
+
+  // Recibe el foco al abrirse en un móvil, para no sacar el teclado. No es un
+  // control: el anillo lo llevan los suyos.
+  .org-laiya-dock:focus {
+    outline: none;
   }
 
   // Abierta tiene ancho fijo y una sola columna que no crece por su
@@ -42,6 +51,8 @@
   .org-laiya-dock[data-open="true"] {
     grid-template-columns: minmax(0, 1fr);
     inline-size: min(calc(100vw - var(--semantic-space-page-inline) * 2), var(--semantic-measure-prose));
+    // `--laiya-keyboard`: lo que el teclado en pantalla taparía de ella.
+    margin-block-end: var(--laiya-keyboard, 0px);
   }
 
   // Cerrada, se aparta cuando lo que tiene debajo son los datos de la
@@ -125,7 +136,9 @@
 
   .org-laiya-dock .mol-laiya-suggest {
     justify-self: stretch;
-    justify-content: center;
+    // `safe`: si no caben, empiezan por la primera. Centradas a secas, la
+    // primera se salía por la izquierda y no había forma de llegar a ella.
+    justify-content: safe center;
   }
 
   // Las fichas flotan sobre la página: llevan su propio fondo para leerse
