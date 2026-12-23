@@ -40,7 +40,7 @@ export const HOME = [
   { find: { tag: 'div', has: 'class="mol-head"', within: 'aria-labelledby="work-title"' }, id: 'projects', kind: 'block', topic: 'projects', tour: 'projects:0', fx: 'kinetic' },
   // Rediseño del 06/12/2026: el caso destacado es `.mol-feature` y los otros
   // dos son `.mol-tile`. Dos reglas, los mismos ids y el mismo orden de visita.
-  { find: { tag: 'article', has: 'class="mol-feature"' }, id: 'project.42ds', kind: 'card', topic: 'projects systems accessibility', tour: 'projects:1', fx: 'scatter marks tilt' },
+  { find: { tag: 'article', has: 'class="mol-feature"', within: 'aria-labelledby="work-title"' }, id: 'project.42ds', kind: 'card', topic: 'projects systems accessibility', tour: 'projects:1', fx: 'scatter marks tilt' },
   {
     find: { tag: 'article', has: 'class="mol-tile"', each: true, within: 'aria-labelledby="work-title"' },
     id: n => `project.${caseSlug(n.href)}`,
@@ -53,6 +53,7 @@ export const HOME = [
 
   // Proyectos propios.
   { find: { tag: 'div', has: 'class="mol-head"', within: 'aria-labelledby="new-work-title"' }, id: 'self-directed', kind: 'block', topic: 'selfDirected', tour: 'selfDirected:0', fx: 'kinetic' },
+  { find: { tag: 'article', has: 'class="mol-feature"', within: 'aria-labelledby="new-work-title"' }, id: 'project.syx', kind: 'card', topic: 'selfDirected systems', tour: 'selfDirected:1', fx: 'scatter marks tilt' },
   {
     find: { tag: 'article', has: 'class="mol-tile"', each: true, within: 'aria-labelledby="new-work-title"' },
     id: n => `project.${caseSlug(n.href)}`,
@@ -60,7 +61,7 @@ export const HOME = [
     // ATLAS tiene dos reportajes en la home; el primero es el que representa
     // al caso en el recorrido de IA.
     topic: n => (n.href === 'case-atlas.html' && !n.repeat ? 'selfDirected ai' : 'selfDirected'),
-    tour: n => `selfDirected:${n.i + 1}` + (n.href === 'case-atlas.html' && !n.repeat ? ' ai:1' : ''),
+    tour: n => `selfDirected:${n.i + 2}` + (n.href === 'case-atlas.html' && !n.repeat ? ' ai:1' : ''),
     fx: 'scatter tilt',
   },
 

@@ -1,0 +1,148 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// Índice de proyectos: el historial de versiones de SYX y lo que salió de cada
+// una. A la izquierda, la versión, qué cambió en ella y cuántos proyectos la
+// usan; a la derecha, los proyectos.
+//
+// Hasta el 23/12/2026 era una fila de cuatro columnas por proyecto. La versión
+// dejaba media altura vacía, entre la fecha y el repositorio había un hueco sin
+// nada y todo pesaba lo mismo. Ahora el nombre manda y la ficha va debajo.
+//
+// Sin miniaturas a propósito: las capturas de las piezas principales están justo
+// encima, y repetirlas no añade nada.
+@layer syx.molecules {
+  .mol-project-index__group {
+    display: grid;
+    gap: var(--semantic-space-component-lg) var(--semantic-grid-gap);
+    padding-block: var(--semantic-space-component-lg) var(--semantic-space-component-xl);
+    border-block-start: var(--semantic-border-width) solid var(--semantic-color-border-strong);
+  }
+
+  .mol-project-index__version {
+    display: grid;
+    align-content: start;
+    gap: var(--semantic-space-component-sm);
+  }
+
+  .mol-project-index h3,
+  .mol-project-index h4 {
+    margin: 0;
+    font-family: var(--semantic-font-family-display);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+    text-wrap: balance;
+  }
+
+  .mol-project-index h3 {
+    font-size: var(--semantic-font-size-title);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mol-project-index h4 {
+    font-size: var(--semantic-font-size-body-lg);
+  }
+
+  .mol-project-index p:not(.atom-index) {
+    max-width: var(--semantic-measure-lede);
+    font-size: var(--semantic-font-size-ui);
+    line-height: var(--semantic-line-height-ui);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  .mol-project-index ul {
+    display: grid;
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // Tres filas compartidas —nombre, descripción y ficha—: en una pareja de
+  // proyectos las fichas quedan a la misma altura aunque un texto sea más largo.
+  .mol-project-index li {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    align-content: start;
+    gap: var(--semantic-space-component-xs);
+    padding-block: var(--semantic-space-component-lg);
+    border-block-start: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  // El filete del grupo ya abre la primera fila (BRAND.md §4, regla 3).
+  .mol-project-index li:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  // En línea, el relleno no mueve el texto y sube el área de toque por encima
+  // de 24 px (WCAG 2.2, 2.5.8), como en `.atom-text-link--compact`.
+  .mol-project-index h4 a {
+    padding-block: var(--semantic-space-component-3xs);
+    color: inherit;
+    text-decoration: underline transparent;
+    text-decoration-thickness: var(--semantic-border-width);
+    text-underline-offset: var(--component-text-link-offset);
+    @include transition(text-decoration-color var(--semantic-duration-hover) var(--semantic-ease));
+  }
+
+  .mol-project-index h4 a:focus-visible {
+    text-decoration-color: currentColor;
+  }
+
+  .mol-project-index__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--semantic-space-component-xs) var(--semantic-space-component-lg);
+  }
+
+  @include pointer {
+    .mol-project-index h4 a:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @include from($bp-md) {
+    .mol-project-index ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--semantic-grid-gap);
+    }
+
+    .mol-project-index li:nth-child(2) {
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+
+    // El último de un grupo impar ocupa la fila: el filete no se queda a medias.
+    .mol-project-index li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  // Sobre la rejilla de doce: 4 · 8, y los proyectos a cuatro columnas cada uno.
+  @include from($bp-lg) {
+    .mol-project-index__group {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    // Acompaña a sus proyectos por debajo de la cabecera y del índice del caso.
+    .mol-project-index__version {
+      @include sticky(
+        $top: calc(
+          var(--component-header-height) + var(--semantic-size-target-comfortable) +
+            var(--semantic-space-component-xl)
+        )
+      );
+
+      grid-column: span 4;
+      align-self: start;
+    }
+
+    .mol-project-index ul {
+      grid-column: span 8;
+    }
+  }
+}

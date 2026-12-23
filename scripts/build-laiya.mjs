@@ -149,6 +149,7 @@ const CAPABILITIES = {
   'case-42ds.html': ['Scale', '42DS · multi-brand design system'],
   'case-sport.html': ['Evidence', 'SPORT Cards · measured research'],
   'case-map.html': ['End-to-end', 'Interactive Media Map'],
+  'case-syx.html': ['System of my own', 'SYX · design system · self-directed'],
   'case-worldcup.html': ['Build', 'World Cup 2026 · self-directed'],
   'case-atlas.html': ['AI systems', 'ATLAS × SYX · governance · self-directed'],
   'case-illustrations.html': ['Visual craft', 'SPORT Illustrations · art direction'],

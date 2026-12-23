@@ -92,6 +92,13 @@ export const PAGES = [
     crumb: { en: 'Interactive Media Map', es: 'Mapa interactivo de medios' },
   },
   {
+    file: 'case-syx.html',
+    ogType: 'article',
+    schema: 'CreativeWork',
+    priority: '0.9',
+    crumb: { en: 'SYX', es: 'SYX' },
+  },
+  {
     file: 'case-worldcup.html',
     ogType: 'article',
     schema: 'CreativeWork',
@@ -148,6 +155,35 @@ export const PREVIEWS = [
   { file: 'mundial-2026.webp', url: 'https://pizarradas.github.io/syx--mundial-2026/', settle: 10000 },
   { file: 'atlas-atelier.webp', url: 'https://pizarradas.github.io/syx-atlas--reportajes/reportaje-atelier.html' },
   { file: 'atlas-obsidiana.webp', url: 'https://pizarradas.github.io/syx-atlas--reportajes/reportaje-obsidiana.html' },
+  // SYX. `scheme` fija claro u oscuro, que si no lo decide la máquina que
+  // captura; `reduced` pide la figura quieta de su portada, sin esperar al trazo.
+  { file: 'syx.webp', url: 'https://pizarradas.github.io/syx/home.html', scheme: 'light', reduced: true },
+  { file: 'syx-redito.webp', url: 'https://pizarradas.github.io/syx--redito/', scheme: 'light', settle: 8000 },
+  { file: 'syx-rotativa.webp', url: 'https://pizarradas.github.io/syx--rotativa/', scheme: 'light', settle: 8000 },
+  { file: 'syx-pliego.webp', url: 'https://pizarradas.github.io/pliego/', scheme: 'light', settle: 8000 },
+  { file: 'syx-strata.webp', url: 'https://pizarradas.github.io/strata/web/index.html', scheme: 'light', settle: 9000 },
+  { file: 'syx-helio.webp', url: 'https://pizarradas.github.io/helio/web/index.html', settle: 12000 },
+  { file: 'syx-cast.webp', url: 'https://pizarradas.github.io/character-build-stylized/cast/index.html', scheme: 'light', settle: 12000 },
+  { file: 'syx-pigmento.webp', url: 'https://pizarradas.github.io/pigmento/dist-single/index.html', scheme: 'light', flat: true, settle: 6000 },
+  // La portada es una pantalla «Push start»: `click` la pasa antes de la captura.
+  { file: 'syx-castlevania.webp', url: 'https://pizarradas.github.io/syx--castlevania/', click: '[data-start]', settle: 9000 },
+  { file: 'syx-frame-v.webp', url: 'https://pizarradas.github.io/Frame5/dist/index.html', scheme: 'light', settle: 9000 },
+  // La misma pantalla en los siete temas (scripts/syx-themes.html). La primera
+  // se enseña al doble que las demás.
+  ...[
+    ['blueprint', 'syx-sketch', 'light'],
+    ['indigo', 'example-01', 'light'],
+    ['purple', 'example-02', 'light'],
+    ['coral', 'example-03', 'light'],
+    ['forest', 'example-04', 'light'],
+    ['midnight', 'example-05', 'dark'],
+    ['cyber', 'example-06', 'dark'],
+  ].map(([name, theme, mode], i) => ({
+    file: `syx-theme-${name}.webp`,
+    local: `scripts/syx-themes.html?theme=${theme}&mode=${mode}`,
+    scheme: mode,
+    size: { width: 480, height: 480, scale: i ? 1 : 2 },
+  })),
 ];
 export const PREVIEW_SIZE = { width: 1440, height: 900, scale: 0.5 };
 export const previewImage = file => `assets/previews/${file}`;

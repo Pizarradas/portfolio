@@ -2,6 +2,7 @@
 //
 //   node scripts/build-previews.mjs           capture into assets/previews/
 //   node scripts/build-previews.mjs --check   capture nothing, exit 1 if one is missing
+//   node scripts/build-previews.mjs syx       only the files whose name starts with «syx»
 //
 // Chrome's --screenshot flag only writes PNG, and a PNG of a photographic hero
 // at 720×450 is several hundred KB — which would trade 2 MB of JavaScript for
@@ -16,7 +17,7 @@
 import { writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { PREVIEWS, PREVIEW_SIZE, previewImage } from './site.config.mjs';
 
@@ -24,6 +25,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TMP = join(ROOT, '.tmp-previews');
 const PORT = 9333;
 const check = process.argv.includes('--check');
+const only = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const wanted = PREVIEWS.filter(p => !only.length || only.some(o => p.file.startsWith(o)));
 
 // These are motion-heavy pages: GSAP intros, scroll-driven reveals, webfonts.
 // The load event fires long before any of that has settled, so the shot waits
@@ -152,7 +155,8 @@ try {
   ws = await connect(await browserSocket());
   const cdp = rpc(ws);
 
-  for (const preview of PREVIEWS) {
+  for (const preview of wanted) {
+    const size = preview.size ?? PREVIEW_SIZE;
     const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
 
@@ -161,13 +165,30 @@ try {
     // the bitmap comes back at 720, which is about the width the frame shows.
     await cdp.send(
       'Emulation.setDeviceMetricsOverride',
-      { width: PREVIEW_SIZE.width, height: PREVIEW_SIZE.height, deviceScaleFactor: PREVIEW_SIZE.scale, mobile: false },
+      { width: size.width, height: size.height, deviceScaleFactor: size.scale, mobile: false },
       sessionId,
     );
+    const features = [];
+    if (preview.scheme) features.push({ name: 'prefers-color-scheme', value: preview.scheme });
+    if (preview.reduced) features.push({ name: 'prefers-reduced-motion', value: 'reduce' });
+    if (features.length) await cdp.send('Emulation.setEmulatedMedia', { features }, sessionId);
 
+    // `flat`: no WebGL, for a page whose shaders block the load past the timeout.
+    if (preview.flat) {
+      await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `const get = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+            return /webgl/.test(type) ? null : get.call(this, type, ...rest);
+          };`,
+      }, sessionId);
+    }
     const loaded = cdp.once('Page.loadEventFired', sessionId);
-    await cdp.send('Page.navigate', { url: preview.url }, sessionId);
+    await cdp.send('Page.navigate', { url: preview.local ? new URL(preview.local, pathToFileURL(ROOT + '/')).href : preview.url }, sessionId);
     await loaded;
+    if (preview.click) {
+      await sleep(SETTLE_MS);
+      await cdp.send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(preview.click)})?.click()` }, sessionId);
+    }
     await sleep(preview.settle ?? SETTLE_MS);
 
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'webp', quality: 82 }, sessionId);
@@ -178,12 +199,19 @@ try {
     await cdp.send('Target.closeTarget', { targetId });
   }
 } finally {
-  try {
-    ws?.close();
-  } catch {
-    /* already gone */
+  // Asking Chrome to close ends its child processes too; a bare kill leaves them
+  // holding the profile, and on Windows the folder then cannot be removed.
+  if (ws) {
+    const gone = new Promise(resolve => proc.once('exit', resolve));
+    rpc(ws).send('Browser.close');
+    await Promise.race([gone, sleep(5000)]);
+    ws.close();
   }
   proc.kill();
-  await sleep(300);
-  rmSync(TMP, { recursive: true, force: true });
+  try {
+    rmSync(TMP, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+  } catch (error) {
+    // A leftover folder is a nuisance; throwing here would hide the real error.
+    console.warn(`build-previews: could not remove ${TMP} (${error.code})`);
+  }
 }

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- La pantalla que build-previews.mjs captura en los siete temas de SYX para
+     el destacado de la home y para case-syx.html. No se publica como página:
+     el marcado es el mismo en las siete y solo cambia la hoja, que se pide a la
+     web de SYX. Uso: syx-themes.html?theme=example-01&mode=light -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>SYX themes — capture source</title>
+<script>
+const q = new URLSearchParams(location.search);
+document.documentElement.dataset.theme = q.get('mode') || 'light';
+document.write(`<link rel="stylesheet" href="https://pizarradas.github.io/syx/css/styles-theme-${q.get('theme') || 'syx-sketch'}.css"/>`);
+</script>
+<style>
+body { box-sizing: border-box; width: 480px; height: 480px; margin: 0; padding: 36px; display: grid; align-content: center; gap: 20px; }
+</style>
+</head>
+<body>
+<h1 class="atom-title atom-title--h2">Settings</h1>
+<div class="mol-tabs"><div class="mol-tabs__list" role="tablist" aria-label="Settings"><button class="mol-tabs__tab" role="tab" type="button" aria-selected="true">Profile</button><button class="mol-tabs__tab" role="tab" type="button" aria-selected="false">Notifications</button></div></div>
+<div class="mol-form-field"><label class="atom-label" for="name">Display name</label><input class="atom-input" id="name" value="Newsroom"/></div>
+<label class="atom-switch"><input class="atom-switch__input" type="checkbox" role="switch" checked/><span class="atom-switch__slider" aria-hidden="true"></span><span class="atom-switch__label">Public profile</span></label>
+<div class="mol-btn-group"><button class="atom-btn atom-btn--primary atom-btn--filled" type="button">Save</button><button class="atom-btn atom-btn--secondary" type="button">Cancel</button></div>
+</body>
+</html>

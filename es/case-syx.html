@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="../css/portfolio.css" rel="stylesheet"/>
+<script>document.documentElement.classList.add("js")</script>
+<!-- Google tag (gtag.js) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+// Excluir mis propias visitas. Se activa una vez por navegador abriendo
+// cualquier página con ?excluir=1 (se quita con ?excluir=0). Queda en
+// localStorage y desde entonces ese navegador no envía nada a GA4.
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get('excluir');
+    if (q === '1') localStorage.setItem('jlp-excluir-ga', '1');
+    if (q === '0') localStorage.removeItem('jlp-excluir-ga');
+    if (localStorage.getItem('jlp-excluir-ga') === '1') window['ga-disable-G-B01K8E4SDY'] = true;
+  } catch (e) {}
+})();
+gtag('js', new Date());
+gtag('config', 'G-B01K8E4SDY');
+// Evento de contacto: un clic en cualquier enlace mailto: (cabecera, contacto
+// o final de caso). Va por delegación en el documento, así que cubre también
+// los enlaces que se añadan después sin tocar este código.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+  if (a) gtag('event', 'contacto_email', { transport_type: 'beacon' });
+});
+// gtag.js se pide después de `load`, no como `async` en el <head>: en móvil
+// competía con la hoja y las fuentes por el ancho de banda del primer pintado
+// (auditado el 05/09/2026). Los eventos ya están en dataLayer y se envían en
+// cuanto llega, así que la vista de página no se pierde.
+addEventListener('load', function () {
+  if (window['ga-disable-G-B01K8E4SDY']) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-B01K8E4SDY';
+  document.head.appendChild(s);
+});
+</script>
+<meta content="SYX es el design system que construyo por mi cuenta: 40 componentes, siete temas y once reglas que comprueba una máquina antes de que nadie las rompa." name="description"/><title>SYX — Design system de código abierto · José Luis Pizarro</title>
+<!-- i18n:head:start -->
+<link href="https://joseluispizarro.com/es/case-syx.html" rel="canonical"/>
+<link href="https://joseluispizarro.com/case-syx.html" hreflang="en" rel="alternate"/>
+<link href="https://joseluispizarro.com/es/case-syx.html" hreflang="es" rel="alternate"/>
+<link href="https://joseluispizarro.com/case-syx.html" hreflang="x-default" rel="alternate"/>
+
+<meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>
+<meta content="José Luis Pizarro" name="author"/>
+<meta content="Madrid" name="geo.placename"/>
+<meta content="light" name="color-scheme"/>
+<meta content="#ffffff" name="theme-color"/>
+
+<meta content="José Luis Pizarro — Portfolio" property="og:site_name"/>
+<meta content="article" property="og:type"/>
+<meta content="https://joseluispizarro.com/es/case-syx.html" property="og:url"/>
+<meta content="SYX — Design system de código abierto · José Luis Pizarro" property="og:title"/>
+<meta content="SYX es el design system que construyo por mi cuenta: 40 componentes, siete temas y once reglas que comprueba una máquina antes de que nadie las rompa." property="og:description"/>
+<meta content="https://joseluispizarro.com/assets/og/case-syx.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Tarjeta para compartir: «SYX — Para entender los design systems, construí uno.» — José Luis Pizarro" property="og:image:alt"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_GB" property="og:locale:alternate"/>
+
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="SYX — Design system de código abierto · José Luis Pizarro" name="twitter:title"/>
+<meta content="SYX es el design system que construyo por mi cuenta: 40 componentes, siete temas y once reglas que comprueba una máquina antes de que nadie las rompa." name="twitter:description"/>
+<meta content="https://joseluispizarro.com/assets/og/case-syx.png" name="twitter:image"/>
+<meta content="Tarjeta para compartir: «SYX — Para entender los design systems, construí uno.» — José Luis Pizarro" name="twitter:image:alt"/>
+
+<link as="font" crossorigin="" href="../assets/fonts/instrument-sans-latin.woff2" rel="preload" type="font/woff2"/>
+
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="../assets/favicon.ico" rel="alternate icon" sizes="32x32"/>
+<link href="../assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="https://www.linkedin.com/in/joseluispizarrodesign" rel="me"/>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://joseluispizarro.com/#person","name":"José Luis Pizarro","url":"https://joseluispizarro.com/es/","jobTitle":"Product Designer & Front-End Engineer","email":"mailto:profesional.pizarro@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Madrid","addressCountry":"ES"},"knowsAbout":["Design Systems","Design Tokens","Front-End Engineering","SCSS Architecture","Editorial Product Design","Web Accessibility (WCAG 2.1 AA)","AI-assisted Development"],"knowsLanguage":[{"@type":"Language","name":"Spanish","alternateName":"es"},{"@type":"Language","name":"English","alternateName":"en"}],"sameAs":["https://www.linkedin.com/in/joseluispizarrodesign"]},{"@type":"WebSite","@id":"https://joseluispizarro.com/#website","url":"https://joseluispizarro.com/","name":"José Luis Pizarro — Portfolio","inLanguage":"es-ES","author":{"@id":"https://joseluispizarro.com/#person"},"publisher":{"@id":"https://joseluispizarro.com/#person"},"copyrightHolder":{"@id":"https://joseluispizarro.com/#person"}},{"@type":"WebPage","@id":"https://joseluispizarro.com/es/case-syx.html#webpage","url":"https://joseluispizarro.com/es/case-syx.html","name":"SYX — Design system de código abierto · José Luis Pizarro","description":"SYX es el design system que construyo por mi cuenta: 40 componentes, siete temas y once reglas que comprueba una máquina antes de que nadie las rompa.","inLanguage":"es-ES","isPartOf":{"@id":"https://joseluispizarro.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/case-syx.png","width":1200,"height":630},"about":{"@id":"https://joseluispizarro.com/#person"},"mainEntity":{"@id":"https://joseluispizarro.com/es/case-syx.html#work"},"breadcrumb":{"@id":"https://joseluispizarro.com/es/case-syx.html#breadcrumb"}},{"@type":"CreativeWork","@id":"https://joseluispizarro.com/es/case-syx.html#work","name":"SYX — Para entender los design systems, construí uno.","headline":"SYX — Para entender los design systems, construí uno.","description":"SYX es el design system que construyo por mi cuenta: 40 componentes, siete temas y once reglas que comprueba una máquina antes de que nadie las rompa.","url":"https://joseluispizarro.com/es/case-syx.html","inLanguage":"es-ES","image":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/case-syx.png","width":1200,"height":630},"author":{"@id":"https://joseluispizarro.com/#person"},"creator":{"@id":"https://joseluispizarro.com/#person"},"isPartOf":{"@id":"https://joseluispizarro.com/#website"}},{"@type":"BreadcrumbList","@id":"https://joseluispizarro.com/es/case-syx.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://joseluispizarro.com/es/"},{"@type":"ListItem","position":2,"name":"SYX","item":"https://joseluispizarro.com/es/case-syx.html"}]}]}</script>
+<!-- i18n:head:end -->
+</head>
+<body class="syx syx--portfolio"><a class="atom-skip-link" href="#main">Saltar al contenido</a>
+<header class="org-site-header syx-span-survey"><a aria-label="José Luis Pizarro, inicio" class="atom-wordmark" href="/es/"><span aria-hidden="true" class="atom-wordmark__type">JLP</span><span aria-hidden="true">.</span></a><!-- wordmark:start --><script type="application/json" id="wordmark-messages">["Hola","Madrid","Más de 20 años","Medir primero","Reutilizar antes","Tokens primero","Sin !important","WCAG 2.1 AA","Diseño + código","Sigo publicando","Leer el caso","Hecho en SCSS"]</script><!-- wordmark:end -->
+<nav aria-label="Navegación principal" class="mol-nav"><a href="/es/#work">Proyectos</a><a href="/es/#about">Sobre mí</a><a href="/es/#contact">Contacto</a><a aria-label="CV (PDF, 1.3 MB)" href="../jose-luis-pizarro-cv-es.pdf" title="CV (PDF, 1.3 MB)" type="application/pdf">CV</a>
+<!-- i18n:switch:start -->
+<div aria-label="Idioma" class="atom-lang-switch" role="group"><a href="../case-syx.html" hreflang="en" lang="en" title="View this page in English">EN</a><span aria-hidden="true">/</span><a href="case-syx.html" hreflang="es" lang="es" aria-current="true" title="Estás viendo la versión en español">ES</a></div>
+<!-- i18n:switch:end -->
+</nav></header><main id="main"><article class="org-case"><header class="org-case-opener" data-laiya="case" data-laiya-fx="kinetic marks" data-laiya-kind="block" data-laiya-tour="case:0">
+<div class="org-case-opener__band syx-on-brand syx-span-survey">
+<div class="org-case-opener__copy">
+<p class="atom-eyebrow">Caso de estudio 04 · Proyecto propio · Design system · 2026</p><h1>SYX — Para entender los design systems, construí uno.</h1><p class="org-case-opener__lede">Un design system en CSS con tokens, 40 componentes, siete temas y reglas que comprueba una máquina. Lo hago solo y en mi tiempo. No comparte código ni material con 42DS, mi trabajo en Prensa Ibérica.</p>
+</div>
+<img alt="" class="org-case-opener__visual" decoding="async" height="450" src="../assets/previews/syx.webp" width="720"/>
+</div>
+<div class="org-case-opener__sheet syx-span-survey"><div class="mol-case-brief">
+<p class="atom-eyebrow">En 30 segundos</p>
+<dl>
+<div><dt>La tensión</dt><dd>Quería entender por dentro los tokens, las capas de la cascada y la gobernanza.</dd></div>
+<div><dt>Mi decisión</dt><dd>Construir yo cada parte y escribir las reglas de forma que las compruebe una máquina.</dd></div>
+<div><dt>La evidencia</dt><dd>6.608 medidas de contraste en siete temas, ninguna por debajo de WCAG AA. Ejecutadas el 23 de diciembre de 2026.</dd></div>
+<div><dt>Qué cambió</dt><dd>Mis proyectos propios funcionan sobre él, incluido este portfolio. Que yo sepa, sigo siendo su único usuario.</dd></div>
+</dl>
+</div>
+<dl class="mol-case-facts">
+<div><dt>Rol</dt><dd>Autor · sin equipo</dd></div>
+<div><dt>Sistema</dt><dd>SCSS · @layer · OKLCH</dd></div>
+<div><dt>Versión</dt><dd>5.1.0 · npm · licencia MIT</dd></div>
+<div><dt>Relación con 42DS</dt><dd>Ninguna · proyecto independiente</dd></div>
+</dl>
+<p class="org-case-opener__repo"><a class="atom-text-link" href="https://pizarradas.github.io/syx/home" rel="noopener" target="_blank">Abrir SYX ↗</a> <a class="atom-text-link" href="https://github.com/Pizarradas/syx" rel="noopener" target="_blank">Explorar el repositorio ↗</a></p>
+</div>
+</header>
+<nav aria-label="En esta página" class="mol-case-toc"><ol></ol></nav>
+
+<section class="org-case__chapter syx-span-survey">
+<p class="atom-index">Acto 01</p>
+<h2>Lo que quería aprender</h2>
+</section>
+
+<section aria-labelledby="starting-point-title" class="org-case__band syx-span-survey syx-surface-alt js-reveal" data-laiya="section.starting-point" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:1"><div class="mol-section-heading"><p class="atom-eyebrow">El punto de partida</p><h2 id="starting-point-title">Nadie me lo pidió.</h2><p>SYX empezó como una forma de aprender construyendo. El repositorio público arranca el 18 de febrero de 2026. El 15 de noviembre sumaba 523 commits, sin contar fusiones. No los escribí todos a mano: 179 van cofirmados por Claude, y el historial dice cuáles.</p></div>
+</section>
+
+<section aria-labelledby="no-criterion-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.no-criterion" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:2"><div class="mol-section-heading"><p class="atom-eyebrow">Criterio de éxito</p><h2 id="no-criterion-title">No fijé ninguno.</h2><p>Empecé sin escribir qué daría el trabajo por terminado. Se nota en el orden en que llegaron las cosas.</p></div>
+<dl class="mol-case-ledger">
+<div><dt>Lo que llegó primero</dt><dd>Tokens, temas y componentes. Las versiones de febrero no tenían ninguna regla que pudiera comprobar una máquina.</dd></div>
+<div><dt>Lo que llegó después</dt><dd>El contrato. El 3 de marzo de 2026 tenía cuatro reglas. Hoy tiene once.</dd></div>
+</dl>
+</section>
+
+<section aria-labelledby="limits-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.limits" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:3"><div class="mol-section-heading"><p class="atom-eyebrow">Lo que acepté</p><h2 id="limits-title">Un sistema acotado, con una sola persona detrás.</h2><p>Estos límites también están publicados en la documentación de SYX.</p></div>
+<dl class="mol-case-ledger">
+<div><dt>Lo que gané</dt><dd>CSS que una página carga sin ninguna dependencia en ejecución. Los componentes con comportamiento añaden módulos de JavaScript pequeños y opcionales.</dd></div>
+<div><dt>Lo que cedí</dt><dd>No hay combobox, drawer ni selector de fecha. Quedan fuera los navegadores anteriores a Chrome 111, Safari 16.2 o Firefox 121. Y si yo paro, nadie más lo mantiene.</dd></div>
+</dl>
+</section>
+
+<section class="org-case__chapter syx-span-survey">
+<p class="atom-index">Acto 02</p>
+<h2>Cómo está construido</h2>
+</section>
+
+<section aria-labelledby="themes-title" class="org-case__act syx-span-showcase js-reveal" data-laiya="section.themes" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:4"><div class="mol-section-heading"><p class="atom-eyebrow">Arquitectura de tokens</p><h2 id="themes-title">Siete temas. El mismo marcado.</h2><p>En el color, un componente lee un token de componente, que lee uno semántico, que lee un primitivo. El tema cambia los valores de debajo. Los componentes son el mismo CSS en los siete. El registro contiene 1.129 tokens.</p></div>
+<figure class="mol-case-figure">
+<div class="mol-theme-sheet">
+<img alt="Tema Blueprint: blanco, con botones azules de sombra dura." decoding="async" height="960" loading="lazy" src="../assets/previews/syx-theme-blueprint.webp" width="960"/>
+<img alt="Tema Indigo." decoding="async" height="480" loading="lazy" src="../assets/previews/syx-theme-indigo.webp" width="480"/>
+<img alt="Tema Purple." decoding="async" height="480" loading="lazy" src="../assets/previews/syx-theme-purple.webp" width="480"/>
+<img alt="Tema Coral, compuesto en serif." decoding="async" height="480" loading="lazy" src="../assets/previews/syx-theme-coral.webp" width="480"/>
+<img alt="Tema Forest, compuesto en monoespaciada." decoding="async" height="480" loading="lazy" src="../assets/previews/syx-theme-forest.webp" width="480"/>
+<img alt="Tema Midnight, en modo oscuro." decoding="async" height="480" loading="lazy" src="../assets/previews/syx-theme-midnight.webp" width="480"/>
+<img alt="Tema Cyber, en modo oscuro." decoding="async" height="480" loading="lazy" src="../assets/previews/syx-theme-cyber.webp" width="480"/>
+</div>
+<figcaption>Una misma pantalla de ajustes capturada en los siete temas el 23 de diciembre de 2026. El marcado es idéntico; solo cambia la hoja de estilos. Midnight y Cyber se muestran en modo oscuro.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="contract-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.contract" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:5"><div class="mol-section-heading"><p class="atom-eyebrow">El contrato</p><h2 id="contract-title">Once reglas que puede comprobar una máquina.</h2><p>Las reglas viven en un solo fichero. Lo lee el validador, y también el servidor que consultan los agentes de IA antes de escribir. Siete de las once son errores. Las otras cuatro, avisos o notas.</p></div>
+<ul class="mol-case-roster">
+<li><b>R01</b><span>Ningún token primitivo dentro de un componente</span></li>
+<li><b>R02</b><span>Sin !important</span></li>
+<li><b>R03</b><span>Ninguna transición en crudo: un mixin respeta el movimiento reducido</span></li>
+<li><b>R04</b><span>Ningún posicionamiento en crudo: lo hace un mixin</span></li>
+<li><b>R05</b><span>Todo token de componente está en el registro</span></li>
+<li><b>R06</b><span>Todo token registrado llega al CSS compilado</span></li>
+<li><b>R07</b><span>Toda variable sin prefijo oficial está catalogada</span></li>
+<li><b>R08</b><span>Todo token semántico o de componente se usa en algún sitio</span></li>
+<li><b>R09</b><span>Todo mixin que se llama existe</span></li>
+<li><b>R10</b><span>Toda excepción está justificada y sigue haciendo falta</span></li>
+<li><b>R11</b><span>Un token de componente solo lee lo que controla un tema</span></li>
+</ul>
+</section>
+
+<section aria-labelledby="trust-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.trust" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:6"><div class="mol-section-heading"><p class="atom-eyebrow">Gobernanza</p><h2 id="trust-title">Un agente no puede ampliar sus propios permisos.</h2><p>Cuanto más arriba de la cascada está un cambio, a más sitios llega, y menos decide un agente por su cuenta. El fichero que fija estos límites está cerrado a los agentes.</p></div>
+<ul class="mol-case-roster">
+<li><b>Automático</b><span>Ficheros generados, como el CSS compilado y los informes. Los escribe el agente.</span></li>
+<li><b>Vía propuesta</b><span>Componentes. El agente prepara una rama con su evidencia y una persona la fusiona.</span></li>
+<li><b>Solo humano</b><span>Primitivos, tokens semánticos, temas y las propias reglas. El agente puede recomendar, no escribir.</span></li>
+</ul>
+</section>
+
+<section aria-labelledby="correction-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.correction" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:7"><div class="mol-section-heading"><p class="atom-eyebrow">La corrección</p><h2 id="correction-title">Los agentes inventaban clases. Mi documentación era parte de la causa.</h2><p>Un agente que construía una app sobre SYX devolvía nombres como syx-atm-btn y org-header, que no existen. Los documentos para agentes explicaban cómo cambiar SYX, no cómo usarlo. Una comprobación nueva encontró después 99 clases en mis propios documentos que el CSS compilado no tenía. Ahora SYX instala un vocabulario cerrado en cada proyecto, y un escáner avisa de lo que se sale de él.</p></div>
+</section>
+
+<section class="org-case__chapter syx-span-survey">
+<p class="atom-index">Acto 03</p>
+<h2>Lo que dicen las cifras</h2>
+</section>
+
+<section aria-labelledby="contrast-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.contrast" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:8"><div class="mol-section-heading"><p class="atom-eyebrow">La medición</p><h2 id="contrast-title">El contraste aguanta en todos los temas. La accesibilidad no está terminada.</h2><p>El contraste es la parte que puedo medir entera. Quedan dos fallos, y SYX los publica: algunos iconos desaparecen en el modo de colores forzados, y una cabecera fija puede tapar el control que tiene el foco.</p></div>
+<figure class="mol-case-figure">
+<dl class="mol-case-metrics">
+<div><dt>Medidas de contraste</dt><dd>6.608</dd></div>
+<div><dt>Por debajo de WCAG AA</dt><dd>0</dd></div>
+<div><dt>Regresiones conocidas inyectadas</dt><dd>54</dd></div>
+</dl>
+<figcaption>Contraste: 118 pares de color × 7 temas × 4 estados de claro y oscuro × 2 vías de color, ejecutado sobre la versión 5.1.0 el 23 de diciembre de 2026. Regresiones: se inyectan de una en una en la integración continua; última ejecución correcta, el 5 de diciembre de 2026.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="agents-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.agents" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:9"><div class="mol-section-heading"><p class="atom-eyebrow">La cifra incómoda</p><h2 id="agents-title">Aprobaron cinco de dieciocho tareas de agente.</h2><p>También probé si un agente que sigue las instrucciones de SYX hace lo que dicen. El 1 de octubre de 2026 aprobó 5 de 18 tareas, dos por cada uno de los nueve modos de trabajo. El listón es estricto: un token inventado suspende la tarea. Un agente que ha leído las reglas sigue necesitando a una persona que revise su trabajo.</p></div>
+</section>
+
+<section class="org-case__chapter syx-span-survey">
+<p class="atom-index">Acto 04</p>
+<h2>Lo que he construido con él</h2>
+</section>
+
+<section aria-labelledby="built-with-title" class="org-case__act syx-span-showcase js-reveal" data-laiya="section.built-with" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:10"><div class="mol-section-heading"><p class="atom-eyebrow">Hecho con SYX</p><h2 id="built-with-title">Nueve piezas para abrir primero.</h2><p>Todas son experimentos míos, no encargos. Los periódicos y el teléfono son ficticios.</p></div>
+<div class="org-tile-row org-tile-row--trio">
+<article class="mol-tile">
+<a aria-label="Abrir Rédito en una pestaña nueva" class="mol-tile__visual" href="https://pizarradas.github.io/syx--redito/" rel="noopener" target="_blank">
+<img alt="" decoding="async" height="450" loading="lazy" src="../assets/previews/syx-redito.webp" width="720"/>
+</a>
+<div class="mol-tile__copy">
+<p class="atom-index">Diario económico · SYX 5.1.0</p>
+<h3><a href="https://pizarradas.github.io/syx--redito/" rel="noopener" target="_blank">Rédito</a></h3>
+<p>Una portada de información de mercados, con numerales propios para las cifras.</p>
+<a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--redito" rel="noopener" target="_blank">Repositorio ↗</a>
+</div>
+</article>
+<article class="mol-tile">
+<a aria-label="Abrir Helio en una pestaña nueva" class="mol-tile__visual" href="https://pizarradas.github.io/helio/web/index.html" rel="noopener" target="_blank">
+<img alt="" decoding="async" height="450" loading="lazy" src="../assets/previews/syx-helio.webp" width="720"/>
+</a>
+<div class="mol-tile__copy">
+<p class="atom-index">Relato científico en 3D · SYX 5.0.0</p>
+<h3><a href="https://pizarradas.github.io/helio/web/index.html" rel="noopener" target="_blank">Helio</a></h3>
+<p>Del núcleo del Sol a la Tierra, en español y en inglés.</p>
+<a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/helio" rel="noopener" target="_blank">Repositorio ↗</a>
+</div>
+</article>
+<article class="mol-tile">
+<a aria-label="Abrir Pigmento en una pestaña nueva" class="mol-tile__visual" href="https://pizarradas.github.io/pigmento/dist-single/index.html" rel="noopener" target="_blank">
+<img alt="" decoding="async" height="450" loading="lazy" src="../assets/previews/syx-pigmento.webp" width="720"/>
+</a>
+<div class="mol-tile__copy">
+<p class="atom-index">Prototipo de historia del arte · SYX 5.0.0</p>
+<h3><a href="https://pizarradas.github.io/pigmento/dist-single/index.html" rel="noopener" target="_blank">Pigmento</a></h3>
+<p>Siete rupturas de la pintura. Cada capítulo simula su técnica mientras lees.</p>
+<a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/pigmento" rel="noopener" target="_blank">Repositorio ↗</a>
+</div>
+</article>
+<article class="mol-tile">
+<a aria-label="Abrir Rotativa en una pestaña nueva" class="mol-tile__visual" href="https://pizarradas.github.io/syx--rotativa/" rel="noopener" target="_blank">
+<img alt="" decoding="async" height="450" loading="lazy" src="../assets/previews/syx-rotativa.webp" width="720"/>
+</a>
+<div class="mol-tile__copy">
+<p class="atom-index">Diario generalista · SYX 5.1.0</p>
+<h3><a href="https://pizarradas.github.io/syx--rotativa/" rel="noopener" target="_blank">Rotativa</a></h3>
+<p>Una identidad completa: portada, artículo y guía de marca.</p>
+<a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--rotativa" rel="noopener" target="_blank">Repositorio ↗</a>
+</div>
+</article>
+<article class="mol-tile">
+<a aria-label="Abrir Castlevania en una pestaña nueva" class="mol-tile__visual" href="https://pizarradas.github.io/syx--castlevania/" rel="noopener" target="_blank">
+<img alt="" decoding="async" height="450" loading="lazy" src="../assets/previews/syx-castlevania.webp" width="720"/>
+</a>
+<div class="mol-tile__copy">
+<p class="atom-index">Homenaje no oficial · SYX 5.0.0</p>
+<h3><a href="https://pizarradas.github.io/syx--castlevania/" rel="noopener" target="_blank">Castlevania</a></h3>
+<p>Un tributo al videojuego de 1991, con un castillo en 3D y una música originales.</p>
+<a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--castlevania" rel="noopener" target="_blank">Repositorio ↗</a>
+</div>
+</article>
+<article class="mol-tile">
+<a aria-label="Abrir CAST en una pestaña nueva" class="mol-tile__visual" href="https://pizarradas.github.io/character-build-stylized/cast/index.html" rel="noopener" target="_blank">
+<img alt="" decoding="async" height="450" loading="lazy" src="../assets/previews/syx-cast.webp" width="720"/>
+</a>
+<div class="mol-tile__copy">
+<p class="atom-index">Herramienta de animación · SYX 5.1.0</p>
+<h3><a href="https://pizarradas.github.io/character-build-stylized/cast/index.html" rel="noopener" target="_blank">CAST</a></h3>
+<p>El visor con el que reviso mi animación de personajes, fotograma a fotograma.</p>
+<a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/character-build-stylized" rel="noopener" target="_blank">Repositorio ↗</a>
+</div>
+</article>
+<article class="mol-tile">
+<a aria-label="Abrir Strata en una pestaña nueva" class="mol-tile__visual" href="https://pizarradas.github.io/strata/web/index.html" rel="noopener" target="_blank">
+<img alt="" decoding="async" height="450" loading="lazy" src="../assets/previews/syx-strata.webp" width="720"/>
+</a>
+<div class="mol-tile__copy">
+<p class="atom-index">Lanzamiento de producto · SYX 5.0.0</p>
+<h3><a href="https://pizarradas.github.io/strata/web/index.html" rel="noopener" target="_blank">Strata</a></h3>
+<p>Un teléfono modular que se monta capa a capa con el scroll.</p>
+<a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/strata" rel="noopener" target="_blank">Repositorio ↗</a>
+</div>
+</article>
+<article class="mol-tile">
+<a aria-label="Abrir Frame V en una pestaña nueva" class="mol-tile__visual" href="https://pizarradas.github.io/Frame5/dist/index.html" rel="noopener" target="_blank">
+<img alt="" decoding="async" height="450" loading="lazy" src="../assets/previews/syx-frame-v.webp" width="720"/>
+</a>
+<div class="mol-tile__copy">
+<p class="atom-index">Página conceptual de agencia · SYX 5.0.0</p>
+<h3><a href="https://pizarradas.github.io/Frame5/dist/index.html" rel="noopener" target="_blank">Frame V</a></h3>
+<p>Un vídeo que se sale de su marco, movido por el scroll.</p>
+<a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/Frame5" rel="noopener" target="_blank">Repositorio ↗</a>
+</div>
+</article>
+<article class="mol-tile">
+<a aria-label="Abrir Pliego en una pestaña nueva" class="mol-tile__visual" href="https://pizarradas.github.io/pliego/" rel="noopener" target="_blank">
+<img alt="" decoding="async" height="450" loading="lazy" src="../assets/previews/syx-pliego.webp" width="720"/>
+</a>
+<div class="mol-tile__copy">
+<p class="atom-index">Modos de lectura · SYX 5.0.0</p>
+<h3><a href="https://pizarradas.github.io/pliego/" rel="noopener" target="_blank">Pliego</a></h3>
+<p>Un solo periódico con cinco modos de lectura sobre el mismo HTML.</p>
+<a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/pliego" rel="noopener" target="_blank">Repositorio ↗</a>
+</div>
+</article>
+</div>
+</section>
+
+<section aria-labelledby="project-index-title" class="org-case__act syx-span-showcase js-reveal" data-laiya="section.project-index" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:11"><div class="mol-section-heading"><p class="atom-eyebrow">Índice de proyectos</p><h2 id="project-index-title">Veintisiete proyectos, de la versión 2.0.1 a la 5.1.0.</h2><p>Cada uno puso a prueba la versión de SYX que había en ese momento. No todos son piezas terminadas: algunos son plantillas o pruebas de concepto.</p></div>
+<figure class="mol-case-figure">
+<div class="mol-project-index">
+<section class="mol-project-index__group">
+<div class="mol-project-index__version">
+<h3>SYX 5.1.0</h3>
+<p>JavaScript con tipos, y los colores del sistema disponibles para gráficos en canvas.</p>
+<p class="atom-index">nov 2026 · 5 proyectos</p>
+</div>
+<ul>
+<li>
+<h4><a href="https://pizarradas.github.io/character-build-stylized/cast/index.html" rel="noopener" target="_blank">CAST ↗</a></h4>
+<p>Visor para revisar animación de personajes fotograma a fotograma, con notas y salida a vídeo</p>
+<div class="mol-project-index__meta"><p class="atom-index">dic 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/character-build-stylized" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4>Cabezas de personaje</h4>
+<p>Skill para modelar cabezas y rostros. Su visor en three.js usa SYX</p>
+<div class="mol-project-index__meta"><p class="atom-index">dic 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/skill--character-rostros" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/syx--redito/" rel="noopener" target="_blank">Rédito ↗</a></h4>
+<p>Portada de un diario económico, con decisiones de maqueta argumentadas con estudios de lectura</p>
+<div class="mol-project-index__meta"><p class="atom-index">nov 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--redito" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/type-lace/" rel="noopener" target="_blank">Lacre ↗</a></h4>
+<p>Página de descarga de una tipografía original, y el relato de cómo se hizo</p>
+<div class="mol-project-index__meta"><p class="atom-index">nov 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/type-lace" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/syx--rotativa/" rel="noopener" target="_blank">Rotativa ↗</a></h4>
+<p>Diario generalista con libro de identidad propio: portada, artículo y guía de marca</p>
+<div class="mol-project-index__meta"><p class="atom-index">nov 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--rotativa" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+</ul>
+</section>
+<section class="mol-project-index__group">
+<div class="mol-project-index__version">
+<h3>SYX 5.0.0</h3>
+<p>Una versión que rompe con lo anterior. Se van las variables antiguas y las reglas revisan también el CSS compilado.</p>
+<p class="atom-index">oct 2026 · 8 proyectos</p>
+</div>
+<ul>
+<li>
+<h4><a href="https://pizarradas.github.io/syx--castlevania/" rel="noopener" target="_blank">Castlevania ↗</a></h4>
+<p>Homenaje no oficial al videojuego de 1991, con un castillo en 3D en el navegador</p>
+<div class="mol-project-index__meta"><p class="atom-index">nov 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--castlevania" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/helio/web/index.html" rel="noopener" target="_blank">Helio ↗</a></h4>
+<p>Un viaje en 3D del núcleo del Sol a la Tierra</p>
+<div class="mol-project-index__meta"><p class="atom-index">oct 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/helio" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/Frame5/dist/index.html" rel="noopener" target="_blank">Frame V ↗</a></h4>
+<p>Página conceptual de una agencia, con escenas de vídeo movidas por el scroll</p>
+<div class="mol-project-index__meta"><p class="atom-index">oct 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/Frame5" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/Frame4/dist/index.html" rel="noopener" target="_blank">Frame IV ↗</a></h4>
+<p>El mismo encargo, texto y vídeos que Frame V, resuelto de otra manera</p>
+<div class="mol-project-index__meta"><p class="atom-index">oct 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/Frame4" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/pigmento/dist-single/index.html" rel="noopener" target="_blank">Pigmento ↗</a></h4>
+<p>Siete rupturas de la historia de la pintura, pintadas mientras lees</p>
+<div class="mol-project-index__meta"><p class="atom-index">oct 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/pigmento" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/pliego/" rel="noopener" target="_blank">Pliego ↗</a></h4>
+<p>Un solo periódico con cinco modos de lectura, niveles de suscripción y publicidad</p>
+<div class="mol-project-index__meta"><p class="atom-index">oct 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/pliego" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/hemiciclo-2026/" rel="noopener" target="_blank">Hemiciclo 2026 ↗</a></h4>
+<p>Resultados electorales españoles contados con datos</p>
+<div class="mol-project-index__meta"><p class="atom-index">oct 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/hemiciclo-2026" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/strata/web/index.html" rel="noopener" target="_blank">Strata ↗</a></h4>
+<p>Página de lanzamiento de un teléfono modular inventado que se monta con el scroll</p>
+<div class="mol-project-index__meta"><p class="atom-index">oct 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/strata" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+</ul>
+</section>
+<section class="mol-project-index__group">
+<div class="mol-project-index__version">
+<h3>SYX 4.2.0</h3>
+<p>Seis modos de trabajo para agentes de IA, de UX a auditoría.</p>
+<p class="atom-index">abr 2026 · 1 proyecto</p>
+</div>
+<ul>
+<li>
+<h4><a href="case-atlas.html">ATLAS →</a></h4>
+<p>Las reglas editoriales que funcionan encima de SYX</p>
+<div class="mol-project-index__meta"><p class="atom-index">abr 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--atlas" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+</ul>
+</section>
+<section class="mol-project-index__group">
+<div class="mol-project-index__version">
+<h3>SYX 4.1.0</h3>
+<p>Las cuatro primeras reglas escritas para que las compruebe una máquina.</p>
+<p class="atom-index">mar 2026 · 6 proyectos</p>
+</div>
+<ul>
+<li>
+<h4><a href="https://pizarradas.github.io/syx-atlas--meridian/portada-economia.html" rel="noopener" target="_blank">Meridian ↗</a></h4>
+<p>Portada de economía con una retícula derivada de los formatos publicitarios estándar</p>
+<div class="mol-project-index__meta"><p class="atom-index">abr 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx-atlas--meridian" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4>Monitora</h4>
+<p>Extensión de Chrome que describe cómo está construida una noticia: fuentes, encuadre y lenguaje</p>
+<div class="mol-project-index__meta"><p class="atom-index">mar 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--monitora" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/syx--music-identity-engine/app/index.html" rel="noopener" target="_blank">Music Identity Engine ↗</a></h4>
+<p>Convierte un archivo de audio en paleta, tipografía y espaciado en tiempo real</p>
+<div class="mol-project-index__meta"><p class="atom-index">mar 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--music-identity-engine" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/syx-main--languages/" rel="noopener" target="_blank">Language Identity Engine ↗</a></h4>
+<p>Una identidad visual por idioma, a partir de métricas lingüísticas</p>
+<div class="mol-project-index__meta"><p class="atom-index">mar 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx-main--languages" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="case-worldcup.html">Mundial 2026 →</a></h4>
+<p>Explorador interactivo del torneo</p>
+<div class="mol-project-index__meta"><p class="atom-index">mar 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--mundial-2026" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4>Mapa del clima emocional</h4>
+<p>El tono de las noticias en España, dibujado como un mapa del tiempo</p>
+<div class="mol-project-index__meta"><p class="atom-index">mar 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--emotional-spain-map" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+</ul>
+</section>
+<section class="mol-project-index__group">
+<div class="mol-project-index__version">
+<h3>SYX 3.0.3</h3>
+<p>Una versión de arreglos: interlineados, puntos de corte y un repaso de accesibilidad.</p>
+<p class="atom-index">feb 2026 · 2 proyectos</p>
+</div>
+<ul>
+<li>
+<h4><a href="https://pizarradas.github.io/syx--emotions/" rel="noopener" target="_blank">Emotions ↗</a></h4>
+<p>Plantilla de portal de noticias cuyo tema cambia con una emoción</p>
+<div class="mol-project-index__meta"><p class="atom-index">feb 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--emotions" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/syx-ingravity/landing-ingravity.html" rel="noopener" target="_blank">Ingravity ↗</a></h4>
+<p>Tienda de demostración de zapatillas de baloncesto: landing, listado y pago</p>
+<div class="mol-project-index__meta"><p class="atom-index">feb 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx-ingravity" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+</ul>
+</section>
+<section class="mol-project-index__group">
+<div class="mol-project-index__version">
+<h3>SYX 2.0.1</h3>
+<p>Un paquete CSS mínimo y un tema neutro desde el que empezar.</p>
+<p class="atom-index">feb 2026 · 1 proyecto</p>
+</div>
+<ul>
+<li>
+<h4><a href="https://pizarradas.github.io/syx-theming-demo-terra-and-velox/landing-terra.html" rel="noopener" target="_blank">Terra y Velox ↗</a></h4>
+<p>Dos marcas inventadas con un solo código SCSS</p>
+<div class="mol-project-index__meta"><p class="atom-index">feb 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx-theming-demo-terra-and-velox" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+</ul>
+</section>
+<section class="mol-project-index__group">
+<div class="mol-project-index__version">
+<h3>Versión sin registrar</h3>
+<p>El repositorio no lo dice y su código no bastaba para saberlo.</p>
+<p class="atom-index">4 proyectos</p>
+</div>
+<ul>
+<li>
+<h4><a href="case-atlas.html">Atelier y Obsidiana →</a></h4>
+<p>Dos reportajes de larga forma en registros opuestos</p>
+<div class="mol-project-index__meta"><p class="atom-index">abr 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx-atlas--reportajes" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/syx-atlas--portadas-economia/portada-la-divisa-premium.html" rel="noopener" target="_blank">La Divisa y Bodega ↗</a></h4>
+<p>Portadas de dos cabeceras económicas inventadas</p>
+<div class="mol-project-index__meta"><p class="atom-index">abr 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx-atlas--portadas-economia" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4>Diario conversacional</h4>
+<p>Prueba de un producto de noticias con el que se conversa</p>
+<div class="mol-project-index__meta"><p class="atom-index">abr 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--diario-conversacional" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4><a href="https://pizarradas.github.io/syx--modes-test/poc-suscription--ui.html" rel="noopener" target="_blank">Prueba de modos ↗</a></h4>
+<p>Un flujo de suscripción hecho con tres modos de trabajo de IA, para comparar coste y resultado</p>
+<div class="mol-project-index__meta"><p class="atom-index">abr 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--modes-test" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+</ul>
+</section>
+<section class="mol-project-index__group">
+<div class="mol-project-index__version">
+<h3>Skills a su alrededor</h3>
+<p>No están hechas con SYX. Lo alimentan o toman su forma de trabajar.</p>
+<p class="atom-index">4 skills</p>
+</div>
+<ul>
+<li>
+<h4>Diseño de tipografías</h4>
+<p>Skill que lleva una tipografía del encargo a la fuente web. Lacre está hecha con ella</p>
+<div class="mol-project-index__meta"><p class="atom-index">nov 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/syx--typography" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4>Sistema de retículas</h4>
+<p>Skill que calcula retículas para web y papel. Incluye una revisión medida de la retícula de SYX</p>
+<div class="mol-project-index__meta"><p class="atom-index">oct 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/skill--grid-system" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4>Isométrico</h4>
+<p>Kit de ilustración isométrica en código o Blender. Strata es su ejemplo resuelto</p>
+<div class="mol-project-index__meta"><p class="atom-index">oct 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/skill--isometric" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+<li>
+<h4>SYX-mail</h4>
+<p>La misma forma de trabajar aplicada al email HTML</p>
+<div class="mol-project-index__meta"><p class="atom-index">may 2026</p><a class="atom-text-link atom-text-link--compact" href="https://github.com/Pizarradas/SYX-mail" rel="noopener" target="_blank">Repositorio ↗</a></div>
+</li>
+</ul>
+</section>
+</div>
+<figcaption>Una fila por repositorio, con el mes en que se publicó. La versión es la que declara el repositorio. Donde no declara ninguna, se identificó comparando su código con todas las versiones de SYX. Comprobado el 23 de diciembre de 2026.</figcaption>
+</figure>
+</section>
+
+<section class="org-case__chapter syx-span-survey">
+<p class="atom-index">Acto 05</p>
+<h2>Lo que me llevo</h2>
+</section>
+
+<section aria-labelledby="takeaway-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.takeaway" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:12"><div class="mol-section-heading"><p class="atom-eyebrow">Conclusión</p><h2 id="takeaway-title">Me fío de las reglas que pueden fallar.</h2><p>SYX tuvo guías escritas casi desde el principio. Las guías nombraban clases que no existían y nada fallaba. Esos 99 nombres salieron cuando una comprobación los buscó. El objetivo que falta es la otra mitad: sin uno escrito al principio, no puedo decir cuándo está terminado SYX.</p></div><p class="mol-case-exits"><a class="atom-text-link" href="https://pizarradas.github.io/syx/home" rel="noopener" target="_blank">Abrir SYX ↗</a><a class="atom-text-link" href="https://pizarradas.github.io/syx/docs.html" rel="noopener" target="_blank">Biblioteca de componentes ↗</a><a class="atom-text-link" href="https://github.com/Pizarradas/syx" rel="noopener" target="_blank">Explorar el repositorio ↗</a><a class="atom-text-link" href="https://www.npmjs.com/package/syx-design-system" rel="noopener" target="_blank">SYX en npm ↗</a></p></section>
+
+<nav aria-label="Navegación entre casos de estudio" class="org-case-next syx-on-brand"><a href="case-map.html"><span>Caso anterior</span><strong>← Mapa interactivo de medios</strong></a><a href="case-worldcup.html"><span>Siguiente caso</span><strong>Mundial 2026 →</strong></a><a class="org-case-next__contact" href="mailto:profesional.pizarro@gmail.com"><span>¿Preguntas sobre este proyecto?</span><strong>Escríbeme →</strong></a></nav></article></main><footer class="org-footer syx-on-brand syx-span-survey"><p>José Luis Pizarro — Product Designer &amp; Front-End Engineer · Madrid, España</p><p class="org-footer__contact"><a href="mailto:profesional.pizarro@gmail.com">profesional.pizarro@gmail.com</a><a href="https://www.linkedin.com/in/joseluispizarrodesign" rel="noopener" target="_blank">LinkedIn ↗</a><a href="../jose-luis-pizarro-cv-es.pdf" type="application/pdf">CV (PDF, 1.3 MB)</a><a href="#top">Volver arriba <span aria-hidden="true">↑</span></a></p></footer><script src="../js/reveal.js"></script><script defer="" src="../js/lang-switch.js"></script><script defer="" src="../js/wordmark.js"></script><script defer="" src="../js/header-context.js"></script><script defer="" src="../js/case-toc.js"></script><script data-label="Pregunta a LAIYA" defer="" src="../js/laiya.js"></script></body></html>

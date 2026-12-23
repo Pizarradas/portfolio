@@ -43,10 +43,11 @@ al revés.
 | **Escala** | 42DS | Opera un sistema multimarca en producción, con el negocio funcionando |
 | **Evidencia** | SPORT Cards | Convierte una opinión de producto en criterio medible |
 | **De principio a fin** | Mapa interactivo · Mundial 2026 | Lleva el producto hasta que funciona, no hasta la entrega |
+| **Sistema propio** | SYX | Construye un design system entero, solo, y publica lo que falla |
 | **Gobernanza de IA** | ATLAS × SYX | Diseña el contexto en el que la IA trabaja, no prompts |
 | **Oficio visual** | Ilustraciones SPORT | Sabe dibujar, y eso sigue importando |
 
-Los cinco tienen que estar. Si un rediseño deja alguno fuera del primer scroll de
+Los seis tienen que estar. Si un rediseño deja alguno fuera del primer scroll de
 la home, el rediseño está mal.
 
 ### Cómo se cuenta un caso
@@ -417,11 +418,22 @@ rellenarlos inventando:
 - Vue figura en el stack y ningún caso lo enseña; él confirma que sí lo usa, así
   que se queda, pero hace falta una pieza que lo demuestre. En 42DS aparece solo
   como destino de hand-off.
-- SYX ya tiene puerta —`github.com/Pizarradas/syx` es público y completo, con
-  `AI_GUIDELINES.md`, `contracts/`, `_agents/` y el registro de componentes— y
-  desde el 16/08/2026 se enlaza en el cierre del caso de ATLAS. Queda decidir si
-  además merece caso propio: hoy es el artefacto que mejor prueba la tesis.
-- Hay **19 repositorios públicos** y el portfolio enseña seis casos. Entre los
+- **SYX tiene caso propio desde el 23/12/2026** (`case-syx.html`, caso 04) y abre
+  los proyectos propios de la home como destacado, porque los otros tres están
+  hechos con él. Lo que él respondió ese día y el caso afirma: lo empezó para
+  aprender construyéndolo, no fijó criterio de éxito, es independiente de 42DS y
+  que él sepa solo lo usa él. **Queda por confirmar el aprendizaje** («me fío de
+  las reglas que pueden fallar»): sale de los hechos del repositorio, no de una
+  frase suya.
+- El índice de proyectos de `case-syx.html` (27, comprobado el 23/12/2026) se
+  escribe a mano. Al publicar un repositorio nuevo hecho con SYX: añadir la fila
+  en su versión y cambiar el recuento en esa versión, en el titular, en la portada y en la fecha
+  del pie. Los proyectos de ámbito personal quedan fuera a propósito.
+- Las cifras de SYX caducan con cada versión. Las del caso son de la 5.1.0,
+  contadas en el repositorio y no copiadas de su web, que en noviembre daba
+  1.127 tokens en una página y 1.129 en otra. Si se actualizan, se vuelven a
+  medir: `npm run check:contraste` y `tokens.json` en `C:\GIT\SYX`.
+- Hay **más de 40 repositorios públicos** (23/12/2026) y el portfolio enseña siete casos. Entre los
   que no aparecen hay piezas que sirven a registros que el sitio afirma y no
   demuestra: `syx--emotional-spain-map`, `syx--music-identity-engine`,
   `syx-main--languages`, `syx--monitora`, `syx-theming-demo-terra-and-velox`.

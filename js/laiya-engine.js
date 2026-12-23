@@ -130,7 +130,7 @@
     selfDirected: ['propio', 'propios', 'proyecto propio', 'proyectos propios', 'son propios', 'self directed', 'self-directed', 'personal project', 'personal projects', 'proyectos personales', 'side project', 'side projects', 'his own', 'own projects', 'are his own', 'sus propios'],
     // ¿Encargo o proyecto propio? Con un caso nombrado (o el de la página)
     // contesta qué es ese caso; es la regla de marca más sensible (BRAND §3).
-    ownership: ['encargo', 'por encargo', 'un encargo', 'cliente', 'client', 'client work', 'client project', 'for a client', 'commissioned', 'professional project', 'proyecto profesional', 'trabajo profesional', 'professional work', 'es suyo', 'is it his own', 'his own project', 'es un proyecto propio', 'proyecto propio o'],
+    ownership: ['encargo', 'por encargo', 'un encargo', 'cliente', 'client', 'client work', 'client project', 'for a client', 'commissioned', 'professional project', 'proyecto profesional', 'trabajo profesional', 'professional work', 'es suyo', 'is it his own', 'his own project', 'es un proyecto propio', 'proyecto propio o', 'es de prensa iberica'],
     here: ['esta pagina', 'este caso', 'this page', 'this case', 'aqui', 'here', 'de que va esto', 'what is this', 'is this', 'es esto', 'esto es'],
     thanks: ['gracias', 'thanks', 'thank you', 'genial', 'perfecto', 'great', 'perfect'],
     bye: ['adios', 'bye', 'hasta luego', 'goodbye', 'nos vemos', 'see you'],

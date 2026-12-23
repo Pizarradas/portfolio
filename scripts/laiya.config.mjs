@@ -27,8 +27,9 @@ export const CASE_ALIASES = {
   'case-42ds.html': ['42ds', '42 ds', 'design system', 'sistema de diseno', 'multimarca', 'multi brand', 'multi-brand', 'style dictionary'],
   'case-sport.html': ['sport cards', 'sport', 'tarjetas de sport', 'mobile cards', 'cards research', '16:9', '16 9'],
   'case-map.html': ['mapa', 'map', 'media map', 'leaflet', 'ign', 'mapa interactivo', 'interactive map'],
+  'case-syx.html': ['syx', 'syx design system'],
   'case-worldcup.html': ['mundial', 'world cup', 'worldcup', 'futbol', 'football', 'three.js', 'threejs'],
-  'case-atlas.html': ['atlas', 'syx', 'editorial system', 'sistema editorial'],
+  'case-atlas.html': ['atlas', 'atlas x syx', 'editorial system', 'sistema editorial'],
   'case-illustrations.html': ['ilustraciones', 'illustrations', 'ilustracion', 'illustration', 'dibujo', 'drawing', 'art direction', 'direccion de arte'],
 };
 

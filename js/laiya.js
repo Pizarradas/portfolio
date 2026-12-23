@@ -942,6 +942,7 @@
     'case-42ds.html': 'text:42', // el nombre del sistema
     'case-sport.html': 'bars', // las cuatro cifras de la investigación
     'case-map.html': 'spain', // la geometría real del IGN
+    'case-syx.html': 'text:SYX', // el nombre del sistema
     'case-worldcup.html': 'ball', // un balón: icosaedro truncado
     'case-atlas.html': 'globe', // un atlas
     'case-illustrations.html': 'pencil',

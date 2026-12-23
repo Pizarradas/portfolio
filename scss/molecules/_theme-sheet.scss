@@ -1,0 +1,35 @@
+@use "../abstracts/breakpoints" as *;
+
+// La misma pantalla en los siete temas de SYX: una grande y seis pequeñas.
+//
+// La usan el destacado de SYX en la home y su caso. Son capturas cuadradas, así
+// que la rejilla no necesita alturas: dos columnas en móvil y cinco desde
+// 768 px, con la primera ocupando dos por dos. La separación es la línea de
+// borde del sitio, la misma que une las cabeceras de `.mol-mastheads`.
+@layer syx.molecules {
+  .mol-theme-sheet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--semantic-border-width);
+    overflow: hidden;
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+    background: var(--semantic-color-border);
+  }
+
+  .mol-theme-sheet img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .mol-theme-sheet img:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  @include from($bp-md) {
+    .mol-theme-sheet {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}
