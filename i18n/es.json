@@ -345,7 +345,8 @@
     "Pigmento",
     "Castlevania",
     "Frame V",
-    "4 skills"
+    "4 skills",
+    "Lacre"
   ],
   "Ask LAIYA": "Pregunta a LAIYA",
   "Product Designer &amp; Front-End Engineer in Madrid. More than twenty years across agency, telecom, real estate and media. Now on 42DS at Prensa Ibérica.": "Product Designer &amp; Front-End Engineer en Madrid. Más de veinte años en agencia, telecomunicaciones, inmobiliario y medios. Ahora en 42DS, en Prensa Ibérica.",
@@ -1574,9 +1575,6 @@
   "May 2026": "may 2026",
   "projects built on it": "proyectos hechos con él",
   "Nine pieces to open first.": "Nueve piezas para abrir primero.",
-  "Art history prototype · SYX 5.0.0": "Prototipo de historia del arte · SYX 5.0.0",
-  "Seven breaks in painting. Each chapter simulates its technique while you read.": "Siete rupturas de la pintura. Cada capítulo simula su técnica mientras lees.",
-  "Open Pigmento in a new tab": "Abrir Pigmento en una pestaña nueva",
   "Unofficial homage · SYX 5.0.0": "Homenaje no oficial · SYX 5.0.0",
   "A tribute to the 1991 video game, with an original 3D castle and music.": "Un tributo al videojuego de 1991, con un castillo en 3D y una música originales.",
   "Open Castlevania in a new tab": "Abrir Castlevania en una pestaña nueva",
@@ -1597,5 +1595,8 @@
   "Feb 2026 · 1 project": "feb 2026 · 1 proyecto",
   "The repository does not say, and its code was not enough to tell.": "El repositorio no lo dice y su código no bastaba para saberlo.",
   "4 projects": "4 proyectos",
-  "Not built on SYX. They feed it or borrow its way of working.": "No están hechas con SYX. Lo alimentan o toman su forma de trabajar."
+  "Not built on SYX. They feed it or borrow its way of working.": "No están hechas con SYX. Lo alimentan o toman su forma de trabajar.",
+  "Typeface · SYX 5.1.0": "Tipografía · SYX 5.1.0",
+  "A typeface drawn in code by an AI agent under my direction. Try it, download it and read how it was made.": "Una tipografía dibujada por código por un agente de IA, bajo mi dirección. Se prueba, se descarga y se lee cómo se hizo.",
+  "Open Lacre in a new tab": "Abrir Lacre en una pestaña nueva"
 }

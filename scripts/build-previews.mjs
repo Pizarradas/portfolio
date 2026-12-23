@@ -173,15 +173,6 @@ try {
     if (preview.reduced) features.push({ name: 'prefers-reduced-motion', value: 'reduce' });
     if (features.length) await cdp.send('Emulation.setEmulatedMedia', { features }, sessionId);
 
-    // `flat`: no WebGL, for a page whose shaders block the load past the timeout.
-    if (preview.flat) {
-      await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
-        source: `const get = HTMLCanvasElement.prototype.getContext;
-          HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
-            return /webgl/.test(type) ? null : get.call(this, type, ...rest);
-          };`,
-      }, sessionId);
-    }
     const loaded = cdp.once('Page.loadEventFired', sessionId);
     await cdp.send('Page.navigate', { url: preview.local ? new URL(preview.local, pathToFileURL(ROOT + '/')).href : preview.url }, sessionId);
     await loaded;

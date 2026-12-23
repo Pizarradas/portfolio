@@ -164,7 +164,7 @@ export const PREVIEWS = [
   { file: 'syx-strata.webp', url: 'https://pizarradas.github.io/strata/web/index.html', scheme: 'light', settle: 9000 },
   { file: 'syx-helio.webp', url: 'https://pizarradas.github.io/helio/web/index.html', settle: 12000 },
   { file: 'syx-cast.webp', url: 'https://pizarradas.github.io/character-build-stylized/cast/index.html', scheme: 'light', settle: 12000 },
-  { file: 'syx-pigmento.webp', url: 'https://pizarradas.github.io/pigmento/dist-single/index.html', scheme: 'light', flat: true, settle: 6000 },
+  { file: 'syx-lacre.webp', url: 'https://pizarradas.github.io/type-lace/', scheme: 'light', settle: 8000 },
   // La portada es una pantalla «Push start»: `click` la pasa antes de la captura.
   { file: 'syx-castlevania.webp', url: 'https://pizarradas.github.io/syx--castlevania/', click: '[data-start]', settle: 9000 },
   { file: 'syx-frame-v.webp', url: 'https://pizarradas.github.io/Frame5/dist/index.html', scheme: 'light', settle: 9000 },
