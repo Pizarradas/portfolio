@@ -146,7 +146,10 @@ const serialise = tokens => tokens.map(t => t.value).join('');
 
 // A run is worth translating only if it carries letters. Arrows, bullets,
 // percentages, counters and pure punctuation are language-neutral and stay put.
-const isTranslatable = s => /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(s);
+// Una cifra suelta no se traduce, salvo que lleve separador de miles: «6,637»
+// se lee en español como seis coma seis. Pasa por el diccionario, así que si
+// falta su gemela, `check:i18n` avisa.
+const isTranslatable = s => /[A-Za-zÀ-ÖØ-öø-ÿ]|\d,\d{3}(?!\d)/.test(s);
 
 // Text nodes carry their own surrounding whitespace; the dictionary is keyed on
 // the trimmed sentence so reformatting the HTML never invalidates a key.
