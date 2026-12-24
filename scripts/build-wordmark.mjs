@@ -44,7 +44,6 @@ const check = process.argv.includes('--check');
 // set says "small team" and claims nothing as mine alone; the self-directed
 // cases are the only ones that say "built", "solo" or "on SYX".
 const HOME = [
-  'Hi',
   'Madrid',
   '20+ years',
   'Measure first',
@@ -54,7 +53,6 @@ const HOME = [
   'WCAG 2.1 AA',
   'Design + code',
   'Still shipping',
-  'Read the case',
   'Built in SCSS',
   'Journalism',
   'Cite sources',
@@ -64,9 +62,6 @@ const HOME = [
   'AI, governed',
   'SYX, solo',
   'SYX, open',
-  'SYX: 7 themes',
-  'SYX: 11 rules',
-  'SYX: 40 components',
   'AI, disclosed',
   'I still draw',
 ];
