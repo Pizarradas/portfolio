@@ -33,7 +33,17 @@ const check = process.argv.includes('--check');
 // The register is BRAND.md §3 — statement, no adjectives, no exclamation. Most
 // of these are claims the site makes elsewhere and can back: the SCSS contract
 // really is at zero !important, the accessibility one really is AA.
-const MESSAGES = [
+//
+// The home gets the mixed set below. Every case page gets its own set in CASES,
+// about that project only, and wordmark.js draws three at random from whichever
+// set the page carries. Each case message is a figure or a decision the case
+// itself states, counted the way the case counts it. A page missing from CASES
+// falls back to the home set.
+//
+// Attribution matters more here than anywhere: 42DS is a team's system, so its
+// set says "small team" and claims nothing as mine alone; the self-directed
+// cases are the only ones that say "built", "solo" or "on SYX".
+const HOME = [
   'Hi',
   'Madrid',
   '20+ years',
@@ -61,10 +71,28 @@ const MESSAGES = [
   'I still draw',
 ];
 
-const island = `<script type="application/json" id="wordmark-messages">${JSON.stringify(MESSAGES).replace(
-  /</g,
-  '\\u003c',
-)}</script>`;
+const CASES = {
+  // Component families 134 · AI modes 13 · 97% shared SCSS · four contributors.
+  'case-42ds.html': ['One core', '97% shared', 'Figma → tokens', 'WCAG 2.1 AA', '13 AI modes', 'Small team'],
+  // 279 production cards, three criteria, 16:9 adopted.
+  'case-sport.html': ['279 cards', 'Measure first', '3 criteria', '16:9 adopted', 'Opinion → data'],
+  // 83 locations, 17 mastheads, Sheets → CSV on Leaflet + IGN, no paid platform.
+  'case-map.html': ['83 locations', '17 mastheads', 'Sheets → map', 'Leaflet + IGN', 'No paid maps', 'Works on phones'],
+  // 40 components, seven themes, eleven rules, 1,129 tokens, 179 co-signed commits.
+  'case-syx.html': ['40 components', '7 themes', '11 rules', '1,129 tokens', 'Open source', 'AI, disclosed'],
+  // 11 specifications, 28 acceptance criteria, 8 screens.
+  'case-worldcup.html': ['11 specs', '28 criteria', '8 screens', 'Specs first', 'Built on SYX'],
+  // Two registers, 32 semantic tokens, six rule domains, a 340-file mind-system.
+  'case-atlas.html': ['2 registers', '32 tokens', '6 domains', '340 files', 'Context > prompts'],
+  // 17 original SVG assets, four rules of visual grammar, reviewed one by one.
+  'case-illustrations.html': ['17 assets', 'Original SVG', '4 visual rules', 'One by one', 'I still draw'],
+};
+
+const islandFor = page =>
+  `<script type="application/json" id="wordmark-messages">${JSON.stringify(CASES[page] ?? HOME).replace(
+    /</g,
+    '\\u003c',
+  )}</script>`;
 
 let stale = 0;
 for (const page of PAGE_FILES) {
@@ -75,7 +103,7 @@ for (const page of PAGE_FILES) {
   const b = html.indexOf(END);
   if (a === -1 || b === -1) throw new Error(`build-wordmark: markers not found in ${page}`);
 
-  const next = html.slice(0, a + START.length) + island + html.slice(b);
+  const next = html.slice(0, a + START.length) + islandFor(page) + html.slice(b);
   if (next === html) {
     console.log(`build-wordmark: ${page} up to date`);
     continue;

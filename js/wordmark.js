@@ -1,6 +1,7 @@
 // The wordmark types.
 //
-// "JLP." backspaces itself, types a short message, clears it and comes back.
+// "JLP." backspaces itself, types three short messages one after another,
+// clears the last one and comes back — then stays.
 // The dot never moves out of the markup: it is a sibling span that this script
 // never touches, so whatever the letters are doing, the signature is there.
 //
@@ -54,11 +55,11 @@
   // every await is what keeps a cancelled run from writing to the DOM.
   let run = 0;
 
-  // Los cinco números del efecto, juntos a propósito.
+  // Los cuatro números del efecto, juntos a propósito.
   //
   // Calibrados hacia lo pausado: esto vive en una cabecera fija, en la periferia
   // de la vista, y a ritmo rápido se percibe como un parpadeo molesto al borde
-  // del ojo en vez de como alguien escribiendo. Un ciclo completo dura ~19 s.
+  // del ojo en vez de como alguien escribiendo. La pasada, con sus tres mensajes, dura ~25 s.
   //
   // El borrado va a la mitad que el tecleo porque así es como se escribe: una
   // persona teclea pensando y borra de un tirón.
@@ -66,7 +67,6 @@
     type: [88, 48], // ms por carácter al escribir  [base, dispersión]
     erase: [46, 26], // ms por carácter al borrar
     hold: [3000, 800], // el mensaje, quieto y legible
-    rest: [9000, 5000], // de vuelta a ser wordmark antes del siguiente
     first: [4500, 2000], // margen para que la página se asiente
   };
 
@@ -109,34 +109,37 @@
     return message;
   };
 
-  // Una pasada por carga, no un bucle.
+  // Una pasada por carga, no un bucle: tres mensajes seguidos y vuelta a «JLP»,
+  // donde se queda.
   //
   // Auditado el 05/09/2026: en bucle, el wordmark seguía cambiando mientras se
   // leía, y quien entraba en mitad de un borrado veía «_.» o «J_.» en la
-  // esquina, que sin contexto parece un fallo de render. Con un mensaje por
-  // carga el gesto se ve —cada página trae el suyo— y luego la cabecera se
-  // queda quieta, que es lo que una cabecera fija tiene que hacer.
-  const CYCLES = 1;
+  // esquina, que sin contexto parece un fallo de render. Por eso tiene fin.
+  //
+  // 24/12/2026: de uno a tres mensajes por carga. Los tres van encadenados
+  // —el siguiente se escribe sobre el borrado del anterior— en vez de volver a
+  // «JLP» entre medias: así es una frase de tres golpes y no tres arranques, y
+  // la pasada entera dura unos 25 s en vez de casi un minuto. Salen del mazo
+  // barajado, así que en una carga nunca se repiten y cada carga trae otros.
+  // El mazo es el de la página: la home lleva el juego mixto y cada caso el
+  // suyo, sobre ese proyecto (los escribe scripts/build-wordmark.mjs).
+  const CYCLES = 3;
 
   const loop = async token => {
     await wait(jitter(...PACE.first));
-    let cycles = 0;
-    while (token === run && cycles < CYCLES) {
-      cycles++;
-      if (!(await erase(BRAND, token))) return;
-      await wait(jitter(220, 160)); // el titubeo antes de empezar a escribir
+    if (!(await erase(BRAND, token))) return;
+    await wait(jitter(220, 160)); // el titubeo antes de empezar a escribir
 
+    for (let cycle = 1; cycle <= CYCLES; cycle++) {
       const message = nextMessage();
       if (!(await type(message, token))) return;
       await wait(jitter(...PACE.hold));
 
       if (!(await erase(message, token))) return;
       await wait(jitter(240, 180));
-
-      if (!(await type(BRAND, token))) return;
-      if (cycles >= CYCLES) break;
-      await wait(jitter(...PACE.rest));
     }
+
+    if (!(await type(BRAND, token))) return;
     // De vuelta a ser wordmark: el cursor se retira con el efecto, no se queda
     // parpadeando junto a una firma que ya no escribe.
     if (token === run) el.classList.remove('is-typing');
