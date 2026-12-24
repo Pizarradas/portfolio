@@ -46,6 +46,18 @@ const MESSAGES = [
   'Still shipping',
   'Read the case',
   'Built in SCSS',
+  'Journalism',
+  'Cite sources',
+  'Multi-brand',
+  '97% shared',
+  'In production',
+  'AI, governed',
+  'SYX, solo',
+  'SYX, open',
+  'SYX: 7 themes',
+  'SYX: 11 rules',
+  'AI, disclosed',
+  'I still draw',
 ];
 
 const island = `<script type="application/json" id="wordmark-messages">${JSON.stringify(MESSAGES).replace(
