@@ -56,6 +56,7 @@ const MESSAGES = [
   'SYX, open',
   'SYX: 7 themes',
   'SYX: 11 rules',
+  'SYX: 40 components',
   'AI, disclosed',
   'I still draw',
 ];
