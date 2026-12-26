@@ -250,9 +250,9 @@ ${exits(t('Article navigation', 'Navegación del artículo'), [
 /* ------------------------------------------------------------------ índice */
 
 export const SECTION = {
-  title: t('Short notes on design and how it gets built', 'Notas breves sobre diseño y cómo se construye'),
-  search: t('Writing on product design and front-end', 'Notas sobre diseño de producto y front-end'),
-  description: t('Short notes by José Luis Pizarro on product design, design systems, front-end and AI. One idea each, with its evidence and something to try.', 'Notas breves de José Luis Pizarro sobre diseño de producto, sistemas de diseño, front-end e IA. Una idea en cada una, con su prueba.'),
+  title: t('Short notes on design, AI and how things get made', 'Notas breves sobre diseño, IA y cómo se hacen las cosas'),
+  search: t('Notes on design, AI and process', 'Notas sobre diseño, IA y procesos'),
+  description: t('Short notes by José Luis Pizarro on design, AI, process and how things get made. One idea each, with its evidence and something to try.', 'Notas breves de José Luis Pizarro sobre diseño, IA, procesos y cómo se hacen las cosas. Una idea en cada una, con su prueba y algo para probar.'),
   lede: t('One idea in each, with the evidence next to it and something you can try with your team.', 'Una idea en cada una, con la prueba al lado y algo que puedes probar con tu equipo.'),
 };
 
