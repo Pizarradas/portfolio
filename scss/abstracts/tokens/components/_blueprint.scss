@@ -1,0 +1,35 @@
+@layer syx.tokens {
+  // PLANO — los gráficos de «Writing», con la identidad de SYX.
+  //
+  // Se declaran en la pieza y no en `:root` a propósito: leen roles que
+  // `.syx-on-night` cambia en ese mismo elemento, y en `:root` ya vendrían
+  // resueltos con los del papel claro.
+  .mol-blueprint {
+    --component-blueprint-paper: var(--semantic-color-primary-soft);
+    --component-blueprint-line: var(--semantic-color-primary);
+    --component-blueprint-outline: var(--semantic-color-text);
+    --component-blueprint-grid: color-mix(in srgb, var(--component-blueprint-line) 9%, transparent);
+    --component-blueprint-lane: color-mix(in srgb, var(--component-blueprint-line) 6%, transparent);
+    --component-blueprint-piece: var(--semantic-color-surface);
+    --component-blueprint-panel: color-mix(in srgb, var(--component-blueprint-line) 9%, var(--component-blueprint-piece));
+    --component-blueprint-note: color-mix(in srgb, var(--component-blueprint-line) 16%, var(--component-blueprint-paper));
+    --component-blueprint-shadow: color-mix(in srgb, var(--component-blueprint-line) 45%, var(--component-blueprint-paper));
+    --component-blueprint-ok: var(--semantic-color-verified);
+    --component-blueprint-ok-shadow: color-mix(in srgb, var(--semantic-color-verified) 50%, var(--semantic-color-surface-night));
+    --component-blueprint-on-ok: var(--semantic-color-surface-night);
+    // Blanco en los dos papeles: el azul de la conclusión es el mismo.
+    --component-blueprint-on-key: var(--primitive-color-white);
+  }
+
+  // La variante noche: para un momento suelto, no para los cinco gráficos de un
+  // artículo. El azul de marca no se separa del navy (2,8:1); la línea es su luz.
+  .mol-blueprint.syx-on-night {
+    --component-blueprint-paper: var(--semantic-color-surface-night);
+    --component-blueprint-line: var(--semantic-color-brand-glow);
+    --component-blueprint-grid: color-mix(in srgb, var(--component-blueprint-line) 14%, transparent);
+    --component-blueprint-lane: var(--semantic-color-surface-alt);
+    --component-blueprint-piece: color-mix(in srgb, var(--component-blueprint-line) 16%, var(--component-blueprint-paper));
+    --component-blueprint-note: color-mix(in srgb, var(--component-blueprint-line) 38%, var(--component-blueprint-paper));
+    --component-blueprint-shadow: color-mix(in srgb, var(--component-blueprint-line) 60%, var(--component-blueprint-paper));
+  }
+}

@@ -295,7 +295,9 @@ function headBlock(html, page, lang) {
   const title = titleOf(html).replace(/"/g, '&quot;');
   const description = descriptionOf(html);
   const headline = plain(headlineOf(html)) || plain(title);
-  const image = `${BASE}/${ogImage(page)}`;
+  // Al compartir manda el titular; el <title> está escrito para el buscador.
+  const shared = meta.writing ? headline.replace(/&/g, '&amp;').replace(/"/g, '&quot;') : title;
+  const image = `${BASE}/${ogImage(page, lang)}`;
   const cardAlt = ui.cardAlt(headline).replace(/"/g, '&quot;');
 
   const lines = [
@@ -319,7 +321,7 @@ function headBlock(html, page, lang) {
     `<meta content="${SITE.siteName[lang]}" property="og:site_name"/>`,
     `<meta content="${meta.ogType}" property="og:type"/>`,
     `<meta content="${url}" property="og:url"/>`,
-    `<meta content="${title}" property="og:title"/>`,
+    `<meta content="${shared}" property="og:title"/>`,
     `<meta content="${description}" property="og:description"/>`,
     `<meta content="${image}" property="og:image"/>`,
     `<meta content="image/png" property="og:image:type"/>`,
@@ -339,6 +341,9 @@ function headBlock(html, page, lang) {
 
   if (meta.published) {
     lines.push(`<meta content="${meta.published}" property="article:published_time"/>`);
+    lines.push(`<meta content="${meta.modified}" property="article:modified_time"/>`);
+    lines.push(`<meta content="${pageUrl('index.html', lang)}" property="article:author"/>`);
+    lines.push(`<meta content="${meta.section[lang]}" property="article:section"/>`);
   }
 
   lines.push(
@@ -347,7 +352,7 @@ function headBlock(html, page, lang) {
     // the twitter:* pair, and summary_large_image has to be declared explicitly
     // or the card renders as a thumbnail.
     `<meta content="summary_large_image" name="twitter:card"/>`,
-    `<meta content="${title}" name="twitter:title"/>`,
+    `<meta content="${shared}" name="twitter:title"/>`,
     `<meta content="${description}" name="twitter:description"/>`,
     `<meta content="${image}" name="twitter:image"/>`,
     `<meta content="${cardAlt}" name="twitter:image:alt"/>`,
@@ -435,7 +440,8 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
     inLanguage,
     isPartOf: { '@id': website },
     primaryImageOfPage: picture,
-    about: { '@id': person },
+    // Los casos y la home tratan de la persona; una nota trata de su tema.
+    ...(!meta.writing && { about: { '@id': person } }),
   };
 
   if (meta.schema === 'ProfilePage') {
@@ -456,9 +462,20 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
       image: picture,
       author: { '@id': person },
       creator: { '@id': person },
-      isPartOf: { '@id': website },
+      isPartOf: { '@id': meta.schema === 'BlogPosting' ? `${pageUrl('writing.html', lang)}#work` : website },
+      ...(meta.writing && { publisher: { '@id': person }, mainEntityOfPage: { '@id': `${url}#webpage` } }),
+      ...(meta.schema === 'Blog' && {
+        blogPost: [...PAGE_BY_FILE.values()].filter(p => p.schema === 'BlogPosting' && !p.draft).map(p => ({
+          '@type': 'BlogPosting',
+          '@id': `${pageUrl(p.file, lang)}#work`,
+          headline: p.crumb[lang],
+          url: pageUrl(p.file, lang),
+          datePublished: p.published,
+          author: { '@id': person },
+        })),
+      }),
       ...(meta.section && { articleSection: meta.section[lang] }),
-      ...(meta.published && { datePublished: meta.published }),
+      ...(meta.published && { datePublished: meta.published, dateModified: meta.modified }),
       ...(meta.code && {
         about: {
           '@type': 'SoftwareSourceCode',
@@ -474,10 +491,10 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
       '@id': `${url}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: PAGE_BY_FILE.get('index.html').crumb[lang], item: home },
-        ...(meta.schema === 'Article' && PAGE_BY_FILE.has('writing.html')
+        ...(meta.schema === 'BlogPosting' && PAGE_BY_FILE.has('writing.html')
           ? [{ '@type': 'ListItem', position: 2, name: PAGE_BY_FILE.get('writing.html').crumb[lang], item: pageUrl('writing.html', lang) }]
           : []),
-        { '@type': 'ListItem', position: meta.schema === 'Article' && PAGE_BY_FILE.has('writing.html') ? 3 : 2, name: meta.crumb[lang], item: url },
+        { '@type': 'ListItem', position: meta.schema === 'BlogPosting' && PAGE_BY_FILE.has('writing.html') ? 3 : 2, name: meta.crumb[lang], item: url },
       ],
     });
   }

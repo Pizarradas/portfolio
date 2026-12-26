@@ -1,0 +1,61 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// El plano: el papel sobre el que se dibujan los gráficos de un artículo.
+//
+// Es la identidad de SYX («Blueprint»): papel claro, cuadrícula azul, escuadras en
+// las esquinas, contorno navy y sombra dura. El verde viene con ella y solo vive aquí dentro
+// (BRAND.md §4, «Los planos de SYX»). Dice una cosa: existe, pasa o tiene vía
+// libre. El azul es lo demás, y el discontinuo, lo que falta.
+//
+// Con `.syx-on-night` en el marcado es la variante noche. La cuadrícula va en un
+// pseudo-elemento porque esa utilidad gana a cualquier `background` de esta capa.
+@layer syx.molecules {
+  .mol-blueprint {
+    @include relative();
+
+    isolation: isolate;
+    background: var(--component-blueprint-paper);
+    padding: var(--semantic-space-component-xl) var(--semantic-space-component-md);
+    // El color es el dato: se conserva al imprimir y con colores forzados.
+    forced-color-adjust: none;
+    print-color-adjust: exact;
+  }
+
+  @include from($bp-md) {
+    .mol-blueprint:not(.mol-board) {
+      padding-inline: var(--semantic-space-component-lg);
+    }
+  }
+
+  .mol-blueprint::before,
+  .mol-blueprint::after {
+    @include absolute(0, 0, 0, 0);
+
+    z-index: -1;
+    content: "";
+    pointer-events: none;
+  }
+
+  .mol-blueprint::before {
+    background-image:
+      linear-gradient(var(--component-blueprint-grid) var(--semantic-border-width), transparent 0),
+      linear-gradient(90deg, var(--component-blueprint-grid) var(--semantic-border-width), transparent 0);
+    background-size: var(--semantic-space-component-lg) var(--semantic-space-component-lg);
+  }
+
+  // Las cuatro escuadras son un solo borde, visto por cuatro ventanas.
+  .mol-blueprint::after {
+    --corner: var(--semantic-space-component-md) var(--semantic-space-component-md) no-repeat;
+
+    margin: var(--semantic-space-component-2xs);
+    border: var(--semantic-border-width) solid var(--component-blueprint-line);
+    mask:
+      linear-gradient(currentColor 0 0) 0 0 / var(--corner),
+      linear-gradient(currentColor 0 0) 100% 0 / var(--corner),
+      linear-gradient(currentColor 0 0) 0 100% / var(--corner),
+      linear-gradient(currentColor 0 0) 100% 100% / var(--corner);
+    mask-clip: border-box;
+    mask-origin: border-box;
+  }
+}

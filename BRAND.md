@@ -183,6 +183,14 @@ son del retrato («LAIYA contesta por mí. Yo vigilo.») y LAIYA se limita a
 señalar, medir y citar. Cuando ocupa el centro, la página de detrás pierde
 foco y color: el único azul a la vista es el suyo.
 
+**Los planos de SYX son la otra excepción (26/12/2026).** Los gráficos de «Writing»
+cuentan cosas de SYX y llevan su identidad, el tema «Blueprint»: papel azul muy
+claro con cuadrícula y escuadras, contorno navy, sombra dura de 4 px y el verde
+`#3BC9A7`. El papel navy es una variante para un gráfico suelto, nunca para todos. El verde quiere
+decir *existe, pasa o tiene vía libre*, y nada más; el azul sigue siendo el de marca,
+que los dos comparten. Solo existe dentro de `.mol-blueprint`: sobre papel
+claro da 2,1:1, así que siempre es relleno, con contorno y texto navy.
+
 **El azul es superficie dos veces por página y acento el resto.** La portada y
 el cierre van a sangre en azul de marca con tinta blanca (`.syx-on-brand`);
 entre medias, la página es blanca y el azul vuelve a ser acento: un índice, un

@@ -256,8 +256,13 @@ function icoFromPng(png, size) {
 
 /* ----------------------------------------------------------------- pipeline */
 
+// Una tarjeta por página, y otra en español para las de «Writing».
+const CARDS = PAGES.flatMap(page => (page.writing ? ['en', 'es'] : ['en']).map(lang => ({ page, lang })));
+// `node scripts/build-og.mjs writing` hace solo las que empiezan así, sin iconos.
+const only = process.argv.slice(2).find(a => !a.startsWith('--'));
+
 const expected = [
-  ...PAGES.map(p => ogImage(p.file)),
+  ...CARDS.map(c => ogImage(c.page.file, c.lang)),
   'assets/favicon.svg',
   'assets/favicon.ico',
   'assets/apple-touch-icon.png',
@@ -279,27 +284,29 @@ console.log(`build-og: using ${chrome}`);
 
 rmSync(TMP, { recursive: true, force: true });
 mkdirSync(TMP, { recursive: true });
-mkdirSync(join(ROOT, 'assets', 'og'), { recursive: true });
+mkdirSync(join(ROOT, 'assets', 'og', 'es'), { recursive: true });
 
 try {
-  for (const page of iconsOnly ? [] : PAGES) {
-    const html = readFileSync(join(ROOT, page.file), 'utf8');
+  for (const { page, lang } of iconsOnly ? [] : CARDS.filter(c => !only || c.page.file.startsWith(only))) {
+    const html = readFileSync(join(ROOT, lang === 'es' ? 'es' : '', page.file), 'utf8');
     const headline = plain(headlineOf(html));
     const kicker = plain(kickerOf(html));
     if (!headline) throw new Error(`build-og: ${page.file} has no <h1> to put on its card`);
 
-    const tmpHtml = join(TMP, `${page.file}`);
+    const tmpHtml = join(TMP, `${lang}-${page.file}`);
     writeFileSync(tmpHtml, cardHtml({ kicker, headline }), 'utf8');
 
-    const out = join(ROOT, ogImage(page.file));
+    const out = join(ROOT, ogImage(page.file, lang));
     shoot(chrome, tmpHtml, out, OG_IMAGE_SIZE);
-    console.log(`build-og: ${ogImage(page.file)}  ${headline.slice(0, 60)}`);
+    console.log(`build-og: ${ogImage(page.file, lang)}  ${headline.slice(0, 60)}`);
   }
 
-  writeFileSync(join(ROOT, 'assets', 'favicon.svg'), FAVICON_SVG, 'utf8');
-  console.log('build-og: assets/favicon.svg');
+  if (!only) {
+    writeFileSync(join(ROOT, 'assets', 'favicon.svg'), FAVICON_SVG, 'utf8');
+    console.log('build-og: assets/favicon.svg');
+  }
 
-  for (const [size, name, svg] of [
+  for (const [size, name, svg] of only ? [] : [
     [32, 'favicon-32.png', FAVICON_SVG],
     [180, 'apple-touch-icon.png', TOUCH_ICON_SVG],
   ]) {

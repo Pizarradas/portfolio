@@ -227,7 +227,7 @@
   // quedaban dos líneas paralelas a 16px con nada entre ellas. BRAND.md §4,
   // regla 3 de los separadores.
   .mol-case-figure
-    > :is(.mol-dot-universe, .mol-ill-sheet, .mol-foundation-map, .mol-code-block, .mol-board)
+    > :is(.mol-dot-universe, .mol-ill-sheet, .mol-foundation-map, .mol-code-block, .mol-board, .mol-blueprint)
     + figcaption {
     border-top: 0;
   }

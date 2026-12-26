@@ -21,8 +21,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ARTICLES, PUBLISHED } from './writing/index.mjs';
-import { drawBoard } from './writing/board.mjs';
+import { drawBoard, glyph } from './writing/board.mjs';
 import { t } from './writing/t.mjs';
+import { SAMPLES } from './writing/samples.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -70,19 +71,37 @@ const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g,
 
 // El juego de gráficos. Una idea que pida otro se añade aquí, no en la página.
 const FIGURES = {
-  // Un círculo vacío por cosa contada.
+  // Un círculo vacío por cosa contada. La capa rellena y la línea solo se ven
+  // mientras js/writing-figures.js pasa la comprobación.
   dots: (f, id) => {
     const w = f.columns * 10, h = f.rows * 10;
-    return `<svg aria-label="${attr(f.alt)}" class="mol-ghost-dots" role="img" viewBox="0 0 ${w} ${h}"><defs><pattern height="10" id="dots-${id}" patternUnits="userSpaceOnUse" width="10"><circle cx="5" cy="5" r="3.2"></circle></pattern></defs><rect fill="url(#dots-${id})" height="${h}" width="${w}"></rect></svg>`;
+    return `<svg aria-label="${attr(f.alt)}" class="mol-ghost-dots" role="img" viewBox="0 0 ${w} ${h}"><defs><pattern height="10" id="dots-${id}" patternUnits="userSpaceOnUse" width="10"><circle cx="5" cy="5" r="3.2"></circle></pattern><pattern height="10" id="dots-${id}-full" patternUnits="userSpaceOnUse" width="10"><circle class="is-full" cx="5" cy="5" r="3.2"></circle></pattern></defs><rect fill="url(#dots-${id})" height="${h}" width="${w}"></rect><rect class="mol-ghost-dots__full" fill="url(#dots-${id}-full)" height="${h}" width="${w}"></rect><path class="mol-ghost-dots__scan" d="M0 0V${h}"></path></svg>`;
   },
   // Cuadrados agrupados: [rótulo, 'on off ghost', cifra?]. `shape` elige el reparto.
   cells: f => {
-    const SHAPES = { modes: '', rules: ' mol-tally--rules', versions: ' mol-tally--versions' };
+    const SHAPES = { modes: '', versions: ' mol-tally--versions' };
     if (!(f.shape in SHAPES)) throw new Error(`build-writing: no existe el reparto «${f.shape}»`);
     const mark = m => `<i${{ on: ' class="is-on"', ghost: ' class="is-ghost"', off: '' }[m] ?? ''}></i>`;
     const items = f.items.map(([label, marks, note]) =>
       `<li><span aria-hidden="true" class="mol-tally__cells">${marks.split(' ').map(mark).join('')}</span><b>${say(label)}</b>${note ? `<span>${say(note)}</span>` : ''}</li>`);
     return `<ul class="mol-tally${SHAPES[f.shape]}">\n${items.join('\n')}\n</ul>`;
+  },
+  // Lo que dura cada cosa, mes a mes: [rótulo, [tono, primer mes, último mes]…].
+  // Los meses van de 1 a 12. `on` relleno, `ghost` discontinuo.
+  lanes: f => {
+    const [from, to] = f.months;
+    const months = 'JFMAMJJASOND'.slice(from - 1, to);
+    const bar = ([tone, a, b]) => {
+      if (!['on', 'ghost'].includes(tone) || a < from || b > to || a > b) throw new Error(`build-writing: tramo imposible, ${tone} ${a}–${b}`);
+      return `<i class="is-${tone}" style="grid-column:${a - from + 1}/${b - from + 2}"></i>`;
+    };
+    const rows = f.rows.map(([label, ...bars]) => `<li><b>${say(label)}</b><span aria-hidden="true" class="mol-lanes__track">${bars.map(bar).join('')}</span></li>`);
+    return `<div class="mol-lanes" style="--lanes-months:${months.length}">
+<p aria-hidden="true" class="mol-lanes__scale">${[...months].map(m => `<span>${say(m)}</span>`).join('')}</p>
+<ul>
+${rows.join('\n')}
+</ul>
+</div>`;
   },
   // Código. No se traduce.
   code: f => `<pre aria-label="${attr(f.alt)}" class="mol-code-block" role="region" tabindex="0"><code>${f.lines.map(escape).join('\n')}</code></pre>`,
@@ -91,10 +110,15 @@ const FIGURES = {
     say(t('Read as text', 'Leer como texto'));
     const plain = {
       id: f.id,
-      name: say(f.name),
+      name: f.name && say(f.name),
+      layout: f.layout,
+      paper: f.paper,
+      bare: f.bare,
+      direction: f.direction,
+      axes: f.axes && { x: f.axes.x.map(say), y: f.axes.y.map(say) },
       frames: f.frames?.map(x => ({ ...x, name: say(x.name) })),
       nodes: f.nodes.map(n => ({ ...n, text: say(n.text) })),
-      edges: f.edges.map(([a, b, label, tone]) => [a, b, label && say(label), tone]),
+      edges: f.edges?.map(([a, b, label, how]) => [a, b, label && say(label), how]),
     };
     return drawBoard(plain, Object.fromEntries([...known, ...dict]));
   },
@@ -130,10 +154,10 @@ const TITLED = /<meta content="[^"]*" name="description"\/>\s*<title>[^<]*<\/tit
 const emptied = (html, name) => html.replace(new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*?(<!-- ${name}:end -->)`), '$1$2');
 const FILLED = ['i18n:head', 'i18n:switch', 'wordmark'];
 
-function pageOf({ file, title, description, main, current }) {
+function pageOf({ file, title, search = title, description, main, current, js: own = [] }) {
   let head = shell.slice(0, shell.indexOf('<main id="main">'));
   if (!TITLED.test(head)) throw new Error(`build-writing: no encuentro la descripción y el título en ${SHELL}`);
-  const headline = say(t(`${title.en} · José Luis Pizarro`, `${title.es} · José Luis Pizarro`));
+  const headline = say(t(`${search.en} · José Luis Pizarro`, `${search.es} · José Luis Pizarro`));
   head = head.replace(TITLED, () => `<meta content="${attr(description)}" name="description"/><title>${headline}</title>`);
   for (const name of FILLED) head = emptied(head, name);
   head = head.replace(`<a href="${INDEX}">`, `<a aria-current="${current}" href="${INDEX}">`);
@@ -141,6 +165,8 @@ function pageOf({ file, title, description, main, current }) {
   let foot = shell.slice(shell.indexOf('</main>'));
   // Lo que solo hace falta en un caso: el índice, la entrada por scroll y LAIYA.
   for (const js of ['reveal', 'case-toc', 'laiya']) foot = foot.replace(new RegExp(`<script[^>]* src="js/${js}\\.js"></script>|<script src="js/${js}\\.js"></script>`), '');
+
+  for (const js of own) foot = foot.replace('</body>', `<script defer="" src="js/${js}.js"></script></body>`);
 
   let html = `${head}<main id="main">${main}${foot}`;
   // La cabecera viene prestada de un caso. Si allí cambia de forma y aquí se
@@ -160,7 +186,7 @@ function pageOf({ file, title, description, main, current }) {
   return html;
 }
 
-const opener = ({ eyebrow, title, lede, meta }) => `<header class="org-case-opener">
+const opener = ({ eyebrow, title, lede, meta, variant = '' }) => `<header class="org-case-opener${variant}">
 <div class="org-case-opener__band syx-on-brand syx-span-survey">
 <div class="org-case-opener__copy">
 <p class="atom-eyebrow">${eyebrow}</p>
@@ -177,6 +203,10 @@ const CONTACT = q => ['mailto:profesional.pizarro@gmail.com', q, t('Get in touch
 
 /* ---------------------------------------------------------------- artículo */
 
+// El gráfico va de lado a lado, salvo el código y los tableros que caben en siete
+// columnas: estirarlos solo les pondría papel vacío alrededor.
+const beside = figure => /mol-code|<pre/.test(figure) || (figure.includes('mol-board ') && !figure.includes('mol-board--wide')) ? ' mol-pill--beside' : '';
+
 async function articlePage(a) {
   if (a.pills.length !== 5) throw new Error(`build-writing: ${a.slug} tiene ${a.pills.length} píldoras y son 5`);
   const pills = [];
@@ -184,59 +214,90 @@ async function articlePage(a) {
     if (p.lines.length !== 3) throw new Error(`build-writing: ${a.slug}/${p.id} tiene ${p.lines.length} líneas y son 3`);
     const draw = FIGURES[p.figure.type];
     if (!draw) throw new Error(`build-writing: ${a.slug}/${p.id} pide un gráfico que no existe: ${p.figure.type}`);
-    pills.push(`<section aria-labelledby="${p.id}-title" class="mol-pill">
+    // Todos los gráficos van sobre el mismo papel. El tablero trae el suyo y el
+    // código no es un dibujo.
+    const drawing = await draw(p.figure, p.id);
+    const figure = ['board', 'code'].includes(p.figure.type) ? drawing : `<div class="mol-blueprint${p.figure.paper === 'night' ? ' syx-on-night' : ''}">${drawing}</div>`;
+    const wide = beside(figure);
+    pills.push(`<section aria-labelledby="${p.id}-title" class="mol-pill${wide}">
 <p class="atom-eyebrow">${say(t(`${number(i)} · ${p.kicker.en}`, `${number(i)} · ${p.kicker.es}`))}</p>
-<h2 id="${p.id}-title">${p.lines.map(l => `<span>${say(l)}</span>`).join('')}</h2>
-<figure class="mol-case-figure">${await draw(p.figure, p.id)}<figcaption>${say(p.caption)}</figcaption></figure>
+<h2 id="${p.id}-title">${p.lines.map(l => `<span>${say(l)}</span>`).join(' ')}</h2>
+<figure class="mol-case-figure">${figure}<figcaption>${say(p.caption)}</figcaption></figure>
+<div class="mol-pill__read">
 <p>${say(p.text)}</p>
-${p.tryIt ? `<p class="mol-pill__try"><strong>${say(t('Try it', 'Pruébalo'))}</strong> ${say(p.tryIt)}</p>\n` : ''}</section>`);
+${p.tryIt ? `<p class="mol-pill__try"><strong>${say(t('Try it', 'Pruébalo'))}</strong> ${say(p.tryIt)}</p>\n` : ''}</div>
+</section>`);
   }
   const main = `<article class="org-case org-article">${opener({
     eyebrow: say(t(`Writing · ${a.topic.en}`, `Notas · ${a.topic.es}`)),
     title: a.title,
     lede: a.lede,
-    meta: minutesOf(a),
+    // Quién y cuándo, a la vista y con enlace: es lo primero que se mira para fiarse.
+    meta: `<a href="/#about" rel="author">${say('José Luis Pizarro')}</a>${dateOf(a)}<span>${minutesOf(a)}</span>`,
   })}
 <div class="org-article__body syx-span-survey">
 ${pills.join('\n')}
 <blockquote>${say(a.closing)}</blockquote>
-${a.credit ? `<p class="org-article__meta">${say(a.credit)}</p>\n` : ''}<p class="org-article__meta">${dateOf(a)}</p>
-</div>
+${a.credit ? `<p class="org-article__credit">${say(a.credit)}</p>\n` : ''}</div>
 ${exits(t('Article navigation', 'Navegación del artículo'), [
     [INDEX, t('Back', 'Volver'), t('All writing', 'Todas las notas')],
     [a.related.file, t('Related case study', 'Caso relacionado'), `${a.related.name} →`],
     CONTACT(t('Questions about this article?', '¿Preguntas sobre este artículo?')),
   ])}</article>`;
-  return pageOf({ file: a.file, title: a.title, description: a.description, main, current: 'true' });
+  return pageOf({ file: a.file, title: a.title, search: a.search, description: a.description, main, current: 'true', js: ['writing-figures'] });
 }
 
 /* ------------------------------------------------------------------ índice */
 
 export const SECTION = {
-  title: t('Short notes on design systems and AI', 'Notas breves sobre sistemas de diseño e IA'),
-  description: t('Short notes by José Luis Pizarro on design systems and AI. One idea each, with its evidence and something to try.', 'Notas breves de José Luis Pizarro sobre sistemas de diseño e IA. Una idea en cada una, con su prueba y algo que puedes probar.'),
+  title: t('Short notes on design and how it gets built', 'Notas breves sobre diseño y cómo se construye'),
+  search: t('Writing on product design and front-end', 'Notas sobre diseño de producto y front-end'),
+  description: t('Short notes by José Luis Pizarro on product design, design systems, front-end and AI. One idea each, with its evidence and something to try.', 'Notas breves de José Luis Pizarro sobre diseño de producto, sistemas de diseño, front-end e IA. Una idea en cada una, con su prueba.'),
   lede: t('One idea in each, with the evidence next to it and something you can try with your team.', 'Una idea en cada una, con la prueba al lado y algo que puedes probar con tu equipo.'),
 };
 
-function indexPage() {
-  const entries = PUBLISHED.map(a => `<li>
-<p class="org-article__meta">${dateOf(a)} · <span>${say(a.topic)}</span> · <span>${minutesOf(a)}</span></p>
-<h2><a href="${a.file}">${say(a.title)}</a></h2>
+// El último va destacado, con su portada; los demás, en filas. Con uno solo no hay
+// filas ni rótulo, y la página está completa igual. El número es el del más antiguo
+// al más nuevo: no cambia cuando se publica otro.
+async function indexPage(articles = PUBLISHED) {
+  const [latest, ...earlier] = articles;
+  const count = i => number(articles.length - 1 - i);
+  const facts = a => `<p class="org-article__meta">${dateOf(a)}<span>${say(a.topic)}</span><span>${minutesOf(a)}</span></p>`;
+  const cover = await FIGURES.board({ ...latest.cover, id: `cover-${latest.slug}`, bare: true });
+  const rows = earlier.map((a, i) => `<li class="mol-writing-row">
+<p aria-hidden="true" class="mol-writing-row__number">${count(i + 1)}</p>
+<div class="mol-writing-row__text">
+<h3><a href="${a.file}">${say(a.title)}</a></h3>
 <p>${say(a.summary)}</p>
-<ol class="mol-writing-list__steps">${a.pills.map(p => `<li>${say(p.kicker)}</li>`).join('')}</ol>
-</li>`);
-  const main = `<div class="org-case org-article">${opener({ eyebrow: say(t('Writing', 'Notas')), title: SECTION.title, lede: SECTION.lede })}
-<div class="org-article__body syx-span-survey">
-<ol class="mol-writing-list">
-${entries.join('\n')}
-</ol>
+${facts(a)}
 </div>
+<div class="mol-writing-row__glyph mol-blueprint">${glyph(a.cover.nodes)}</div>
+</li>`);
+  const main = `<div class="org-case org-article">${opener({ eyebrow: say(t('Writing', 'Notas')), title: SECTION.title, lede: SECTION.lede, variant: ' org-case-opener--index' })}
+<div class="org-article__index syx-span-survey">
+<section class="mol-writing-latest">
+<div class="mol-writing-latest__text">
+<p class="atom-eyebrow">${say(t(`${count(0)} · Latest`, `${count(0)} · La última`))}</p>
+<h2><a href="${latest.file}">${say(latest.title)}</a></h2>
+<p>${say(latest.summary)}</p>
+<ol class="mol-writing-latest__steps">${latest.pills.map(p => `<li>${say(p.kicker)}</li>`).join('')}</ol>
+${facts(latest)}
+</div>
+<figure class="mol-case-figure">${cover}</figure>
+</section>
+${rows.length ? `<section aria-labelledby="earlier" class="mol-writing-earlier">
+<h2 class="atom-eyebrow" id="earlier">${say(t('Earlier notes', 'Notas anteriores'))}</h2>
+<ol>
+${rows.join('\n')}
+</ol>
+</section>
+` : ''}</div>
 ${exits(t('Writing navigation', 'Navegación de las notas'), [
     ['/#work', t('Back', 'Volver'), t('Selected work', 'Proyectos seleccionados')],
     ['/#about', t('Who writes this', 'Quién escribe'), t('About me →', 'Sobre mí →')],
     CONTACT(t('Do you see it differently?', 'Si lo ves de otra manera')),
   ])}</div>`;
-  return pageOf({ file: INDEX, title: SECTION.title, description: SECTION.description, main, current: 'page' });
+  return pageOf({ file: INDEX, title: SECTION.title, search: SECTION.search, description: SECTION.description, main, current: 'page', js: ['writing-figures'] });
 }
 
 /* ------------------------------------------------------- enlaces desde casos */
@@ -255,19 +316,36 @@ function withRelated(file, html) {
 
 /* ------------------------------------------------------------------ salida */
 
+const drafts = ARTICLES.filter(a => a.status !== 'published');
 const out = new Map();
-if (PUBLISHED.length) out.set(INDEX, indexPage());
+for (const a of ARTICLES) if (!a.cover?.nodes?.length) throw new Error(`build-writing: a ${a.slug} le falta la portada (cover)`);
+if (PUBLISHED.length) out.set(INDEX, await indexPage());
 for (const a of ARTICLES) out.set(a.file, await articlePage(a));
 for (const file of new Set(ARTICLES.map(a => a.related.file))) out.set(file, withRelated(file, read(file)));
+// El diccionario se cierra aquí: lo que viene después es local y no se traduce.
 out.set('i18n/writing.json', `${JSON.stringify(Object.fromEntries(dict), null, 2)}\n`);
+// El muestrario: todo lo que sabe dibujar un tablero, en una página que solo existe en
+// local. Va en español y sin pasar por `say`: no se traduce ni se publica.
+const BOARDS = 'writing-boards.html';
+// El índice como quedará cuando se publiquen los borradores. También solo en local.
+const PREVIEW = 'writing-preview.html';
+if (!check) {
+  const pills = [];
+  for (const [i, x] of SAMPLES.entries()) {
+    const figure = await drawBoard(x.board, {});
+    pills.push(`<section aria-labelledby="muestra-${i}" class="mol-pill${beside(figure)}"><p class="atom-eyebrow">${number(i)} · ${x.kicker}</p><h2 id="muestra-${i}"><span>${x.title}</span></h2><figure class="mol-case-figure">${figure}</figure><div class="mol-pill__read"><p>${x.use}</p></div></section>`);
+  }
+  const main = `<article class="org-case org-article" lang="es"><header class="org-case-opener"><div class="org-case-opener__band syx-on-brand syx-span-survey"><div class="org-case-opener__copy"><p class="atom-eyebrow">Solo en local</p><h1>Muestrario de tableros</h1></div></div></header><div class="org-article__body syx-span-survey">${pills.join('\n')}</div></article>`;
+  out.set(BOARDS, pageOf({ file: BOARDS, title: SECTION.title, description: SECTION.description, main, current: 'true', js: ['writing-figures'] }).replace(/<title>[^<]*/, '<meta content="noindex" name="robots"/><title>Muestrario de tableros'));
+}
+if (!check && drafts.length) out.set(PREVIEW, (await indexPage([...drafts, ...PUBLISHED])).replace(/<title>[^<]*/, '<meta content="noindex" name="robots"/><title>Vista previa del índice'));
 
-const drafts = ARTICLES.filter(a => a.status !== 'published');
-const ignored = drafts.flatMap(a => [`/${a.file}`, `/es/${a.file}`, `/assets/og/${a.file.replace('.html', '.png')}`]);
+const ignored = drafts.flatMap(a => [`/${a.file}`, `/es/${a.file}`, `/assets/og/${a.file.replace('.html', '.png')}`, `/assets/og/es/${a.file.replace('.html', '.png')}`]);
 const G = ['# writing:drafts:start — lo escribe build-writing.mjs', '# writing:drafts:end'];
 const gitignore = read('.gitignore');
 const [ga, gb] = G.map(m => gitignore.indexOf(m));
 if (ga < 0 || gb < 0) throw new Error('build-writing: a .gitignore le falta el bloque writing:drafts');
-out.set('.gitignore', `${gitignore.slice(0, ga + G[0].length)}\n${ignored.map(l => `${l}\n`).join('')}${gitignore.slice(gb)}`);
+out.set('.gitignore', `${gitignore.slice(0, ga + G[0].length)}\n${[...ignored, `/${BOARDS}`, `/${PREVIEW}`].map(l => `${l}\n`).join('')}${gitignore.slice(gb)}`);
 
 /* ---------------------------------------------------------------- barrera */
 
@@ -280,6 +358,9 @@ for (const a of PUBLISHED) {
   if (JSON.stringify(a).includes('[FALTA')) fail(`${a.slug}: está publicado y le queda algún [FALTA]`);
   if (JSON.stringify(a).includes('[Draft]')) fail(`${a.slug}: está publicado y pone [Draft]`);
   if (a.description.en.length > 160 || a.description.es.length > 160) fail(`${a.slug}: la descripción pasa de 160 caracteres (${a.description.en.length} en inglés, ${a.description.es.length} en español)`);
+  if (!a.search) fail(`${a.slug}: le falta el título para buscadores (search)`);
+  // Google corta hacia los 60 caracteres y « · José Luis Pizarro» ya ocupa 20.
+  else if (Math.max(a.search.en.length, a.search.es.length) > 45) fail(`${a.slug}: el título para buscadores pasa de 45 caracteres`);
   if (!existsSync(join(ROOT, a.related.file))) fail(`${a.slug}: el caso relacionado no existe, ${a.related.file}`);
   for (const d of drafts) if (out.get(a.file).includes(d.file)) fail(`${a.slug}: enlaza al borrador ${d.slug}`);
 }

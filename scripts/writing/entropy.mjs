@@ -7,9 +7,18 @@ export default {
   topic: t('Design systems and AI', 'Sistemas de diseño e IA'),
   related: { file: 'case-syx.html', name: 'SYX' },
   title: t('[Draft] Agents, documentation and entropy', '[Borrador] Agentes, documentación y entropía'),
+  search: t('[FALTA: search title]', '[FALTA: título para buscadores]'),
   description: t('[FALTA: description] Provisional text for the article template.', '[FALTA: descripción] Texto provisional para la plantilla de artículo.'),
   lede: t('[FALTA: standfirst] Two or three lines that say what happened and why it matters to someone who runs a design system.', '[FALTA: entradilla] Dos o tres líneas que digan qué pasó y por qué le importa a quien lleva un design system.'),
   summary: t('[FALTA: summary]', '[FALTA: resumen]'),
+  cover: {
+    nodes: [
+      { id: 'guide', art: 'guide', shape: 'doc', text: t('A guide with a mistake', 'Una guía con un error') },
+      { id: 'agent', art: 'agent', text: t('An agent reads it', 'Un agente la lee') },
+      { id: 'many', art: 'missing', kind: 'key', shape: 'stack', text: t('The mistake, many times', 'El error, muchas veces') },
+    ],
+    edges: [['guide', 'agent'], ['agent', 'many']],
+  },
   pills: [
     {
       id: 'symptom',
@@ -56,12 +65,12 @@ export default {
           { name: t('A check', 'Una comprobación'), nodes: ['cited', 'compare', 'fails'] },
         ],
         nodes: [
-          { id: 'guide', kind: 'idea', text: t('The guide cites a class', 'La guía cita una clase') },
-          { id: 'missing', kind: 'ghost', text: t('The class does not exist', 'La clase no existe') },
-          { id: 'quiet', kind: 'note', text: t('Nobody finds out', 'Nadie se entera') },
-          { id: 'cited', kind: 'idea', text: t('The guide cites a class', 'La guía cita una clase') },
-          { id: 'compare', kind: 'idea', text: t('The check looks for it in the compiled CSS', 'La comprobación la busca en el CSS compilado') },
-          { id: 'fails', kind: 'key', text: t('The build fails', 'La integración falla') },
+          { id: 'guide', art: 'guide', shape: 'doc', text: t('The guide cites a class', 'La guía cita una clase') },
+          { id: 'missing', art: 'missing', kind: 'ghost', text: t('The class does not exist', 'La clase no existe') },
+          { id: 'quiet', art: 'unseen', kind: 'note', text: t('Nobody finds out', 'Nadie se entera') },
+          { id: 'cited', art: 'guide', shape: 'doc', text: t('The guide cites a class', 'La guía cita una clase') },
+          { id: 'compare', art: 'search', kind: 'go', text: t('The check looks for it in the compiled CSS', 'La comprobación la busca en el CSS compilado') },
+          { id: 'fails', art: 'stop', kind: 'key', text: t('The build fails', 'La integración falla') },
         ],
         edges: [
           ['guide', 'missing'],
@@ -86,11 +95,11 @@ export default {
         id: 'correction',
         name: t('Closed vocabulary', 'Vocabulario cerrado'),
         nodes: [
-          { id: 'need', kind: 'idea', text: t('The agent needs a button', 'El agente necesita un botón') },
-          { id: 'look', kind: 'idea', text: t('It looks the name up in the vocabulary', 'Busca el nombre en el vocabulario') },
-          { id: 'real', kind: 'code', text: t('atom-btn', 'atom-btn') },
-          { id: 'own', kind: 'ghost', text: t('A new piece, with the project’s own prefix', 'Una pieza nueva, con el prefijo del proyecto') },
-          { id: 'scan', kind: 'key', text: t('The scanner reads the result', 'El escáner lee el resultado') },
+          { id: 'need', art: 'agent', shape: 'pill', text: t('The agent needs a button', 'El agente necesita un botón') },
+          { id: 'look', shape: 'diamond', text: t('Is the name in the vocabulary?', '¿Está el nombre en el vocabulario?') },
+          { id: 'real', art: 'button', kind: 'code', text: t('atom-btn', 'atom-btn') },
+          { id: 'own', art: 'new', kind: 'ghost', text: t('A new piece, with the project’s own prefix', 'Una pieza nueva, con el prefijo del proyecto') },
+          { id: 'scan', art: 'scan', kind: 'key', text: t('The scanner reads the result', 'El escáner lee el resultado') },
         ],
         edges: [
           ['need', 'look'],

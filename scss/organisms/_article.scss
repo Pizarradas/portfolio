@@ -61,18 +61,25 @@
     margin-block-start: var(--semantic-space-section-compact);
   }
 
-  // La píldora corre en todo el registro —su filete es de apertura— y su texto se
-  // queda en la columna. Lo único que usa el ancho entero es un tablero.
+  // La píldora corre en todo el registro: su filete es de apertura.
   .org-article__body > .mol-pill {
     max-width: none;
   }
 
-  .org-article__body > .mol-pill > :not(:has(> .mol-board)) {
+  .org-article__body > .mol-pill > * {
     max-width: var(--semantic-width-compact);
   }
 
-  .org-article__body > .mol-pill > p:not(.atom-eyebrow) {
+  .org-article__body > .mol-pill:not(.mol-pill--beside) > figure {
+    max-width: none;
+  }
+
+  // El pie de un artículo explica la prueba y hay que poder leerlo: es una frase,
+  // no una etiqueta (PROPORTIONS §1.2).
+  .org-article .mol-case-figure > figcaption {
     max-width: var(--semantic-measure-prose);
+    font-size: var(--semantic-font-size-ui);
+    line-height: var(--semantic-line-height-ui);
   }
 
   .org-article__body > figure > img {
@@ -96,20 +103,42 @@
     letter-spacing: var(--semantic-letter-spacing-display);
   }
 
-  // Tiempo de lectura en la portada y fecha al final: metadatos, en mono.
-  .org-article__meta,
-  .org-article__body > .org-article__meta {
+  // Autor, fecha y tiempo de lectura: metadatos, en mono.
+  .org-article__meta {
     font-family: var(--semantic-font-family-label);
     font-size: var(--semantic-font-size-caption);
     color: var(--semantic-color-text-muted);
   }
 
+  // Sin separador escrito: al partirse la línea, el punto se quedaba solo al
+  // principio de la siguiente.
   .org-article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--semantic-space-component-2xs) var(--semantic-space-component-lg);
     margin: var(--semantic-space-component-lg) 0 0;
   }
 
-  .org-article__body > .org-article__meta {
+  .org-article__meta a {
+    color: inherit;
+    text-underline-offset: var(--semantic-space-component-2xs);
+  }
+
+  .org-article__index {
+    padding-block: var(--semantic-space-section-compact);
+  }
+
+  .org-article__index .mol-case-figure {
+    margin: 0;
+  }
+
+  // Quién lo escribió y con qué ayuda. Es una frase, así que no va en mono.
+  .org-article__body > .org-article__credit {
     margin-block-start: var(--semantic-space-block);
+    font-family: var(--semantic-font-family-ui);
+    font-size: var(--semantic-font-size-ui);
+    line-height: var(--semantic-line-height-ui);
+    color: var(--semantic-color-text-secondary);
   }
 
   @include from($bp-md) {
@@ -117,6 +146,64 @@
       margin-inline-start: calc(
         var(--component-heading-label-track) + var(--semantic-space-block)
       );
+    }
+  }
+
+  // Dos columnas, 7 / 5 (PROPORTIONS §6.4). `$inset` es lo que el cuerpo está
+  // metido respecto al registro: con él, la segunda cae en la columna 8.
+  @include from($bp-xl) {
+    .org-article__body > .mol-pill {
+      display: grid;
+      grid-template-columns:
+        grid-span(7, calc(var(--component-heading-label-track) + var(--semantic-space-block)))
+        minmax(0, 1fr);
+      column-gap: var(--semantic-grid-gap);
+    }
+
+    // El alto que le sobre a la segunda columna se lo queda la última fila, no
+    // el hueco entre el titular y su gráfico.
+    .org-article__body > .mol-pill {
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .org-article__body > .mol-pill > * {
+      grid-column: 1;
+    }
+
+    .org-article__body > .mol-pill > .mol-pill__read {
+      grid-row: 2 / span 2;
+      grid-column: 2;
+    }
+
+    .org-article__body .mol-pill__read > p:first-child {
+      margin-block-start: 0;
+    }
+
+    .org-article__body > .mol-pill:not(.mol-pill--beside) > .mol-pill__read {
+      grid-row: 2;
+    }
+
+    .org-article__body > .mol-pill:not(.mol-pill--beside) > figure {
+      grid-row: 3;
+      grid-column: 1 / -1;
+    }
+
+    // Al lado: el texto en cinco columnas y el gráfico en siete, arriba.
+    .org-article__body > .mol-pill--beside {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .org-article__body > .mol-pill--beside > .mol-pill__read {
+      grid-row: 3;
+      grid-column: 1;
+      margin-block-start: var(--semantic-space-component-lg);
+    }
+
+    .org-article__body > .mol-pill--beside > figure {
+      grid-row: 1 / span 3;
+      grid-column: 2;
+      max-width: none;
+      margin-block-start: 0;
     }
   }
 }

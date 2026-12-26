@@ -34,6 +34,10 @@
     // de día y de noche. No es un sustituto de `primary` para texto.
     --semantic-color-brand-glow: var(--primitive-color-brand-400);
 
+    // Comprobado: existe, pasa o tiene vía libre. Solo dentro de un plano
+    // (`--component-blueprint-ok`); sobre claro da 2,1:1: solo relleno, con contorno navy.
+    --semantic-color-verified: var(--primitive-color-syx-green);
+
     // Tonos de estado de LAIYA —escucha, piensa, no lo sabe—: iguales de día
     // y de noche. Solo para el enjambre; no son color de texto ni de
     // superficie.

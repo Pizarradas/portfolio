@@ -33,6 +33,7 @@
 @use "abstracts/tokens/components/portfolio" as component-portfolio;
 @use "abstracts/tokens/components/case-and-evidence" as component-case;
 @use "abstracts/tokens/components/laiya" as component-laiya;
+@use "abstracts/tokens/components/blueprint" as component-blueprint;
 
 // Self-hosted faces. Outside every layer on purpose: @font-face declares a
 // resource, it does not participate in the cascade, so giving it a layer would
@@ -64,6 +65,7 @@
 @use "molecules/code-visuals" as molecules-code-visuals;
 @use "molecules/code-block" as molecules-code-block;
 @use "molecules/pill" as molecules-pill;
+@use "molecules/blueprint" as molecules-blueprint;
 @use "molecules/board" as molecules-board;
 @use "molecules/writing-list" as molecules-writing-list;
 @use "molecules/header-system" as molecules-header-system;

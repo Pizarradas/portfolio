@@ -43,6 +43,18 @@ Entre 300 y 400 palabras sin contar los pies. Lo que hizo la IA se dice en `cred
    `npm run build:og` (necesita Chrome) y `npm run check`. El índice, el sitemap y el
    enlace desde el caso salen solos.
 
+**La portada (`cover`)** es obligatoria: la idea del artículo en un tablero de tres o
+cuatro piezas, con textos de hasta cuatro palabras. En el índice, el último artículo la
+enseña entera y los anteriores la llevan como firma, solo con los dibujos; por eso cada
+pieza lleva `art`, salvo un `diamond`. El índice se ordena y se numera solo.
+`writing-preview.html` (solo en local) lo enseña con los borradores dentro.
+
+**Para que se encuentre.** `search` es el título de Google: lo que alguien teclearía, en
+45 caracteres como mucho. `title` es el titular y sale al compartir. `description` dice qué
+aprende el lector, en 160. `topic` es libre: la sección habla de diseño, código, IA o lo que
+toque. Si corriges el contenido después, añade `updated: 'AAAA-MM-DD'`; no por una errata.
+Las tarjetas de esta sección se rehacen con `node scripts/build-og.mjs writing`.
+
 **El `slug` es la dirección pública y no se cambia después de publicar.**
 
 ## Los gráficos
@@ -53,33 +65,90 @@ El juego es cerrado. Si una idea pide otro, se añade a `FIGURES` en
 | `type` | Para |
 |---|---|
 | `dots` | un recuento de cosas que faltan |
-| `cells` | casillas por grupo; `shape`: `modes`, `rules` o `versions` |
+| `cells` | casillas por grupo; `shape`: `modes` o `versions`. `ghost` es lo que falta |
+| `lanes` | cuánto dura cada cosa, mes a mes: `['on', 3, 12]` |
 | `code` | nombres o código literal; no se traduce |
 | `board` | una idea con forma: un camino, una bifurcación, una comparación |
 
+Desde 1280 px, el titular va a la izquierda, el texto en la columna 8 y **el gráfico
+debajo, de lado a lado**. El código y los tableros que miden 640 o menos van a la
+derecha del texto: estirarlos solo les pondría papel vacío. Lo decide el generador.
+
+### El papel
+
+Todos se dibujan sobre un **plano de SYX** (`scss/molecules/_blueprint.scss`): papel
+claro, cuadrícula, escuadras y sombra dura. `paper: 'night'` lo pone en navy; es para un
+gráfico suelto, no para los cinco. Dentro, el color significa siempre lo mismo:
+**verde**, existe, pasa o tiene vía libre; **azul**, lo demás y la conclusión;
+**discontinuo**, lo que falta. El verde no sale del plano (`BRAND.md` §4).
+
+### La animación
+
+`js/writing-figures.js` recorre cada gráfico una vez, al entrar en pantalla. Un tipo
+nuevo necesita su entrada en `TELL`, con tres condiciones:
+
+- **La página lleva el estado final.** Sin JS, con «reducir movimiento», con ahorro de
+  datos o al imprimir, el gráfico ya está entero.
+- **El movimiento cuenta lo mismo que el gráfico** —pasan los meses, se ejecuta una
+  tarea—. Si solo adorna, no va.
+- **Menos de cinco segundos y sin bucle** (WCAG 2.2.2).
+
 ### Tableros
 
-1. **Elige la forma:**
+Funcionan como en FigJam: composición, forma, tono y contorno se eligen por separado.
+`npm run build:writing` deja en local **`writing-boards.html`, el muestrario**, con todo
+dibujado; sus datos (`scripts/writing/samples.mjs`) sirven para copiar.
 
-   | El pensamiento es… | Forma |
+1. **Elige la composición** por cómo es el pensamiento:
+
+   | El pensamiento es… | Se escribe |
    |---|---|
-   | «primero esto, luego esto» | una fila de piezas |
-   | «depende» | una pieza con dos flechas con etiqueta |
-   | «esto frente a esto» | dos `frames` sin flechas entre ellos: se apilan |
-   | «esto vive dentro de esto» | un `frame` con flechas que entran o salen |
+   | «primero esto, luego esto» | nada: es una fila |
+   | «depende» | un `diamond` con dos flechas con etiqueta, mejor con `direction: 'down'` |
+   | «esto frente a esto» | dos o tres `frames`: carriles, o columnas con `direction: 'down'` |
+   | «vuelve a empezar» | `layout: 'cycle'`, de 3 a 6 piezas; las flechas salen solas |
+   | «importan dos cosas a la vez» | `layout: 'matrix'`, con `axes: { x: [poco, mucho], y: [poco, mucho] }` y `at: [0 o 1, 0 o 1]` en cada pieza |
+   | «esto contiene a esto» | `layout: 'nest'`, de fuera adentro, de 2 a 5 niveles |
 
-2. **Escribe las piezas**, de 2 a 7 palabras cada una:
+2. **Elige la forma de cada pieza por lo que es**, nunca para variar:
 
-   | `kind` | Para | Se ve |
+   | `shape` | Es |
+   |---|---|
+   | `box` | un paso o una afirmación (por defecto) |
+   | `pill` | quien actúa, o dónde empieza y acaba |
+   | `diamond` | una pregunta |
+   | `circle` | un estado; una o dos palabras |
+   | `doc` | un fichero |
+   | `data` | lo que se guarda y otros leen |
+   | `stack` | varias cosas iguales |
+   | `note` | un comentario al margen |
+
+3. **Elige su valor.** `kind` es un atajo; `shape`, `tone` y `line` mandan sobre él.
+
+   | `kind` | Para | Equivale a |
    |---|---|---|
-   | `idea` | una afirmación o un paso | caja blanca |
-   | `code` | un nombre literal | mono |
-   | `note` | un comentario propio al margen | papel azul, sin borde |
-   | `ghost` | lo que falta, no existe o aún no está | discontinuo |
-   | `key` | la conclusión, **una por tablero** | azul de marca |
+   | `idea` | una afirmación o un paso | `tone: 'plain'` |
+   | `code` | un nombre literal | `plain`, en mono |
+   | `note` | un comentario propio | `shape: 'note'`, `tone: 'soft'` |
+   | `ghost` | lo que falta, no existe o aún no está | `line: 'dashed'` |
+   | `go` | lo que existe, pasa o tiene vía libre | `tone: 'go'`, verde |
+   | `key` | la conclusión, **una por tablero** | `tone: 'key'`, azul de marca |
 
-3. **Une con flechas:** `['de', 'a', 'etiqueta']`. Con `'weak'` como cuarto valor la
-   línea es discontinua: la relación debería estar y no se cumple.
+   `line` es `solid`, `dashed` (falta), `bold` (el límite) o `none`. Un `frame` también
+   admite `line: 'solid'` o `'dashed'`.
+
+4. **Dale un dibujo** con `art`: `person`, `agent`, `file`, `guide`, `components`,
+   `layers`, `button`, `new`, `missing`, `lock`, `branch`, `merge`, `advice`, `search`,
+   `scan`, `unseen`, `stop`, `gauge`, `clock` o `loop`. Dice de qué se habla; si hay que
+   explicarlo, sobra. En un tablero lo llevan todas las piezas que pueden, o ninguna:
+   ni `diamond` ni `circle` tienen sitio, y en una `pill` de menos de 160 no sale. Uno
+   nuevo se añade en `scripts/writing/art.mjs`, a línea y en 32 × 32.
+
+5. **Une con flechas:** `['de', 'a', 'etiqueta', { line: 'weak', ends: 'both' }]`. `weak`
+   es discontinua: la relación debería estar y no se cumple. `ends` es `end`, `both` o
+   `none`. `'weak'` a secas también vale.
+
+Cada pieza, de 2 a 7 palabras, y dos o tres formas distintas por tablero como mucho.
 Desde Figma o FigJam se copian las piezas y las flechas, no las posiciones: el trazado
 lo calcula `scripts/writing/board.mjs`, para el ancho y para el móvil.
 

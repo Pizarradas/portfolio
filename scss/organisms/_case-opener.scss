@@ -67,6 +67,34 @@
     }
   }
 
+  // La de un índice: baja y a lo ancho. Lo que se ha venido a ver es la lista, y
+  // tiene que asomar en la primera pantalla.
+  .org-case-opener--index .org-case-opener__band {
+    padding-block-end: var(--semantic-space-block);
+  }
+
+  @include from($bp-lg) {
+    .org-case-opener--index .org-case-opener__band {
+      padding-block-start: calc(var(--component-case-opener-pad-block-start) * 0.786);
+    }
+
+    .org-case-opener--index .org-case-opener__copy {
+      display: grid;
+      grid-template-columns: #{grid-span(7)} minmax(0, 1fr);
+      grid-column: 1 / -1;
+      column-gap: var(--semantic-grid-gap);
+      align-items: end;
+    }
+
+    .org-case-opener--index .org-case-opener__copy > .atom-eyebrow {
+      grid-column: 1 / -1;
+    }
+
+    .org-case-opener--index :is(h1, .org-case-opener__lede) {
+      margin-block-end: 0;
+    }
+  }
+
   // El eyebrow es la etiqueta del titular, no un bloque aparte: va pegado a él.
   .org-case-opener__copy > .atom-eyebrow {
     margin: 0 0 var(--semantic-space-component-sm);

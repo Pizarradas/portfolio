@@ -66,7 +66,8 @@ function sitemap() {
       ['es', es],
       ['x-default', en],
     ];
-    const lastmod = lastModified(page.file);
+    // Un artículo dice su fecha; el resto, la de su último commit.
+    const lastmod = page.modified ?? lastModified(page.file);
 
     // Both languages are canonical in their own right, so both are listed. Each
     // one repeats the full alternate set — a partial set reads to a crawler as

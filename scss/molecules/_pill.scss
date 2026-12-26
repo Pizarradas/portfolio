@@ -4,6 +4,11 @@
 // Píldora de un artículo: una idea en tres líneas, un gráfico que la prueba y
 // dos o tres frases técnicas.
 //
+// Desde `xl`, la afirmación a la izquierda, la explicación en la columna 8 —la
+// misma vertical que la prosa de un caso (BRAND.md §4, «Composición»)— y el
+// gráfico debajo, de lado a lado. Uno que no gana nada estirándose, como el
+// código o un árbol pequeño, va a la derecha del texto (`--beside`).
+//
 // Las tres líneas son un solo `h2` con un `<span>` por línea: el corte es parte
 // del texto y no puede depender del ancho. Cuando una línea no cabe se parte, y
 // el hueco entre spans mantiene visible dónde acaba cada una.
@@ -26,6 +31,7 @@
 
   .mol-pill > h2 {
     display: grid;
+    align-content: start;
     gap: var(--semantic-space-component-2xs);
     max-width: none;
     margin: 0;
@@ -34,7 +40,7 @@
     letter-spacing: var(--semantic-letter-spacing-display);
   }
 
-  .mol-pill > p:not(.atom-eyebrow) {
+  .mol-pill__read > p {
     max-width: var(--semantic-measure-prose);
     margin: var(--semantic-space-component-lg) 0 0;
     font-family: var(--semantic-font-family-prose);
@@ -43,7 +49,7 @@
 
   // El paso que el lector puede dar. Va en la sans y con filete: es una
   // instrucción, no otra frase del relato.
-  .mol-pill > p.mol-pill__try {
+  .mol-pill__read > p.mol-pill__try {
     padding-inline-start: var(--semantic-space-component-md);
     border-inline-start: var(--semantic-border-width-strong) solid var(--semantic-color-primary);
     font-family: var(--semantic-font-family-ui);
@@ -69,7 +75,32 @@
 
   .mol-ghost-dots circle {
     fill: none;
-    stroke: var(--semantic-color-primary);
+    stroke: var(--component-blueprint-line);
+
+    // El dibujo se amplía con el papel; el trazo no.
+    @include from($bp-md) {
+      stroke-width: 0.6;
+    }
+
+    @include from($bp-xl) {
+      stroke-width: 0.42;
+    }
+  }
+
+  .mol-ghost-dots .is-full {
+    fill: var(--component-blueprint-line);
+  }
+
+  // Solo existen mientras corre la animación: sin JS se ve el resultado.
+  .mol-ghost-dots__full,
+  .mol-ghost-dots__scan {
+    opacity: 0;
+  }
+
+  .mol-ghost-dots__scan {
+    fill: none;
+    stroke: var(--component-blueprint-outline);
+    stroke-width: 1;
   }
 
   // Recuento de tareas por modo. Cada celda dice también su cifra en texto: el
@@ -95,7 +126,7 @@
   }
 
   .mol-tally li > span:last-child {
-    color: var(--semantic-color-text-muted);
+    color: var(--semantic-color-text-secondary);
   }
 
   .mol-tally__cells {
@@ -106,24 +137,24 @@
 
   .mol-tally__cells i {
     aspect-ratio: 1;
-    border: var(--semantic-border-width) solid var(--semantic-color-primary);
+    border: var(--semantic-border-width) solid var(--component-blueprint-line);
   }
 
+  // Superada: verde, con el contorno que lo recorta sobre el papel claro. Cuántos
+  // proyectos no es un aprobado, así que va en azul.
   .mol-tally__cells .is-on {
-    background: var(--semantic-color-primary);
+    border-color: var(--component-blueprint-outline);
+    background: var(--component-blueprint-ok);
+  }
+
+  .mol-tally--versions .mol-tally__cells .is-on {
+    border-color: var(--component-blueprint-line);
+    background: var(--component-blueprint-line);
   }
 
   .mol-tally__cells .is-ghost {
     border-style: dashed;
-  }
-
-  // Un cuadrado por regla.
-  .mol-tally--rules {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .mol-tally--rules .mol-tally__cells {
-    grid-template-columns: minmax(0, 1fr);
+    border-color: var(--semantic-color-text-secondary);
   }
 
   // Una columna por versión; los cuadrados crecen desde abajo.
@@ -133,28 +164,106 @@
     align-items: end;
   }
 
-  // Nueve modos, nueve columnas: con sitio, cada modo es una columna de dos.
+  // Con sitio, el rótulo pasa al lado de sus dos casillas y las nueve filas de
+  // antes son tres: de más a menos superadas, se lee como un párrafo.
   @include from($bp-md) {
-    .mol-tally {
-      grid-template-columns: repeat(9, minmax(0, 1fr));
+    .mol-tally:not(.mol-tally--versions) li {
+      grid-template-columns: calc(var(--semantic-space-component-xl) * 2 + var(--semantic-space-component-2xs)) minmax(0, 1fr);
       column-gap: var(--semantic-space-component-sm);
+      row-gap: 0;
     }
 
-    .mol-tally__cells {
-      grid-template-columns: minmax(0, 1fr);
+    .mol-tally:not(.mol-tally--versions) .mol-tally__cells {
+      grid-row: span 2;
     }
 
-    .mol-tally--rules {
-      grid-template-columns: repeat(11, minmax(0, 1fr));
+    .mol-tally:not(.mol-tally--versions) b {
+      align-self: end;
     }
 
     .mol-tally--versions {
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      column-gap: var(--semantic-space-component-lg);
+    }
+  }
+
+  // De lado a lado: los nueve modos en una sola fila, de más a menos superadas; y
+  // las versiones, con el cuadrado a su tamaño de siempre y más aire entre ellas.
+  @include from($bp-xl) {
+    .mol-tally:not(.mol-tally--versions) {
+      grid-template-columns: repeat(9, minmax(0, 1fr));
       column-gap: var(--semantic-space-component-lg);
     }
 
-    .mol-tally--versions .mol-tally__cells {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .mol-tally:not(.mol-tally--versions) li {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--semantic-space-component-2xs);
     }
+
+    .mol-tally:not(.mol-tally--versions) .mol-tally__cells {
+      grid-row: auto;
+    }
+
+    .mol-tally--versions .mol-tally__cells {
+      max-width: var(--semantic-space-block);
+    }
+  }
+
+  // Duración, mes a mes. Una barra por tramo: relleno, se comprueba;
+  // discontinuo, está escrito y nada lo mira.
+  .mol-lanes {
+    --lanes-label: var(--semantic-space-block);
+
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+  }
+
+  .mol-lanes ul {
+    display: grid;
+    gap: var(--semantic-space-component-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mol-lanes__scale,
+  .mol-lanes__track {
+    display: grid;
+    grid-template-columns: repeat(var(--lanes-months), minmax(0, 1fr));
+  }
+
+  .mol-lanes__scale {
+    max-width: none;
+    margin: 0 0 var(--semantic-space-component-2xs);
+    padding-inline-start: var(--lanes-label);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  .mol-lanes li {
+    display: grid;
+    grid-template-columns: var(--lanes-label) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .mol-lanes b {
+    font-weight: var(--semantic-font-weight-medium);
+    line-height: var(--semantic-line-height-title);
+  }
+
+  .mol-lanes__track i {
+    height: var(--semantic-space-component-sm);
+    border: var(--semantic-border-width) solid var(--component-blueprint-outline);
+
+    @include from($bp-xl) {
+      height: var(--semantic-space-component-md);
+    }
+  }
+
+  .mol-lanes__track .is-on {
+    background: var(--component-blueprint-ok);
+  }
+
+  .mol-lanes__track .is-ghost {
+    border-style: dashed;
+    border-inline-end: 0;
   }
 }

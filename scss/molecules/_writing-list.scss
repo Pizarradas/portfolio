@@ -1,62 +1,164 @@
 @use "../abstracts/breakpoints" as *;
 @use "../abstracts/mixins" as *;
 
-// El índice de «Writing». Cada entrada enseña los cinco pasos del artículo: con
-// uno solo publicado la página ya dice qué se va a encontrar el lector.
+// El índice de «Writing»: la última nota, destacada con su portada, y las
+// anteriores en filas. Lo escribe `indexPage` en scripts/build-writing.mjs; añadir
+// un artículo no toca nada de aquí.
+//
+// En los dos casos el enlace es el titular y su zona cubre el bloque entero: un
+// solo enlace por artículo para el teclado y el lector de pantalla.
 @layer syx.molecules {
-  .mol-writing-list,
-  .mol-writing-list__steps {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .mol-writing-latest,
+  .mol-writing-row {
+    @include relative();
+
+    display: grid;
+    gap: var(--semantic-space-component-lg) var(--semantic-grid-gap);
   }
 
-  .mol-writing-list > li + li {
-    margin-block-start: var(--semantic-space-block);
-    padding-block-start: var(--semantic-space-block);
-    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
-  }
-
-  .mol-writing-list .org-article__meta {
-    margin: 0;
-  }
-
-  .mol-writing-list h2 {
-    max-width: var(--semantic-measure-title);
-    margin: var(--semantic-space-component-sm) 0 0;
-    font-size: var(--semantic-font-size-title);
-    letter-spacing: var(--semantic-letter-spacing-display);
-  }
-
-  .mol-writing-list h2 a {
+  :is(.mol-writing-latest, .mol-writing-row) a {
+    color: inherit;
     text-decoration: underline;
-    text-decoration-thickness: var(--semantic-border-width);
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--semantic-border-width-strong);
     text-underline-offset: var(--semantic-space-component-2xs);
+
+    @include transition(text-decoration-color var(--semantic-duration-hover) var(--semantic-ease));
   }
 
-  .mol-writing-list h2 + p {
+  :is(.mol-writing-latest, .mol-writing-row) a::after {
+    @include absolute(0, 0, 0, 0);
+
+    // Por encima del dibujo, que abre su propio contexto y se quedaba el clic.
+    z-index: var(--semantic-z-raised);
+    content: "";
+  }
+
+  :is(.mol-writing-latest, .mol-writing-row):hover a {
+    text-decoration-color: var(--semantic-color-primary);
+  }
+
+  // El foco rodea el bloque, que es lo que se activa.
+  :is(.mol-writing-latest, .mol-writing-row) a:focus-visible {
+    outline: none;
+  }
+
+  :is(.mol-writing-latest, .mol-writing-row) a:focus-visible::after {
+    outline: var(--semantic-border-width-strong) solid var(--semantic-color-focus);
+    outline-offset: var(--semantic-space-component-xs);
+  }
+
+  .mol-writing-latest .atom-eyebrow {
+    margin: 0 0 var(--semantic-space-component-md);
+  }
+
+  .mol-writing-latest h2 {
+    margin: 0;
+    font-size: var(--semantic-font-size-title);
+    line-height: var(--semantic-line-height-display);
+    letter-spacing: var(--semantic-letter-spacing-display);
+    text-wrap: balance;
+  }
+
+  .mol-writing-latest h2 + p {
     max-width: var(--semantic-measure-prose);
     margin: var(--semantic-space-component-md) 0 0;
     font-family: var(--semantic-font-family-prose);
     font-size: var(--semantic-font-size-body-lg);
   }
 
-  .mol-writing-list__steps {
+  // Los cinco pasos del artículo: qué se va a encontrar el lector.
+  .mol-writing-latest__steps {
     display: flex;
     flex-wrap: wrap;
     gap: var(--semantic-space-component-xs) var(--semantic-space-component-lg);
-    margin-block-start: var(--semantic-space-component-lg);
+    margin: var(--semantic-space-component-lg) 0 0;
+    padding: 0;
+    list-style: none;
     counter-reset: step;
     font-family: var(--semantic-font-family-label);
     font-size: var(--semantic-font-size-caption);
   }
 
-  .mol-writing-list__steps li {
+  .mol-writing-latest__steps li {
     counter-increment: step;
   }
 
-  .mol-writing-list__steps li::before {
+  .mol-writing-latest__steps li::before {
     content: counter(step, decimal-leading-zero) " ";
     color: var(--semantic-color-primary);
+  }
+
+  .mol-writing-earlier {
+    margin-block-start: var(--semantic-space-section-compact);
+  }
+
+  .mol-writing-earlier > h2 {
+    margin: 0 0 var(--semantic-space-component-md);
+  }
+
+  .mol-writing-earlier > ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mol-writing-row {
+    row-gap: var(--semantic-space-component-sm);
+    padding-block: var(--semantic-space-component-xl);
+    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  .mol-writing-row__number {
+    margin: 0;
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+    color: var(--semantic-color-primary);
+  }
+
+  .mol-writing-row h3 {
+    max-width: var(--semantic-measure-title);
+    margin: 0;
+    font-size: var(--semantic-font-size-title-sm);
+    line-height: var(--semantic-line-height-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+  }
+
+  .mol-writing-row h3 + p {
+    max-width: var(--semantic-measure-prose);
+    margin: var(--semantic-space-component-xs) 0 0;
+    font-family: var(--semantic-font-family-prose);
+  }
+
+  .mol-writing-row__glyph {
+    justify-self: start;
+    padding: var(--semantic-space-component-lg);
+  }
+
+  // La pregunta de la firma: el rombo no lleva dibujo.
+  .mol-writing-row__glyph text {
+    fill: var(--component-blueprint-outline);
+    font-family: var(--semantic-font-family-label);
+    text-anchor: middle;
+  }
+
+  .mol-writing-row__glyph svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  @include from($bp-md) {
+    .mol-writing-row {
+      grid-template-columns: var(--semantic-space-block) minmax(0, 1fr) auto;
+      align-items: start;
+    }
+  }
+
+  @include from($bp-lg) {
+    .mol-writing-latest {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+    }
   }
 }

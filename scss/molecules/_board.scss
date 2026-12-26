@@ -1,16 +1,95 @@
 @use "../abstracts/breakpoints" as *;
 @use "../abstracts/mixins" as *;
 
-// Tablero: una idea dibujada en un lienzo.
+// Tablero: una idea dibujada en un plano (ver `_blueprint.scss`).
 //
-// El marcado lo genera `scripts/build-boards.mjs` desde `boards.config.mjs`. Aquí
-// solo hay color, familia y cuál de los dos dibujos se ve. Los tipos de pieza se
-// distinguen por la forma antes que por el color: discontinuo lo que no existe,
-// sin borde el comentario, relleno la conclusión.
+// El marcado lo genera `scripts/writing/board.mjs`. Aquí solo hay color, familia y
+// cuál de los dos dibujos se ve. Los tipos de pieza se distinguen por la forma
+// antes que por el color: discontinuo y sin sombra lo que no existe, sin borde el
+// comentario, relleno lo que tiene vía libre y la conclusión.
 @layer syx.atoms {
-  .atom-board-node rect {
-    fill: var(--semantic-color-sheet);
-    stroke: var(--semantic-color-text);
+  .atom-board-shape {
+    fill: var(--component-blueprint-piece);
+    stroke: var(--component-blueprint-outline);
+  }
+
+  // La sombra dura de SYX: la pieza desplazada, sin desenfoque.
+  .atom-board-shadow {
+    fill: var(--component-blueprint-shadow);
+  }
+
+  // El trazo que distingue la forma: la esquina de un fichero, la tapa de un dato.
+  .atom-board-detail {
+    fill: none;
+    stroke: var(--component-blueprint-outline);
+  }
+
+  .atom-board-detail--fold {
+    fill: var(--component-blueprint-panel);
+  }
+
+  // El segundo contorno de una pregunta o un estado.
+  .atom-board-hair {
+    fill: none;
+    stroke: var(--component-blueprint-line);
+    opacity: 0.4;
+  }
+
+  // El dibujo (scripts/writing/art.mjs) y el panel donde se apoya.
+  // La trama de lo que falta la pone el SVG.
+  .atom-board-panel:not(.atom-board-panel--hatch) {
+    fill: var(--component-blueprint-panel);
+  }
+
+  .atom-board-hatch {
+    stroke: var(--component-blueprint-shadow);
+  }
+
+  .atom-board-medal {
+    stroke: var(--component-blueprint-outline);
+  }
+
+  .atom-board-art path {
+    fill: var(--component-blueprint-piece);
+    stroke: var(--component-blueprint-outline);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .atom-board-art :is(.is-line, .is-accent, .is-cut, .is-dashed) {
+    fill: none;
+  }
+
+  .atom-board-art .is-accent {
+    stroke: var(--component-blueprint-line);
+    stroke-width: 1.8;
+  }
+
+  .atom-board-art .is-solid {
+    fill: var(--component-blueprint-line);
+  }
+
+  .atom-board-art .is-cut {
+    stroke: var(--component-blueprint-piece);
+    stroke-width: 1.8;
+  }
+
+  .atom-board-art .is-dashed {
+    stroke-dasharray: 3 3;
+  }
+
+  // Un sello con visto: lo que pasa se reconoce también sin color.
+  .atom-board-badge circle {
+    fill: var(--component-blueprint-outline);
+  }
+
+  .atom-board-badge path {
+    fill: none;
+    stroke: var(--component-blueprint-paper);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .atom-board-node p {
@@ -19,47 +98,133 @@
     height: 100%;
     max-width: none;
     margin: 0;
-    padding: 0 .9em;
     font-family: var(--semantic-font-family-ui);
     font-weight: var(--semantic-font-weight-medium);
     line-height: 1.382;
     color: var(--semantic-color-text);
   }
 
-  .atom-board-node--code p {
+  .atom-board-node--centred p {
+    justify-content: center;
+    text-align: center;
+  }
+
+  // Un nombre literal.
+  .atom-board-node--mono :is(.atom-board-shape, .atom-board-detail) {
+    stroke: var(--component-blueprint-line);
+  }
+
+  .atom-board-node--mono p {
     font-family: var(--semantic-font-family-code);
   }
 
-  .atom-board-node--note rect {
-    fill: var(--semantic-color-primary-subtle);
-    stroke: none;
+  // Tono.
+  .atom-board-node--soft :is(.atom-board-shape, .atom-board-detail) {
+    fill: var(--component-blueprint-note);
+    stroke: var(--component-blueprint-note);
   }
 
-  .atom-board-node--ghost rect {
-    stroke-dasharray: 5 4;
+  .atom-board-node--soft .atom-board-detail {
+    stroke: var(--semantic-color-text-muted);
   }
 
-  .atom-board-node--key rect {
-    fill: var(--semantic-color-primary);
-    stroke: none;
+  // El verde da 2,1:1 sobre papel claro: el contorno es lo que lo recorta.
+  .atom-board-node--go .atom-board-shape {
+    fill: var(--component-blueprint-ok);
+  }
+
+  .atom-board-node--go .atom-board-shadow {
+    fill: var(--component-blueprint-ok-shadow);
+  }
+
+  .atom-board-node--go .atom-board-detail {
+    stroke: var(--component-blueprint-on-ok);
+  }
+
+  // En lo verde y en la conclusión, el panel es papel: el color ya lo pone la pieza.
+  .atom-board-node:is(.atom-board-node--go, .atom-board-node--key) .atom-board-panel {
+    fill: var(--component-blueprint-piece);
+  }
+
+  .atom-board-node--go .is-solid {
+    fill: var(--component-blueprint-ok);
+  }
+
+  .atom-board-node--go .is-accent {
+    stroke: var(--component-blueprint-outline);
+  }
+
+  .atom-board-node--go p {
+    color: var(--component-blueprint-on-ok);
+  }
+
+  .atom-board-node--key :is(.atom-board-shape, .atom-board-detail) {
+    fill: var(--semantic-color-surface-brand);
+  }
+
+  .atom-board-node--key .atom-board-detail {
+    fill: none;
+    stroke: var(--component-blueprint-on-key);
   }
 
   .atom-board-node--key p {
-    color: var(--semantic-color-on-primary);
+    color: var(--component-blueprint-on-key);
   }
 
-  .atom-board-edge,
-  .atom-board-arrow {
+  // Contorno.
+  .atom-board-node--dashed .atom-board-shape {
+    fill: var(--component-blueprint-paper);
+    stroke: var(--semantic-color-text-secondary);
+    stroke-dasharray: 5 4;
+  }
+
+  .atom-board-node--bold .atom-board-shape {
+    stroke-width: 3;
+  }
+
+  .atom-board-node--none .atom-board-shape {
+    stroke: none;
+  }
+
+  // Lo que contiene a otra cosa: solo contorno, con su nombre arriba.
+  .atom-board-node--shell .atom-board-shape {
+    fill: var(--component-blueprint-lane);
+    stroke: var(--component-blueprint-line);
+  }
+
+  .atom-board-node .atom-board-shape--rim {
     fill: none;
-    stroke: var(--semantic-color-text);
+  }
+
+  .atom-board-node--shell text {
+    font-family: var(--semantic-font-family-ui);
+    font-weight: var(--semantic-font-weight-medium);
+    fill: var(--semantic-color-text);
+  }
+
+  .atom-board-edge {
+    fill: none;
+    stroke: var(--component-blueprint-outline);
+    stroke-width: 1.25;
+  }
+
+  .atom-board-arrow {
+    fill: var(--component-blueprint-outline);
   }
 
   .atom-board-edge--weak {
     stroke-dasharray: 5 4;
   }
 
+  // Solo se ve mientras recorre una flecha.
+  .atom-board-pulse {
+    fill: var(--component-blueprint-ok);
+    stroke: var(--component-blueprint-outline);
+    opacity: 0;
+  }
+
   .atom-board-label rect {
-    fill: var(--semantic-color-surface-alt);
+    fill: var(--component-blueprint-paper);
   }
 
   .atom-board-label text,
@@ -68,42 +233,85 @@
     fill: var(--semantic-color-text-secondary);
   }
 
+  // Un carril, no otra caja: un velo y, a la izquierda, el color de su final.
   .atom-board-frame rect {
-    fill: var(--semantic-color-surface-alt);
-    stroke: var(--semantic-color-border-strong);
+    fill: var(--component-blueprint-lane);
+    stroke: none;
+  }
+
+  .atom-board-frame--dashed rect:not(.atom-board-rail) {
+    stroke: var(--semantic-color-text-muted);
+    stroke-dasharray: 5 4;
+  }
+
+  .atom-board-frame--solid rect:not(.atom-board-rail) {
+    stroke: var(--semantic-color-text-muted);
+  }
+
+  .atom-board-axis {
+    fill: none;
+    stroke: var(--semantic-color-text-muted);
+  }
+
+  // La etiqueta del carril, pegada a su filo y del mismo color.
+  .atom-board-tag {
+    display: inline-block;
+    max-width: none;
+    margin: 0;
+    padding-inline: 1em;
+    background: var(--component-blueprint-outline);
+    font-family: var(--semantic-font-family-label);
+    line-height: 1.84;
+    color: var(--component-blueprint-paper);
+  }
+
+  .atom-board-frame--go .atom-board-tag {
+    background: var(--component-blueprint-ok);
+    color: var(--component-blueprint-on-ok);
+  }
+
+  .atom-board-frame--key .atom-board-tag {
+    background: var(--semantic-color-surface-brand);
+    color: var(--component-blueprint-on-key);
+  }
+
+  .atom-board-frame .atom-board-rail {
+    fill: var(--component-blueprint-outline);
+  }
+
+  .atom-board-frame--go .atom-board-rail {
+    fill: var(--component-blueprint-ok);
+  }
+
+  .atom-board-frame--key .atom-board-rail {
+    fill: var(--component-blueprint-line);
   }
 }
 
 @layer syx.molecules {
   .mol-board {
     @include contain(board);
-    border: var(--semantic-border-width) solid var(--semantic-color-border);
-    background: var(--semantic-color-surface-alt);
+    padding: 0;
   }
 
   .mol-board__name {
     max-width: none;
     margin: 0;
-    padding: var(--semantic-space-component-sm);
+    // El lateral libra la escuadra de la esquina.
+    padding: var(--semantic-space-component-sm) var(--semantic-space-component-lg);
     border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
     font-family: var(--semantic-font-family-label);
     font-size: var(--semantic-font-size-caption);
     color: var(--semantic-color-text-secondary);
   }
 
-  // La trama del lienzo. Es fondo y nada depende de verla.
   .mol-board__canvas {
     padding: var(--semantic-space-component-lg) var(--semantic-space-component-sm);
-    background-image: radial-gradient(
-      circle,
-      var(--semantic-color-border-strong) var(--semantic-border-width),
-      transparent var(--semantic-border-width)
-    );
-    background-size: var(--semantic-space-component-lg) var(--semantic-space-component-lg);
   }
 
   .mol-board__svg {
     display: block;
+    overflow: visible; // los sellos asoman por el borde de su pieza
     max-width: 100%;
     height: auto;
     margin-inline: auto;
@@ -111,6 +319,40 @@
 
   .mol-board__svg--wide {
     display: none;
+  }
+
+  // Un tablero que cabe en la columna del titular se dibuja a lo ancho desde
+  // `md`; el que pide las dos columnas espera a `lg` para no encoger el texto.
+  @include beyond($cq-md, board) {
+    .mol-board:not(.mol-board--wide) .mol-board__svg--wide {
+      display: block;
+    }
+
+    .mol-board:not(.mol-board--wide) .mol-board__svg--narrow {
+      display: none;
+    }
+  }
+
+  // En la maqueta de dos columnas siempre cabe. Justo en 1280, la barra de scroll
+  // dejaba el contenedor a 2px del umbral y salía el dibujo de móvil.
+  @include from($bp-xl) {
+    .mol-board:not(.mol-board--wide) .mol-board__svg--wide {
+      display: block;
+    }
+
+    .mol-board:not(.mol-board--wide) .mol-board__svg--narrow {
+      display: none;
+    }
+  }
+
+  @include from($bp-lg) {
+    .mol-board--laptop .mol-board__svg--wide {
+      display: block;
+    }
+
+    .mol-board--laptop .mol-board__svg--narrow {
+      display: none;
+    }
   }
 
   @include beyond($cq-lg, board) {
@@ -123,8 +365,23 @@
     }
   }
 
+  // Una portada no lleva texto que leer: se ve entera en cuanto hay sitio.
+  .mol-board--bare .mol-board__canvas {
+    padding: var(--semantic-space-block) var(--semantic-space-component-lg);
+  }
+
+  @include from($bp-md) {
+    .mol-board--bare .mol-board__svg--wide {
+      display: block;
+    }
+
+    .mol-board--bare .mol-board__svg--narrow {
+      display: none;
+    }
+  }
+
   .mol-board__text {
-    padding: var(--semantic-space-component-sm);
+    padding: var(--semantic-space-component-sm) var(--semantic-space-component-lg);
     border-top: var(--semantic-border-width) solid var(--semantic-color-border);
     font-size: var(--semantic-font-size-ui);
     line-height: var(--semantic-line-height-ui);
