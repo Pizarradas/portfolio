@@ -3,7 +3,7 @@ import { t } from './t.mjs';
 export default {
   slug: 'rules',
   status: 'published',
-  date: '2027-01-07',
+  date: '2026-12-26',
   topic: t('Design systems and AI', 'Sistemas de diseño e IA'),
   related: { file: 'case-syx.html', name: 'SYX' },
   title: t('A rule that cannot fail is only advice', 'Una regla que no puede fallar es solo un consejo'),
