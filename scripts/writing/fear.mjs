@@ -8,7 +8,7 @@ const GUIDE = 'https://github.com/Pizarradas/character-build-stylized/blob/main/
 export default {
   slug: 'fear',
   status: 'published',
-  date: '2026-12-26',
+  date: '2026-12-27',
   topic: t('AI and 3D', 'IA y 3D'),
   related: { file: 'case-syx.html', name: 'SYX' },
   title: t('AI scares me, and it has taken me further', 'La IA me da miedo y me ha llevado más lejos'),
