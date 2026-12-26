@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { LAIYA_PAGES as PAGES, SITE, CV, ogImage, plain, descriptionOf } from './site.config.mjs';
+import { PUBLISHED } from './writing/index.mjs';
 import { CASE_ALIASES, UI, VOICE, SUGGESTIONS, REMOTE, TOUR } from './laiya.config.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -261,6 +262,8 @@ function knowledge(lang) {
     version: 1,
     lang,
     ui: UI[lang],
+    // Los artículos no son páginas de LAIYA: solo sabe cuáles hay y lleva a ellos.
+    notes: PUBLISHED.map(a => ({ file: a.file, title: a.title[lang], topic: a.topic[lang], summary: a.summary[lang] })),
     voice: VOICE[lang],
     suggestions: SUGGESTIONS[lang],
     remote: REMOTE,

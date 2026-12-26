@@ -44,7 +44,7 @@ export default {
         t('My guides did it too.', 'Mis guías también.'),
         t('There were 99.', 'Eran 99.'),
       ],
-      figure: { type: 'dots', columns: 33, rows: 3, alt: t('99 empty circles, one for each class name that did not exist', '99 círculos vacíos, uno por cada nombre de clase que no existía') },
+      figure: { type: 'dots', columns: 11, rows: 9, said: t('Names in the guide', 'Nombres en la guía'), found: t('Those names in the CSS', 'Esos nombres en el CSS'), alt: t('99 empty labels, one for each class name that did not exist', '99 etiquetas vacías, una por cada nombre de clase que no existía') },
       caption: t('One circle per name. Empty, because there was no CSS behind it. Counted on 3 October 2026.', 'Un círculo por nombre. Vacío, porque no había CSS detrás. Contados el 3 de octubre de 2026.'),
       text: t('One guide said it in so many words: “SYX components use the .syx- prefix”. They do not. A new check compares every class cited in the documents agents read with the compiled CSS. The 99 names are now corrected or marked as examples.', 'Una guía lo decía con todas las letras: «los componentes de SYX usan el prefijo .syx-». No es así. Una comprobación nueva compara cada clase citada en los documentos que leen los agentes con el CSS compilado. Los 99 nombres ya están corregidos o marcados como ejemplo.'),
     },
@@ -122,7 +122,6 @@ export default {
       ],
       figure: {
         type: 'cells',
-        shape: 'modes',
         items: [
           ['ui', 'off off', '0/2'],
           ['token', 'off off', '0/2'],

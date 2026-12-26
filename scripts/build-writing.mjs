@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ARTICLES, PUBLISHED } from './writing/index.mjs';
 import { drawBoard, glyph } from './writing/board.mjs';
+import { ARTS } from './writing/art.mjs';
 import { t } from './writing/t.mjs';
 import { SAMPLES } from './writing/samples.mjs';
 import { stamp } from './version.mjs';
@@ -71,35 +72,76 @@ const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g,
 /* ----------------------------------------------------------------- figuras */
 
 // El juego de gráficos. Una idea que pida otro se añade aquí, no en la página.
+const icon = name => `<svg aria-hidden="true" class="atom-board-art mol-figure-art" viewBox="0 0 32 32">${ARTS[name].map(([kind, d]) => `<path${kind ? ` class="is-${kind}"` : ''} d="${d}"></path>`).join('')}</svg>`;
+const MARKS = {
+  on: '<path d="M3 8.5L6.5 12L13 4.5"></path>',
+  bad: '<path d="M4 4L12 12M12 4L4 12"></path>',
+  off: '<path d="M4 4L12 12M12 4L4 12"></path>',
+};
+const mark = m => {
+  if (!(m in MARKS)) throw new Error(`build-writing: no existe la marca «${m}»`);
+  return `<i class="is-${m}"><svg aria-hidden="true" viewBox="0 0 16 16">${MARKS[m]}</svg></i>`;
+};
+
 const FIGURES = {
-  // Un círculo vacío por cosa contada. La capa rellena y la línea solo se ven
-  // mientras js/writing-figures.js pasa la comprobación.
+  // Lo que se nombra frente a lo que existe: dos hojas con las mismas etiquetas,
+  // llenas en una y vacías en la otra. La capa rellena y la línea de la segunda
+  // solo se ven mientras js/writing-figures.js pasa la comprobación.
   dots: (f, id) => {
-    const w = f.columns * 10, h = f.rows * 10;
-    return `<svg aria-label="${attr(f.alt)}" class="mol-ghost-dots" role="img" viewBox="0 0 ${w} ${h}"><defs><pattern height="10" id="dots-${id}" patternUnits="userSpaceOnUse" width="10"><circle cx="5" cy="5" r="3.2"></circle></pattern><pattern height="10" id="dots-${id}-full" patternUnits="userSpaceOnUse" width="10"><circle class="is-full" cx="5" cy="5" r="3.2"></circle></pattern></defs><rect fill="url(#dots-${id})" height="${h}" width="${w}"></rect><rect class="mol-ghost-dots__full" fill="url(#dots-${id}-full)" height="${h}" width="${w}"></rect><path class="mol-ghost-dots__scan" d="M0 0V${h}"></path></svg>`;
+    const W = 22, H = 14;
+    const w = f.columns * W, h = f.rows * H;
+    const total = f.columns * f.rows;
+    const tag = (name, full) => `<pattern height="${H}" id="${name}" patternUnits="userSpaceOnUse" width="${W}"><path${full ? ' class="is-full"' : ''} d="M2 2H14.5L19.5 7L14.5 12H2Z"></path>${full ? '<circle cx="14" cy="7" r="1.3"></circle>' : ''}</pattern>`;
+    const field = (name, own = '') => `<rect${own} fill="url(#${name})" height="${h}" width="${w}"></rect>`;
+    const sheet = (kind, art, label, count, svg) => `<div class="mol-ghosts__sheet mol-ghosts__sheet--${kind}">
+<p class="mol-ghosts__head">${icon(art)}<span>${say(label)}</span><b>${count}</b></p>
+${svg}
+</div>`;
+    const name = `dots-${id}`;
+    return `<div class="mol-ghosts">
+${sheet('said', 'guide', f.said, total, `<svg aria-hidden="true" class="mol-ghosts__field" viewBox="0 0 ${w} ${h}"><defs>${tag(`${name}-said`, true)}</defs>${field(`${name}-said`)}</svg>`)}
+<span class="mol-ghosts__check">${icon('scan')}</span>
+${sheet('found', 'missing', f.found, 0, `<svg aria-label="${attr(f.alt)}" class="mol-ghosts__field mol-ghost-dots" role="img" viewBox="0 0 ${w} ${h}"><defs>${tag(name)}${tag(`${name}-full`, true)}</defs>${field(name)}${field(`${name}-full`, ' class="mol-ghost-dots__full"')}<path class="mol-ghost-dots__scan" d="M0 0V${h}"></path></svg>`)}
+${f.names ? `<div class="mol-ghosts__names"><p>${say(f.some)}</p><ul>${f.names.map(n => `<li><code>${escape(say(n))}</code></li>`).join('')}</ul></div>\n` : ''}</div>`;
   },
-  // Cuadrados agrupados: [rótulo, 'on off ghost', cifra?]. `shape` elige el reparto.
+  // Tareas por grupo: [rótulo, marcas, cifra]. `on` superada; `bad` y `off`, dos
+  // motivos de suspenso. `total` reparte las mismas marcas a escala, con su cifra.
   cells: f => {
-    const SHAPES = { modes: '', versions: ' mol-tally--versions' };
-    if (!(f.shape in SHAPES)) throw new Error(`build-writing: no existe el reparto «${f.shape}»`);
-    const mark = m => `<i${{ on: ' class="is-on"', ghost: ' class="is-ghost"', off: '' }[m] ?? ''}></i>`;
     const items = f.items.map(([label, marks, note]) =>
-      `<li><span aria-hidden="true" class="mol-tally__cells">${marks.split(' ').map(mark).join('')}</span><b>${say(label)}</b>${note ? `<span>${say(note)}</span>` : ''}</li>`);
-    return `<ul class="mol-tally${SHAPES[f.shape]}">\n${items.join('\n')}\n</ul>`;
+      `<li><b>${say(label)}</b><span aria-hidden="true" class="mol-tally__cells">${marks.split(' ').map(mark).join('')}</span><span>${say(note)}</span></li>`);
+    const all = f.items.flatMap(([, marks]) => marks.split(' '));
+    const total = f.total?.map(([m, text]) => {
+      const count = all.filter(x => x === m).length;
+      return `<li class="is-${m}" style="--share:${count}">${mark(m)}<b>${count}</b><span>${say(text)}</span></li>`;
+    });
+    return `<div class="mol-tally">
+${total ? `<ul class="mol-tally__total">${total.join('')}</ul>\n` : ''}<ul class="mol-tally__cards">
+${items.join('\n')}
+</ul>
+</div>`;
   },
-  // Lo que dura cada cosa, mes a mes: [rótulo, [tono, primer mes, último mes]…].
-  // Los meses van de 1 a 12. `on` relleno, `ghost` discontinuo.
+  // Lo hecho con cada versión: [versión, fecha, nombres…]. Una ficha por nombre; con
+  // `*` delante, la que tiene página propia. Sin versión, `null`: van en discontinuo.
+  shelf: f => `<ol class="mol-shelf">
+${f.items.map(([version, when, ...names]) => `<li${version ? '' : ' class="is-ghost"'}><p class="mol-shelf__head"><b>${say(version ?? f.none)}</b>${when ? `<span>${say(when)}</span>` : ''}</p><ul>${names.map(n => {
+    const [own, text] = Array.isArray(n) ? [true, n[0]] : [false, n];
+    return `<li${own ? ' class="is-own"' : ''}>${say(text)}</li>`;
+  }).join('')}</ul></li>`).join('\n')}
+</ol>`,
+  // Lo que dura cada cosa, mes a mes: [rótulo, qué es, [tono, primer mes, último mes,
+  // texto?]…]. Los meses van de 1 a 12. `on`, se cumple; `soft`, a medias; `ghost`, no.
   lanes: f => {
     const [from, to] = f.months;
-    const months = 'JFMAMJJASOND'.slice(from - 1, to);
-    const bar = ([tone, a, b]) => {
-      if (!['on', 'ghost'].includes(tone) || a < from || b > to || a > b) throw new Error(`build-writing: tramo imposible, ${tone} ${a}–${b}`);
-      return `<i class="is-${tone}" style="grid-column:${a - from + 1}/${b - from + 2}"></i>`;
+    const bar = ([tone, a, b, text]) => {
+      if (!['on', 'soft', 'ghost'].includes(tone) || a < from || b > to || a > b) throw new Error(`build-writing: tramo imposible, ${tone} ${a}–${b}`);
+      return `<i class="is-${tone}" style="grid-column:${a - from + 1}/${b - from + 2}">${text ? `<span>${say(text)}</span>` : ''}</i>`;
     };
-    const rows = f.rows.map(([label, ...bars]) => `<li><b>${say(label)}</b><span aria-hidden="true" class="mol-lanes__track">${bars.map(bar).join('')}</span></li>`);
+    const rows = f.rows.map(([label, name, ...bars]) => `<li><b>${say(label)}</b><span class="mol-lanes__name">${say(name)}</span><span class="mol-lanes__track">${bars.map(bar).join('')}</span></li>`);
+    const months = Array.from({ length: to - from + 1 }, (_, i) => t(MONTHS.en[from - 1 + i].slice(0, 3), MONTHS.es[from - 1 + i].slice(0, 3)));
     return `<div class="mol-lanes" style="--lanes-months:${months.length}">
-<p aria-hidden="true" class="mol-lanes__scale">${[...months].map(m => `<span>${say(m)}</span>`).join('')}</p>
-<ul>
+<ul aria-hidden="true" class="mol-lanes__key">${f.key.map(([tone, text]) => `<li><i class="is-${tone}"></i>${say(text)}</li>`).join('')}</ul>
+<p aria-hidden="true" class="mol-lanes__scale">${months.map(m => `<span>${say(m)}</span>`).join('')}</p>
+<ul class="mol-lanes__rows">
 ${rows.join('\n')}
 </ul>
 </div>`;

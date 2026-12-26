@@ -134,6 +134,9 @@
     // contesta qué es ese caso; es la regla de marca más sensible (BRAND §3).
     ownership: ['encargo', 'por encargo', 'un encargo', 'cliente', 'client', 'client work', 'client project', 'for a client', 'commissioned', 'professional project', 'proyecto profesional', 'trabajo profesional', 'professional work', 'es suyo', 'is it his own', 'his own project', 'es un proyecto propio', 'proyecto propio o', 'es de prensa iberica'],
     here: ['esta pagina', 'este caso', 'this page', 'this case', 'aqui', 'here', 'de que va esto', 'what is this', 'is this', 'es esto', 'esto es'],
+    // Lo que publica en «Writing». «Miedo» es el tema de una nota: preguntado así,
+    // se quiere leer eso y no su postura sobre la IA.
+    writing: ['articulos', 'articulo', 'articles', 'article', 'blog', 'notas', 'notes', 'writing', 'posts', 'escribe', 'ha escrito', 'escribe articulos', 'ultima nota', 'ultimo articulo', 'latest note', 'latest article', 'does he write', 'he writes', 'he written', 'has he written', 'da miedo', 'miedo a la ia', 'afraid of ai', 'scared of ai', 'fear of ai', 'fear ai'],
     thanks: ['gracias', 'thanks', 'thank you', 'genial', 'perfecto', 'great', 'perfect'],
     bye: ['adios', 'bye', 'hasta luego', 'goodbye', 'nos vemos', 'see you'],
     destroy: ['rompe', 'rompela', 'rompe la web', 'rompe la pagina', 'destruye', 'destruyela', 'destroy', 'break', 'break it', 'break the page', 'break the site', 'gravedad', 'gravity', 'tira la web', 'smash'],
@@ -342,7 +345,7 @@
     // Lo que queda de la pregunta cuando se quitan el nombre del caso y las
     // palabras de relleno: si queda algo, la pregunta es sobre un detalle.
     const GENERIC = new Set(
-      'caso case proyecto project cuenta cuentame habla hablame about sobre study que trata va more mas info informacion detail detalle resumen summary ensena show abre open ver see tell everything todo'
+      'caso case proyecto project cuenta cuentame habla hablame about sobre study que trata va more mas info informacion detail detalle resumen summary ensena show abre open ver see tell everything todo usa usar use uses used utiliza sabe know knows hace hacer do does ha has work worked trabaja trabajado'
         .split(' ')
         .map(stem),
     );
@@ -431,6 +434,8 @@
     const sectionSuggestions = (page, exceptId) =>
       page.sections.filter(x => x.kicker && x.id !== exceptId && !/^(case study|caso)/i.test(x.kicker)).slice(0, 3).map(x => x.kicker);
 
+    const NOTE_WORDS = new Set('escribe escrito escribir articulo articulos article articles write writes written writing nota notas note notes blog post posts ultima ultimo latest hay tiene'.split(' ').map(stem));
+
     const H = {
       greet: ctx => R({ text: ctx.said && V.helloBack ? pick('helloBack', V.helloBack) : ctx.greeted ? pick('greetAgain', V.greetAgain) : pick('greet', V.greet), suggestions: S.start, mood: 'happy' }),
       identity: () => R({ text: pick('identity', V.identity), suggestions: S.start, mood: 'happy' }),
@@ -496,6 +501,25 @@
       systems: () => {
         const p = pageByFile.get('case-42ds.html');
         return R({ text: V.systems, blocks: p ? [projectBlock(p)] : [], suggestions: S.afterProject, topic: p ? p.file : undefined });
+      },
+      // La nota que mejor contesta por su título, tema y resumen; si ninguna, la última.
+      writing: ctx => {
+        const notes = K.notes || [];
+        if (!notes.length) return R({ text: V.notFound, suggestions: S.fallback, mood: 'sorry' });
+        const asked = tokens(ctx.question || '').filter(t => !NOTE_WORDS.has(t));
+        const scored = notes.map(x => {
+          const own = new Set(tokens(`${x.title} ${x.topic} ${x.summary}`));
+          return { x, s: asked.filter(t => own.has(t) || (SYN[t] || []).some(y => own.has(stem(y)))).length };
+        });
+        const best = scored.reduce((a, b) => (b.s > a.s ? b : a));
+        const chosen = best.s ? [best.x] : [notes[0]];
+        return R({
+          text: fill(best.s ? V.writing : V.writingLatest, { n: word(notes.length) }),
+          blocks: [{ type: 'note', ...chosen[0] }],
+          focus: { file: 'index.html', id: 'latest-note-title' },
+          suggestions: S.afterProject,
+          topic: null,
+        });
       },
       contact: () =>
         R({
@@ -572,7 +596,7 @@
       const n = norm(question);
       if (!n) return Object.assign(H.greet(ctx), { kind: 'intent', intent: 'greet' });
       // Lo que viene a partir de aquí lo ha escrito el visitante.
-      ctx = { ...ctx, said: true };
+      ctx = { ...ctx, said: true, question };
 
       // Las sugerencias que propone el motor dentro de un caso son los
       // kickers de sus secciones, así que pulsar una lleva a esa sección.

@@ -957,7 +957,7 @@
     identity: 'text:LAIYA',
     person: 'text:JLP',
     projects: 'stack',
-    selfDirected: 'neural', // «AI-native execution»: lo que une a los tres es la IA
+    selfDirected: 'neural', // «AI-native execution»: lo que une a los cuatro es la IA
     career: 'stairs',
     tools: 'grid',
     ai: 'neural',
@@ -966,6 +966,7 @@
     contact: 'envelope',
     hire: 'envelope',
     cv: 'page',
+    writing: 'page',
     location: 'pin',
     languages: 'text:ES · EN',
     education: 'cap',
@@ -1033,7 +1034,8 @@
       if (a.intent === 'person') first.blocks = (a.blocks || []).filter(b => b.type === 'quote');
       steps.push(...tourSteps(TOUR_OF[a.intent], first));
     } else if (a.kind === 'intent') {
-      if (a.intent === 'cv') add(fromAnchor('contact.links', { text: a.text }));
+      if (a.intent === 'writing' && FILE === 'index.html') add({ node: frame(a.focus.id), text: a.text, blocks: a.blocks, shape: 'page', fx: ['marks'] });
+      else if (a.intent === 'cv') add(fromAnchor('contact.links', { text: a.text }));
       else if (['location', 'languages', 'education'].includes(a.intent)) add(fromAnchor(`about.${a.intent}`, { text: a.text }));
       else if (a.intent === 'accessibility' || a.intent === 'systems')
         add(fromAnchor('project.42ds', { text: a.text, blocks: (a.blocks || []).filter(b => b.type === 'excerpt'), shape: a.intent === 'accessibility' ? 'access' : 'stack', fx: ['blueprint', 'marks'] }));
@@ -1082,7 +1084,7 @@
     if (!steps.length) {
       const blocks = [...(a.blocks || [])];
       // Lo que vive en otra página: una puerta para ir.
-      if (a.focus && a.focus.file !== FILE && !blocks.some(b => b.type === 'excerpt' || b.type === 'project'))
+      if (a.focus && a.focus.file !== FILE && !blocks.some(b => ['excerpt', 'project', 'note'].includes(b.type)))
         blocks.push({ type: 'goto', file: a.focus.file, id: a.focus.id });
       const sorry = a.kind === 'none';
       steps.push({ node: null, text: a.text, blocks, shape: sorry ? 'text:?' : base, fx: sorry ? ['tremble'] : [] });
@@ -1174,6 +1176,16 @@
           .join('')}
 </div>`;
       }
+
+      // Un artículo: vive fuera de LAIYA, así que se va con un enlace normal.
+      case 'note':
+        return `<div class="mol-laiya-excerpt">
+  <p class="mol-laiya-excerpt__source">${esc(K.ui.notes)} · ${esc(b.topic)}</p>
+  <p class="mol-laiya-excerpt__title">${esc(b.title)}</p>
+  <blockquote class="mol-laiya-quote mol-laiya-quote--plain"><p>${esc(b.summary)}</p></blockquote>
+  <a class="atom-text-link mol-laiya-excerpt__go" href="${esc(b.file)}">${esc(K.ui.readNote)} ${ICON.arrow}</a>
+  <a class="atom-text-link mol-laiya-excerpt__go" href="writing.html">${esc(K.ui.allNotes)} ${ICON.arrow}</a>
+</div>`;
 
       case 'timeline':
         return `<ol class="mol-laiya-timeline">${b.items

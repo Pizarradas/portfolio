@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
-<link href="css/portfolio.css?v=ae3af41d" rel="stylesheet"/>
+<link href="css/portfolio.css?v=6db1026e" rel="stylesheet"/>
 <script>document.documentElement.classList.add("js")</script>
 <!-- Google tag (gtag.js) -->
 <script>
@@ -107,7 +107,18 @@ addEventListener('load', function () {
 <section aria-labelledby="write-title" class="mol-pill">
 <p class="atom-eyebrow">01 · Write</p>
 <h2 id="write-title"><span>The guide was written.</span> <span>Nobody checked it.</span> <span>It was wrong 99 times.</span></h2>
-<figure class="mol-case-figure"><div class="mol-blueprint"><svg aria-label="99 empty circles, one for each class name that did not exist" class="mol-ghost-dots" role="img" viewBox="0 0 330 30"><defs><pattern height="10" id="dots-write" patternUnits="userSpaceOnUse" width="10"><circle cx="5" cy="5" r="3.2"></circle></pattern><pattern height="10" id="dots-write-full" patternUnits="userSpaceOnUse" width="10"><circle class="is-full" cx="5" cy="5" r="3.2"></circle></pattern></defs><rect fill="url(#dots-write)" height="30" width="330"></rect><rect class="mol-ghost-dots__full" fill="url(#dots-write-full)" height="30" width="330"></rect><path class="mol-ghost-dots__scan" d="M0 0V30"></path></svg></div><figcaption>One circle per name. Empty, because there was no CSS behind it. Counted on 3 October 2026.</figcaption></figure>
+<figure class="mol-case-figure"><div class="mol-blueprint"><div class="mol-ghosts">
+<div class="mol-ghosts__sheet mol-ghosts__sheet--said">
+<p class="mol-ghosts__head"><svg aria-hidden="true" class="atom-board-art mol-figure-art" viewBox="0 0 32 32"><path d="M16 8C12 5 7 5 3 6V25C7 24 12 24 16 27C20 24 25 24 29 25V6C25 5 20 5 16 8Z"></path><path class="is-line" d="M16 8V27"></path><path class="is-accent" d="M7 12c2-.4 4 0 6 1M7 17c2-.4 4 0 6 1M19 13c2-1 4-1.4 6-1M19 18c2-1 4-1.4 6-1"></path></svg><span>Names in the guide</span><b>99</b></p>
+<svg aria-hidden="true" class="mol-ghosts__field" viewBox="0 0 242 126"><defs><pattern height="14" id="dots-write-said" patternUnits="userSpaceOnUse" width="22"><path class="is-full" d="M2 2H14.5L19.5 7L14.5 12H2Z"></path><circle cx="14" cy="7" r="1.3"></circle></pattern></defs><rect fill="url(#dots-write-said)" height="126" width="242"></rect></svg>
+</div>
+<span class="mol-ghosts__check"><svg aria-hidden="true" class="atom-board-art mol-figure-art" viewBox="0 0 32 32"><path class="is-line" d="M4 10V4H10M22 4H28V10M28 22V28H22M10 28H4V22"></path><path class="is-line" d="M9 11H23M9 21H23"></path><path class="is-accent" d="M1 16H31"></path></svg></span>
+<div class="mol-ghosts__sheet mol-ghosts__sheet--found">
+<p class="mol-ghosts__head"><svg aria-hidden="true" class="atom-board-art mol-figure-art" viewBox="0 0 32 32"><path class="is-dashed" d="M5 5H27V27H5Z"></path><path class="is-accent" d="M11.5 11.5L20.5 20.5M20.5 11.5L11.5 20.5"></path></svg><span>Those names in the CSS</span><b>0</b></p>
+<svg aria-label="99 empty labels, one for each class name that did not exist" class="mol-ghosts__field mol-ghost-dots" role="img" viewBox="0 0 242 126"><defs><pattern height="14" id="dots-write" patternUnits="userSpaceOnUse" width="22"><path d="M2 2H14.5L19.5 7L14.5 12H2Z"></path></pattern><pattern height="14" id="dots-write-full" patternUnits="userSpaceOnUse" width="22"><path class="is-full" d="M2 2H14.5L19.5 7L14.5 12H2Z"></path><circle cx="14" cy="7" r="1.3"></circle></pattern></defs><rect fill="url(#dots-write)" height="126" width="242"></rect><rect class="mol-ghost-dots__full" fill="url(#dots-write-full)" height="126" width="242"></rect><path class="mol-ghost-dots__scan" d="M0 0V126"></path></svg>
+</div>
+<div class="mol-ghosts__names"><p>Six of them</p><ul><li><code>.atom-btn--sm</code></li><li><code>.atom-btn__icon</code></li><li><code>.atom-tooltip</code></li><li><code>.mol-search</code></li><li><code>.org-header</code></li><li><code>.org-navbar</code></li></ul></div>
+</div></div><figcaption>One label per name. The second time they are empty, because there was no CSS behind them. Counted on 3 October 2026.</figcaption></figure>
 <div class="mol-pill__read">
 <p>My documentation cited 99 classes that did not exist in the CSS. An automatic check found them, not a careful reader.</p>
 <p class="mol-pill__try"><strong>Try it</strong> Pick three names from your guide and look for them in the code.</p>
@@ -117,21 +128,22 @@ addEventListener('load', function () {
 <p class="atom-eyebrow">02 · Check</p>
 <h2 id="check-title"><span>Eight rules in March.</span> <span>One of them, unchecked.</span> <span>For almost seven months.</span></h2>
 <figure class="mol-case-figure"><div class="mol-blueprint"><div class="mol-lanes" style="--lanes-months:10">
-<p aria-hidden="true" class="mol-lanes__scale"><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></p>
-<ul>
-<li><b>R01</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
-<li><b>R02</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
-<li><b>R03</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
-<li><b>R04</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
-<li><b>R05</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
-<li><b>R06</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
-<li><b>R07</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
-<li><b>R08</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-ghost" style="grid-column:1/8"></i><i class="is-on" style="grid-column:8/11"></i></span></li>
-<li><b>R09</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:8/11"></i></span></li>
-<li><b>R10</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:8/11"></i></span></li>
-<li><b>R11</b><span aria-hidden="true" class="mol-lanes__track"><i class="is-on" style="grid-column:8/11"></i></span></li>
+<ul aria-hidden="true" class="mol-lanes__key"><li><i class="is-on"></i>Checked</li><li><i class="is-soft"></i>Only a warning</li><li><i class="is-ghost"></i>Not checked</li></ul>
+<p aria-hidden="true" class="mol-lanes__scale"><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></p>
+<ul class="mol-lanes__rows">
+<li><b>R01</b><span class="mol-lanes__name">No primitives in components</span><span class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
+<li><b>R02</b><span class="mol-lanes__name">No !important</span><span class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
+<li><b>R03</b><span class="mol-lanes__name">Transitions through a mixin</span><span class="mol-lanes__track"><i class="is-soft" style="grid-column:1/8"></i><i class="is-on" style="grid-column:8/11"></i></span></li>
+<li><b>R04</b><span class="mol-lanes__name">Positions through a mixin</span><span class="mol-lanes__track"><i class="is-soft" style="grid-column:1/8"></i><i class="is-on" style="grid-column:8/11"></i></span></li>
+<li><b>R05</b><span class="mol-lanes__name">Component tokens on record</span><span class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
+<li><b>R06</b><span class="mol-lanes__name">Tokens on record reach the CSS</span><span class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
+<li><b>R07</b><span class="mol-lanes__name">Other variables are listed</span><span class="mol-lanes__track"><i class="is-on" style="grid-column:1/11"></i></span></li>
+<li><b>R08</b><span class="mol-lanes__name">Every token is used</span><span class="mol-lanes__track"><i class="is-ghost" style="grid-column:1/8"><span>Written, and nothing else</span></i><i class="is-on" style="grid-column:8/11"></i></span></li>
+<li><b>R09</b><span class="mol-lanes__name">Every mixin exists</span><span class="mol-lanes__track"><i class="is-on" style="grid-column:8/11"></i></span></li>
+<li><b>R10</b><span class="mol-lanes__name">Every exception has a reason</span><span class="mol-lanes__track"><i class="is-on" style="grid-column:8/11"></i></span></li>
+<li><b>R11</b><span class="mol-lanes__name">Components follow the theme</span><span class="mol-lanes__track"><i class="is-on" style="grid-column:8/11"></i></span></li>
 </ul>
-</div></div><figcaption>From March to December 2026. Filled: a machine checks the rule. Dashed: the rule is written and no code checks it, until 30 September.</figcaption></figure>
+</div></div><figcaption>The rules of SYX from March to December 2026. The dashed bar ends on 30 September: that day R08 got its check.</figcaption></figure>
 <div class="mol-pill__read">
 <p>R08 was in the document and no code looked at it. Two more were listed as errors and only gave a warning. Today there are eleven, and a machine checks them all.</p>
 <p class="mol-pill__try"><strong>Try it</strong> Choose the correction you repeat most in your reviews and make a script detect it.</p>
@@ -139,16 +151,16 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="use-title" class="mol-pill">
 <p class="atom-eyebrow">03 · Use</p>
-<h2 id="use-title"><span>One system.</span> <span>Twenty-seven projects.</span> <span>Each one put it to the test.</span></h2>
-<figure class="mol-case-figure"><div class="mol-blueprint"><ul class="mol-tally mol-tally--versions">
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>2.0.1</b><span>1</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i></span><b>3.0.3</b><span>2</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>4.1.0</b><span>6</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>4.2.0</b><span>1</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>5.0.0</b><span>8</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>5.1.0</b><span>5</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-ghost"></i><i class="is-ghost"></i><i class="is-ghost"></i><i class="is-ghost"></i></span><b>—</b><span>4</span></li>
-</ul></div><figcaption>One square per project, by the version of SYX it used. Dashed: the four with no version on record.</figcaption></figure>
+<h2 id="use-title"><span>One system.</span> <span>Twenty-eight projects.</span> <span>Each one put it to the test.</span></h2>
+<figure class="mol-case-figure"><div class="mol-blueprint"><ol class="mol-shelf">
+<li><p class="mol-shelf__head"><b>2.0.1</b><span>Feb</span></p><ul><li>Terra and Velox</li></ul></li>
+<li><p class="mol-shelf__head"><b>3.0.3</b><span>Feb</span></p><ul><li>Emotions</li><li>Ingravity</li></ul></li>
+<li><p class="mol-shelf__head"><b>4.1.0</b><span>Mar</span></p><ul><li>Meridian</li><li>Monitora</li><li>Music Identity Engine</li><li>Language Identity Engine</li><li class="is-own">World Cup 2026</li><li>Emotional Weather Map</li></ul></li>
+<li><p class="mol-shelf__head"><b>4.2.0</b><span>Apr</span></p><ul><li class="is-own">ATLAS</li></ul></li>
+<li><p class="mol-shelf__head"><b>5.0.0</b><span>Oct</span></p><ul><li>Castlevania</li><li>Helio</li><li>Frame V</li><li>Frame IV</li><li>Pigmento</li><li>Pliego</li><li>Hemiciclo 2026</li><li>Strata</li></ul></li>
+<li><p class="mol-shelf__head"><b>5.1.0</b><span>Nov</span></p><ul><li class="is-own">POETICA</li><li>CAST</li><li>Character heads</li><li>Rédito</li><li>Lacre</li><li>Rotativa</li></ul></li>
+<li class="is-ghost"><p class="mol-shelf__head"><b>No version</b><span>on record</span></p><ul><li>Atelier and Obsidiana</li><li>La Divisa and Bodega</li><li>Conversational newspaper</li><li>Modes test</li></ul></li>
+</ol></div><figcaption>One card per project, by the version of SYX it used. In blue, the three with a case on this site. Dashed, the four with no version on record. Counted on 26 December 2026.</figcaption></figure>
 <div class="mol-pill__read">
 <p>There are newspapers, a shop and a 3D journey to the Sun. They are my own projects, and not all of them are finished pieces.</p>
 <p class="mol-pill__try"><strong>Try it</strong> Before you add another piece to your system, use it for something you did not design it for.</p>
@@ -157,17 +169,20 @@ addEventListener('load', function () {
 <section aria-labelledby="measure-title" class="mol-pill">
 <p class="atom-eyebrow">04 · Measure</p>
 <h2 id="measure-title"><span>The agent had the instructions.</span> <span>I gave it eighteen tasks.</span> <span>It passed five.</span></h2>
-<figure class="mol-case-figure"><div class="mol-blueprint"><ul class="mol-tally">
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i></span><b>ux</b><span>2/2</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i></i></span><b>audit</b><span>1/2</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i></i></span><b>migrate</b><span>1/2</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i class="is-on"></i></span><b>brand</b><span>1/2</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>ui</b><span>0/2</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>token</b><span>0/2</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>theme</b><span>0/2</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>sketch</b><span>0/2</span></li>
-<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>creative</b><span>0/2</span></li>
-</ul></div><figcaption>One square per task, two for each working mode of SYX. Filled: passed. Run on 1 October 2026.</figcaption></figure>
+<figure class="mol-case-figure"><div class="mol-blueprint"><div class="mol-tally">
+<ul class="mol-tally__total"><li class="is-on" style="--share:5"><i class="is-on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8.5L6.5 12L13 4.5"></path></svg></i><b>5</b><span>passed</span></li><li class="is-bad" style="--share:4"><i class="is-bad"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i><b>4</b><span>used a token that does not exist</span></li><li class="is-off" style="--share:9"><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i><b>9</b><span>failed for another reason</span></li></ul>
+<ul class="mol-tally__cards">
+<li><b>ux</b><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8.5L6.5 12L13 4.5"></path></svg></i><i class="is-on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8.5L6.5 12L13 4.5"></path></svg></i></span><span>2/2</span></li>
+<li><b>audit</b><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8.5L6.5 12L13 4.5"></path></svg></i><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i></span><span>1/2</span></li>
+<li><b>migrate</b><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8.5L6.5 12L13 4.5"></path></svg></i><i class="is-bad"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i></span><span>1/2</span></li>
+<li><b>brand</b><span aria-hidden="true" class="mol-tally__cells"><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i><i class="is-on"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8.5L6.5 12L13 4.5"></path></svg></i></span><span>1/2</span></li>
+<li><b>ui</b><span aria-hidden="true" class="mol-tally__cells"><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i></span><span>0/2</span></li>
+<li><b>token</b><span aria-hidden="true" class="mol-tally__cells"><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i><i class="is-bad"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i></span><span>0/2</span></li>
+<li><b>theme</b><span aria-hidden="true" class="mol-tally__cells"><i class="is-bad"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i></span><span>0/2</span></li>
+<li><b>sketch</b><span aria-hidden="true" class="mol-tally__cells"><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i><i class="is-bad"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i></span><span>0/2</span></li>
+<li><b>creative</b><span aria-hidden="true" class="mol-tally__cells"><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i><i class="is-off"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4L12 12M12 4L4 12"></path></svg></i></span><span>0/2</span></li>
+</ul>
+</div></div><figcaption>One mark per task, two for each working mode of SYX. Run on 1 October 2026.</figcaption></figure>
 <div class="mol-pill__read">
 <p>The bar was strict: one invented token failed the task. Even so, I would not have known without measuring.</p>
 <p class="mol-pill__try"><strong>Try it</strong> Write five tasks with a clear pass mark before you trust an agent.</p>
@@ -192,4 +207,4 @@ addEventListener('load', function () {
 <blockquote>A rule that cannot fail is only advice.</blockquote>
 <p class="org-article__credit">180 of the 595 commits in SYX carry Claude’s signature next to mine, counted on 26 December 2026. This article was also written with its help.</p>
 </div>
-<nav aria-label="Article navigation" class="org-case-next syx-on-brand"><a href="writing.html"><span>Back</span><strong>All writing</strong></a><a href="case-syx.html"><span>Related case study</span><strong>SYX →</strong></a><a class="org-case-next__contact" href="mailto:profesional.pizarro@gmail.com"><span>Questions about this article?</span><strong>Get in touch →</strong></a></nav></article></main><footer class="org-footer syx-on-brand syx-span-survey"><p>José Luis Pizarro — Senior Product Designer &amp; Design Engineer · Madrid, Spain</p><p class="org-footer__contact"><a href="mailto:profesional.pizarro@gmail.com">profesional.pizarro@gmail.com</a><a href="https://www.linkedin.com/in/joseluispizarrodesign" rel="noopener" target="_blank">LinkedIn ↗</a><a href="jose-luis-pizarro-cv-en.pdf" type="application/pdf">CV (PDF, 1.3 MB)</a><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p></footer><script defer="" src="js/lang-switch.js?v=ca97a038"></script><script defer="" src="js/wordmark.js?v=6b0b9b97"></script><script defer="" src="js/header-context.js?v=068315ca"></script><script defer="" src="js/writing-figures.js?v=b9a02e17"></script></body></html>
+<nav aria-label="Article navigation" class="org-case-next syx-on-brand"><a href="writing.html"><span>Back</span><strong>All writing</strong></a><a href="case-syx.html"><span>Related case study</span><strong>SYX →</strong></a><a class="org-case-next__contact" href="mailto:profesional.pizarro@gmail.com"><span>Questions about this article?</span><strong>Get in touch →</strong></a></nav></article></main><footer class="org-footer syx-on-brand syx-span-survey"><p>José Luis Pizarro — Senior Product Designer &amp; Design Engineer · Madrid, Spain</p><p class="org-footer__contact"><a href="mailto:profesional.pizarro@gmail.com">profesional.pizarro@gmail.com</a><a href="https://www.linkedin.com/in/joseluispizarrodesign" rel="noopener" target="_blank">LinkedIn ↗</a><a href="jose-luis-pizarro-cv-en.pdf" type="application/pdf">CV (PDF, 1.3 MB)</a><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p></footer><script defer="" src="js/lang-switch.js?v=ca97a038"></script><script defer="" src="js/wordmark.js?v=6b0b9b97"></script><script defer="" src="js/header-context.js?v=068315ca"></script><script defer="" src="js/writing-figures.js?v=815a4381"></script></body></html>

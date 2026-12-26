@@ -31,7 +31,7 @@ export const CASE_ALIASES = {
   'case-worldcup.html': ['mundial', 'world cup', 'worldcup', 'futbol', 'football', 'three.js', 'threejs'],
   'case-atlas.html': ['atlas', 'atlas x syx', 'editorial system', 'sistema editorial'],
   'case-illustrations.html': ['ilustraciones', 'illustrations', 'ilustracion', 'illustration', 'dibujo', 'drawing', 'art direction', 'direccion de arte'],
-  'case-poetica.html': ['poetica', 'maquina de poesia', 'poetry machine', 'blender'],
+  'case-poetica.html': ['poetica', 'maquina de poesia', 'poetry machine', 'blender', '3d', 'modelado 3d', '3d modelling', '3d modeling'],
 };
 
 export const UI = {
@@ -63,6 +63,9 @@ export const UI = {
     open: 'Open the case',
     showOnPage: 'Show me on the page',
     goTo: 'Take me there',
+    notes: 'Writing',
+    readNote: 'Read the note',
+    allNotes: 'All writing',
     openLive: 'Open the site',
     openRepo: 'Repository',
     sections: 'Inside this case',
@@ -110,6 +113,9 @@ export const UI = {
     open: 'Abrir el caso',
     showOnPage: 'Enséñamelo en la página',
     goTo: 'Llévame',
+    notes: 'Notas',
+    readNote: 'Leer la nota',
+    allNotes: 'Todas las notas',
     openLive: 'Abrir la web',
     openRepo: 'Repositorio',
     sections: 'Dentro del caso',
@@ -179,6 +185,8 @@ export const VOICE = {
     work: '{name} is on the project index of the {case} case:',
     worksOf: '{version}, in the project index:',
     worksAll: '{N} projects built with {case} so far. The most recent:',
+    writing: 'He has {n} notes published. The closest to what you ask:',
+    writingLatest: 'He writes short notes on what he learns while building. He has {n} published. The latest:',
     notFound: 'That isn’t in the portfolio, and I don’t make things up. You could ask José directly, or try one of these.',
     remoteFail: '',
     // Un fallo del propio LAIYA, no una pregunta sin respuesta: decir que
@@ -226,6 +234,8 @@ export const VOICE = {
     work: '{name} está en el índice de proyectos del caso {case}:',
     worksOf: '{version}, en el índice de proyectos:',
     worksAll: '{N} proyectos hechos con {case} hasta ahora. Los más recientes:',
+    writing: 'Tiene {n} notas publicadas. La que más se acerca a lo que preguntas:',
+    writingLatest: 'Escribe notas cortas sobre lo que aprende al construir. Tiene {n} publicadas. La última:',
     notFound: 'Eso no está en el portfolio, y no me invento nada. Puedes preguntárselo a José directamente, o probar con alguna de estas.',
     remoteFail: '',
     failed: 'Algo ha fallado por mi parte. Vuelve a preguntármelo.',

@@ -1,0 +1,488 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// Los gráficos de un artículo que no son un tablero. El marcado sale de `FIGURES`
+// (scripts/build-writing.mjs) y se dibujan sobre un plano (`_blueprint.scss`).
+//
+// Comparten el vocabulario del tablero: papel blanco con contorno y sombra dura para
+// lo que existe, verde lo que pasa, azul lo demás y discontinuo lo que falta.
+@layer syx.molecules {
+  .mol-figure-art {
+    flex: none;
+    width: var(--semantic-space-component-lg);
+    height: var(--semantic-space-component-lg);
+  }
+
+  // Nombrar frente a existir: dos hojas y la comprobación en medio.
+  .mol-ghosts {
+    --piece-shadow: var(--semantic-space-component-3xs) var(--semantic-space-component-3xs) 0 var(--component-blueprint-shadow);
+
+    display: grid;
+    gap: var(--semantic-space-component-md);
+    align-items: center;
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+
+    @include from($bp-md) {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+  }
+
+  .mol-ghosts__sheet {
+    border: var(--semantic-border-width) solid var(--component-blueprint-outline);
+    background: var(--component-blueprint-piece);
+    box-shadow: var(--piece-shadow);
+  }
+
+  .mol-ghosts__sheet--found {
+    border-style: dashed;
+    background: none;
+    box-shadow: none;
+  }
+
+  .mol-ghosts__head {
+    display: flex;
+    gap: var(--semantic-space-component-sm);
+    align-items: center;
+    max-width: none;
+    margin: 0;
+    padding: var(--semantic-space-component-xs) var(--semantic-space-component-md);
+    border-bottom: var(--semantic-border-width) solid var(--component-blueprint-outline);
+    background: var(--component-blueprint-panel);
+    font-size: var(--semantic-font-size-ui);
+  }
+
+  .mol-ghosts__sheet--found .mol-ghosts__head {
+    border-bottom-style: dashed;
+    background: none;
+  }
+
+  .mol-ghosts__head b {
+    margin-inline-start: auto;
+    font-family: var(--semantic-font-family-ui);
+    font-size: var(--semantic-font-size-title-sm);
+    font-weight: var(--semantic-font-weight-medium);
+    line-height: var(--semantic-line-height-display);
+    color: var(--component-blueprint-line);
+  }
+
+  .mol-ghosts__field {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: var(--semantic-space-component-sm);
+  }
+
+  .mol-ghosts__field path {
+    fill: none;
+    stroke: var(--component-blueprint-line);
+    stroke-width: 0.7;
+    stroke-dasharray: 1.8 1.3;
+  }
+
+  .mol-ghosts__field .is-full {
+    fill: var(--component-blueprint-line);
+    stroke-dasharray: none;
+  }
+
+  .mol-ghosts__field circle {
+    fill: var(--component-blueprint-piece);
+  }
+
+  // Solo existen mientras corre la animación: sin JS se ve el resultado.
+  .mol-ghost-dots__full,
+  .mol-ghost-dots__scan {
+    opacity: 0;
+  }
+
+  .mol-ghosts__field .mol-ghost-dots__scan {
+    stroke: var(--component-blueprint-outline);
+    stroke-width: 1;
+    stroke-dasharray: none;
+  }
+
+  .mol-ghosts__check {
+    display: grid;
+    justify-self: center;
+    padding: var(--semantic-space-component-xs);
+    border: var(--semantic-border-width) solid var(--component-blueprint-outline);
+    border-radius: var(--semantic-radius-pill);
+    background: var(--component-blueprint-piece);
+    box-shadow: var(--piece-shadow);
+  }
+
+  .mol-ghosts__names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--semantic-space-component-xs) var(--semantic-space-component-md);
+    align-items: baseline;
+
+    @include from($bp-md) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .mol-ghosts__names p {
+    margin: 0;
+  }
+
+  .mol-ghosts__names ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--semantic-space-component-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mol-ghosts__names code {
+    display: block;
+    padding: var(--semantic-space-component-3xs) var(--semantic-space-component-xs);
+    border: var(--semantic-border-width) dashed var(--component-blueprint-line);
+    background: none;
+    font-family: var(--semantic-font-family-code);
+    font-size: inherit;
+    color: var(--semantic-color-text);
+  }
+
+  // Tareas por modo: el total a escala y, debajo, una ficha por modo. Cada ficha dice
+  // también su cifra en texto y cada marca tiene su dibujo: el color no va solo.
+  .mol-tally {
+    display: grid;
+    gap: var(--semantic-space-component-lg);
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+  }
+
+  .mol-tally ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mol-tally b {
+    font-weight: var(--semantic-font-weight-medium);
+  }
+
+  .mol-tally i {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: var(--semantic-border-width) solid var(--component-blueprint-outline);
+    background: var(--component-blueprint-piece);
+  }
+
+  .mol-tally i svg {
+    width: 62%;
+    fill: none;
+    stroke: var(--component-blueprint-outline);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mol-tally i.is-on {
+    background: var(--component-blueprint-ok);
+  }
+
+  .mol-tally i.is-bad {
+    background: var(--component-blueprint-line);
+  }
+
+  .mol-tally i.is-bad svg {
+    stroke: var(--component-blueprint-piece);
+  }
+
+  .mol-tally__total {
+    gap: var(--semantic-space-component-xs);
+  }
+
+  .mol-tally__total li {
+    display: grid;
+    grid-template-columns: var(--semantic-space-component-lg) auto minmax(0, 1fr);
+    gap: var(--semantic-space-component-sm);
+    align-items: center;
+  }
+
+  .mol-tally__total b {
+    font-family: var(--semantic-font-family-ui);
+    font-size: var(--semantic-font-size-title-sm);
+    line-height: var(--semantic-line-height-display);
+  }
+
+  .mol-tally__cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--semantic-space-component-sm);
+  }
+
+  .mol-tally__cards li {
+    display: grid;
+    gap: var(--semantic-space-component-xs);
+    padding: var(--semantic-space-component-xs);
+    border: var(--semantic-border-width) solid var(--component-blueprint-outline);
+    background: var(--component-blueprint-piece);
+    box-shadow: var(--semantic-space-component-3xs) var(--semantic-space-component-3xs) 0 var(--component-blueprint-shadow);
+  }
+
+  .mol-tally__cards li > span:last-child {
+    color: var(--semantic-color-text-secondary);
+  }
+
+  .mol-tally__cells {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--semantic-space-component-2xs);
+  }
+
+  // Con sitio, el total es una barra de dieciocho partes: cada motivo ocupa las suyas.
+  @include from($bp-md) {
+    .mol-tally ul.mol-tally__total {
+      display: flex;
+      gap: 0;
+      border: var(--semantic-border-width) solid var(--component-blueprint-outline);
+      box-shadow: var(--semantic-space-component-3xs) var(--semantic-space-component-3xs) 0 var(--component-blueprint-shadow);
+    }
+
+    .mol-tally__total li {
+      flex: var(--share) 1 0;
+      grid-template-columns: auto minmax(0, 1fr);
+      padding: var(--semantic-space-component-sm) var(--semantic-space-component-md);
+      background: var(--component-blueprint-piece);
+    }
+
+    .mol-tally__total li + li {
+      border-inline-start: var(--semantic-border-width) solid var(--component-blueprint-outline);
+    }
+
+    .mol-tally__total .is-on {
+      background: var(--component-blueprint-ok);
+      color: var(--component-blueprint-on-ok);
+    }
+
+    .mol-tally__total .is-bad {
+      background: var(--component-blueprint-line);
+      color: var(--component-blueprint-on-key);
+    }
+
+    .mol-tally__total i {
+      display: none;
+    }
+  }
+
+  @include from($bp-lg) {
+    .mol-tally__cards {
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+    }
+  }
+
+  // Los proyectos, con su nombre, sobre la versión con la que se hicieron.
+  .mol-shelf {
+    display: grid;
+    gap: var(--semantic-space-component-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+  }
+
+  .mol-shelf > li {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: var(--semantic-space-component-sm);
+    align-items: start;
+  }
+
+  .mol-shelf__head {
+    display: grid;
+    margin: 0;
+    color: var(--semantic-color-text-secondary);
+  }
+
+  .mol-shelf__head b {
+    font-size: var(--semantic-font-size-ui);
+    font-weight: var(--semantic-font-weight-medium);
+    color: var(--semantic-color-text);
+  }
+
+  .mol-shelf ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--semantic-space-component-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mol-shelf ul li {
+    display: grid;
+    align-items: center;
+    padding: var(--semantic-space-component-2xs) var(--semantic-space-component-xs);
+    border: var(--semantic-border-width) solid var(--component-blueprint-outline);
+    background: var(--component-blueprint-piece);
+    box-shadow: var(--semantic-space-component-3xs) var(--semantic-space-component-3xs) 0 var(--component-blueprint-shadow);
+    line-height: var(--semantic-line-height-title);
+  }
+
+  .mol-shelf ul .is-own {
+    background: var(--component-blueprint-line);
+    color: var(--component-blueprint-on-key);
+  }
+
+  .mol-shelf .is-ghost ul li {
+    border-style: dashed;
+    border-color: var(--semantic-color-text-secondary);
+    background: none;
+    box-shadow: none;
+  }
+
+  // Con sitio, una columna por versión: las fichas crecen desde una línea común.
+  @include from($bp-lg) {
+    .mol-shelf {
+      grid-template-columns: repeat(7, minmax(min-content, 1fr));
+      gap: var(--semantic-space-component-sm);
+      align-items: end;
+    }
+
+    // `1fr` a secas: la columna no baja del ancho de su palabra más larga.
+    .mol-shelf > li {
+      grid-template-columns: 1fr;
+    }
+
+    .mol-shelf__head {
+      order: 1;
+      padding-block-start: var(--semantic-space-component-xs);
+      border-top: var(--semantic-border-width-strong) solid var(--component-blueprint-outline);
+    }
+
+    .mol-shelf .is-ghost .mol-shelf__head {
+      border-top-style: dashed;
+    }
+
+    .mol-shelf ul {
+      display: grid;
+    }
+
+    .mol-shelf ul li {
+      min-height: var(--semantic-space-component-xl);
+    }
+  }
+
+  // Duración, mes a mes. Una barra por tramo, con el nombre de lo que mide.
+  .mol-lanes {
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+  }
+
+  .mol-lanes ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mol-lanes__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--semantic-space-component-xs) var(--semantic-space-component-lg);
+  }
+
+  .mol-lanes__key li {
+    display: flex;
+    gap: var(--semantic-space-component-xs);
+    align-items: center;
+  }
+
+  .mol-lanes__key i {
+    width: var(--semantic-space-component-lg);
+    height: var(--semantic-space-component-sm);
+  }
+
+  .mol-lanes__rows {
+    display: grid;
+    gap: var(--semantic-space-component-xs);
+  }
+
+  .mol-lanes__scale,
+  .mol-lanes__track {
+    display: grid;
+    grid-template-columns: repeat(var(--lanes-months), minmax(0, 1fr));
+  }
+
+  // Los meses siguen hacia abajo como líneas: así se lee cuándo empieza cada barra.
+  .mol-lanes__track {
+    grid-column: 1 / -1;
+    background: repeating-linear-gradient(90deg, var(--component-blueprint-shadow) 0 var(--semantic-border-width), transparent 0 calc(100% / var(--lanes-months)));
+  }
+
+  .mol-lanes__scale {
+    max-width: none;
+    margin: var(--semantic-space-component-md) 0 var(--semantic-space-component-xs);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  .mol-lanes__rows li {
+    display: grid;
+    grid-template-columns: var(--semantic-space-component-xl) minmax(0, 1fr);
+    gap: var(--semantic-space-component-3xs) var(--semantic-space-component-xs);
+    align-items: center;
+  }
+
+  .mol-lanes b {
+    font-weight: var(--semantic-font-weight-medium);
+    line-height: var(--semantic-line-height-title);
+    color: var(--component-blueprint-line);
+  }
+
+  .mol-lanes i {
+    display: flex;
+    align-items: center;
+    border: var(--semantic-border-width) solid var(--component-blueprint-outline);
+    font-style: normal;
+  }
+
+  .mol-lanes__track i {
+    height: var(--semantic-space-component-lg);
+    padding-inline: var(--semantic-space-component-xs);
+  }
+
+  .mol-lanes .is-on {
+    background: var(--component-blueprint-ok);
+  }
+
+  .mol-lanes__track .is-on {
+    box-shadow: var(--semantic-space-component-3xs) var(--semantic-space-component-3xs) 0 var(--component-blueprint-ok-shadow);
+  }
+
+  // A medias: la misma barra, rayada.
+  .mol-lanes .is-soft {
+    background: repeating-linear-gradient(135deg, var(--component-blueprint-ok) 0 var(--semantic-space-component-3xs), var(--component-blueprint-piece) 0 var(--semantic-space-component-2xs));
+  }
+
+  .mol-lanes .is-ghost {
+    border-style: dashed;
+    background: var(--component-blueprint-paper);
+  }
+
+  .mol-lanes__track :is(.is-soft, .is-ghost) {
+    border-inline-end: 0;
+  }
+
+  @include from($bp-md) {
+    .mol-lanes {
+      --lanes-name: 17rem;
+    }
+
+    .mol-lanes__scale {
+      padding-inline-start: calc(var(--semantic-space-component-xl) + var(--lanes-name) + var(--semantic-space-component-xs) * 2);
+    }
+
+    .mol-lanes__rows li {
+      grid-template-columns: var(--semantic-space-component-xl) var(--lanes-name) minmax(0, 1fr);
+    }
+
+    .mol-lanes__track {
+      grid-column: auto;
+    }
+  }
+}

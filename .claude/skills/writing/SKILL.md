@@ -65,9 +65,10 @@ El juego es cerrado. Si una idea pide otro, se añade a `FIGURES` en
 
 | `type` | Para |
 |---|---|
-| `dots` | un recuento de cosas que faltan |
-| `cells` | casillas por grupo; `shape`: `modes` o `versions`. `ghost` es lo que falta |
-| `lanes` | cuánto dura cada cosa, mes a mes: `['on', 3, 12]` |
+| `dots` | lo que se nombra frente a lo que existe, con el total y, si hay, algunos `names` reales |
+| `cells` | tareas por grupo: `on` superada, `bad` y `off` dos motivos de suspenso; `total` da la suma a escala |
+| `shelf` | piezas con nombre apiladas por versión; entre corchetes, la que tiene página propia |
+| `lanes` | cuánto dura cada cosa, mes a mes: `['on', 3, 12]`; `soft` es a medias y `ghost`, que falta |
 | `code` | nombres o código literal; no se traduce |
 | `board` | una idea con forma: un camino, una bifurcación, una comparación |
 
@@ -166,8 +167,9 @@ lo calcula `scripts/writing/board.mjs`, para el ancho y para el móvil.
   forma, el generador lo dice.
 - **El verde no basta.** La primera vez, la página salió sin estilos con todas las
   comprobaciones pasadas. Hay que abrirla.
-- **LAIYA no conoce los artículos.** Su motor trata como un caso todo lo que no es la
-  home.
+- **LAIYA no entra en los artículos.** Su motor trata como un caso todo lo que no es la
+  home. Sí sabe cuáles hay: título, tema y resumen salen de `PUBLISHED` al ejecutar
+  `npm run build:laiya`, que hay que pasar al publicar uno.
 
 ## Antes de terminar
 

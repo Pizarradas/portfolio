@@ -33,6 +33,21 @@ const engines = Object.fromEntries(
 
 // [idioma, pregunta, esperado, contexto opcional]
 const CASES = [
+  // Writing: los artículos no son páginas suyas, pero sabe que existen
+  ['es', '¿Escribe artículos?', 'intent:writing'],
+  ['es', '¿Tiene blog?', 'intent:writing'],
+  ['es', '¿Cuál es su último artículo?', 'intent:writing'],
+  ['es', '¿Qué ha escrito sobre la IA?', 'intent:writing'],
+  ['es', '¿Le da miedo la IA?', 'intent:writing'],
+  ['en', 'Does he write?', 'intent:writing'],
+  ['en', 'Show me his writing', 'intent:writing'],
+  ['en', 'What is his latest article?', 'intent:writing'],
+  ['en', 'Is he afraid of AI?', 'intent:writing'],
+  ['en', 'How do I write to him?', 'intent:contact'],
+  ['es', '¿Sabe 3D?', 'file:case-poetica.html'],
+  ['en', 'Does he do 3D?', 'file:case-poetica.html'],
+  ['es', '¿Usa Blender?', 'file:case-poetica.html'],
+
   // Lo básico
   ['en', 'Who is José?', 'intent:person'],
   ['en', 'What does he do?', 'intent:person'],

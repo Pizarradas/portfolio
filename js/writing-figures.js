@@ -31,7 +31,7 @@
       const width = svg.viewBox.baseVal.width;
       tl.set([full, scan], { opacity: 1 }, 0)
         // La trama está fijada al dibujo, así que recortar la capa por la
-        // izquierda no mueve los círculos: solo los vacía.
+        // izquierda no mueve las etiquetas: solo las vacía.
         .fromTo(full, { attr: { x: 0, width } }, { attr: { x: width, width: 0 }, duration: 2.2, ease: 'power1.inOut' }, 0.3)
         .fromTo(scan, { x: 0 }, { x: width, duration: 2.2, ease: 'power1.inOut' }, 0.3)
         .to(scan, { opacity: 0, duration: 0.2 });
@@ -41,21 +41,20 @@
       chart.querySelectorAll('.mol-lanes__track i').forEach(bar => {
         const [from, to] = [bar.style.gridColumnStart, bar.style.gridColumnEnd].map(Number);
         // Recorte y no escala: escalado, el trazo discontinuo se deforma.
-        tl.fromTo(bar, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: (to - from) * MONTH, ease: 'none' }, (from - 1) * MONTH);
+        tl.fromTo(bar, { clipPath: 'inset(-1px 100% -8px 0%)' }, { clipPath: 'inset(-1px -1% -8px 0%)', duration: (to - from) * MONTH, ease: 'none' }, (from - 1) * MONTH);
       });
     },
-    '.mol-tally--versions': (chart, tl) => {
-      chart.querySelectorAll('.mol-tally__cells').forEach((pile, i) => {
+    '.mol-shelf': (chart, tl) => {
+      chart.querySelectorAll('ul').forEach((pile, i) => {
         tl.from([...pile.children].reverse(), { y: -24, opacity: 0, duration: 0.4, ease: 'power2.out', stagger: 0.08 }, i * 0.2);
       });
     },
     '.mol-tally': (chart, tl) => {
       chart.querySelectorAll('.mol-tally__cells i').forEach((cell, i) => {
         const at = i * 0.13;
-        tl.from(cell, { opacity: 0.2, duration: 0.2, ease: 'none' }, at);
+        tl.from(cell, { opacity: 0, duration: 0.2, ease: 'none' }, at);
         if (cell.classList.contains('is-on')) {
-          tl.from(cell, { backgroundColor: 'rgba(0, 0, 0, 0)', duration: 0.12, ease: 'none' }, at + 0.15)
-            .from(cell, { scale: 0.7, duration: 0.45, ease: 'back.out(2.5)' }, at + 0.15);
+          tl.from(cell, { scale: 0.6, duration: 0.45, ease: 'back.out(2.5)' }, at);
         }
       });
     },
