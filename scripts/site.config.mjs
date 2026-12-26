@@ -22,7 +22,7 @@ export const BASE = 'https://joseluispizarro.com';
 // §6 forbids the personal address anywhere on the site.
 export const SITE = {
   name: 'José Luis Pizarro',
-  jobTitle: 'Product Designer & Front-End Engineer',
+  jobTitle: 'Senior Product Designer & Design Engineer',
   email: 'profesional.pizarro@gmail.com',
   locality: 'Madrid',
   country: 'ES',

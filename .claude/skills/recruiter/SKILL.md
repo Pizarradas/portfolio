@@ -23,7 +23,7 @@ rompió, esta demuestra que persuade. Para cambios pequeños no entra.
 
 ## El perfil que se audita
 
-Product Designer & Front-End Engineer, más de veinte años, sistemas multimarca,
+Senior Product Designer & Design Engineer, más de veinte años, sistemas multimarca,
 ejecución con IA gobernada, origen editorial. Los cinco registros que lo
 sostienen están en `BRAND.md` §1.
 
@@ -114,7 +114,7 @@ Qué buscar:
 
 ### 4. Posicionamiento — a qué vacante contesta
 
-- Las dos mitades del título —Product Designer **y** Front-End Engineer— tienen
+- Las dos mitades del título —Product Designer **y** Design Engineer— tienen
   que sostenerse con casos, y la home no puede obligar a elegir una.
 - **La IA.** Dos de los seis casos son de IA y los dos son propios. Si el
   conjunto se lee como «hace cosas con IA», el perfil baja de categoría. La

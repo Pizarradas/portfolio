@@ -189,7 +189,7 @@ function cardHtml({ kicker, headline }) {
   </div>
   <h1>${escapeHtml(headline)}</h1>
   <div class="foot">
-    <div><b>José Luis Pizarro</b> — Product Designer &amp; Front-End Engineer</div>
+    <div><b>José Luis Pizarro</b> — Senior Product Designer &amp; Design Engineer</div>
     <div>Madrid</div>
   </div>
 </div>

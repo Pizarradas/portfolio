@@ -80,7 +80,7 @@ const ROLES = [
   },
   {
     org: 'Prensa Ibérica', from: '2023-07', to: '2026-08', scope: 4,
-    role: 'Product Designer & Front-End Engineer', tag: 'Multi-brand',
+    role: 'Senior Product Designer & Design Engineer', tag: 'Multi-brand',
     note: '42DS: design tokens, WCAG 2.1 AA and a core shared across the group.',
     said: 'The system became a product used by others.',
     where: 'Madrid, Spain',
