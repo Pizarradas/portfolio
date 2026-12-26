@@ -191,14 +191,17 @@
     }
 
     // En el índice, el enlace cubre todo el bloque: señalarlo recorre la portada.
-    const latest = document.querySelector('.mol-writing-latest');
+    // En el artículo lo hace solo, una vez, al llegar.
+    const cover = document.querySelector('.mol-writing-latest, .org-case-opener__cover');
     let tour = null;
-    latest?.addEventListener('pointerenter', ({ pointerType }) => {
-      if (pointerType !== 'mouse' || calm.matches || tour?.isActive()) return;
-      const drawing = [...latest.querySelectorAll('.mol-board__svg')].find(s => getComputedStyle(s).display !== 'none');
+    const travel = () => {
+      const drawing = [...cover.querySelectorAll('.mol-board__svg')].find(s => s.getBoundingClientRect().width);
+      if (!drawing || calm.matches || tour?.isActive()) return;
       tour = gsap.timeline();
       drawing.querySelectorAll('.atom-board-edge').forEach(edge => pulse(edge, tour, (Number(edge.dataset.step) - 1) * 0.25, 0.45));
-    });
+    };
+    if (cover?.matches('.org-case-opener__cover')) gsap.delayedCall(0.8, travel);
+    else cover?.addEventListener('pointerenter', ({ pointerType }) => pointerType === 'mouse' && travel());
 
     const settleAll = () => [...running.keys()].forEach(settle);
     addEventListener('beforeprint', settleAll);

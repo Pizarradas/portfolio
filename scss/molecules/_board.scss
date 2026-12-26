@@ -370,12 +370,24 @@
     padding: var(--semantic-space-block) var(--semantic-space-component-lg);
   }
 
+  .mol-board--upright .mol-board__canvas {
+    padding-block: var(--semantic-space-component-lg);
+  }
+
+  // La vertical trae un solo dibujo, a cualquier ancho.
+  .mol-board--upright.mol-board .mol-board__svg--narrow {
+    display: block;
+    width: 100%;
+    max-width: 17rem;
+    height: auto;
+  }
+
   @include from($bp-md) {
     .mol-board--bare .mol-board__svg--wide {
       display: block;
     }
 
-    .mol-board--bare .mol-board__svg--narrow {
+    .mol-board--bare:not(.mol-board--upright) .mol-board__svg--narrow {
       display: none;
     }
   }

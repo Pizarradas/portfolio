@@ -186,14 +186,14 @@ function pageOf({ file, title, search = title, description, main, current, js: o
   return html;
 }
 
-const opener = ({ eyebrow, title, lede, meta, variant = '' }) => `<header class="org-case-opener${variant}">
+const opener = ({ eyebrow, title, lede, meta, cover = '', variant = '' }) => `<header class="org-case-opener${variant}">
 <div class="org-case-opener__band syx-on-brand syx-span-survey">
 <div class="org-case-opener__copy">
 <p class="atom-eyebrow">${eyebrow}</p>
 <h1>${say(title)}</h1>
 <p class="org-case-opener__lede">${say(lede)}</p>
 ${meta ? `<p class="org-article__meta">${meta}</p>\n` : ''}</div>
-</div>
+${cover && `<figure class="mol-case-figure org-case-opener__cover">${cover}</figure>\n`}</div>
 </header>`;
 
 const exits = (label, cells) => `<nav aria-label="${attr(label)}" class="org-case-next syx-on-brand">${cells
@@ -232,6 +232,8 @@ ${p.tryIt ? `<p class="mol-pill__try"><strong>${say(t('Try it', 'Pruébalo'))}</
     eyebrow: say(t(`Writing · ${a.topic.en}`, `Notas · ${a.topic.es}`)),
     title: a.title,
     lede: a.lede,
+    // La misma portada que en el índice: quien llega de fuera no la ha visto.
+    cover: await FIGURES.board({ ...a.cover, id: `opener-${a.slug}`, bare: 'upright' }),
     // Quién y cuándo, a la vista y con enlace: es lo primero que se mira para fiarse.
     meta: `<a href="/#about" rel="author">${say('José Luis Pizarro')}</a>${dateOf(a)}<span>${minutesOf(a)}</span>`,
   })}

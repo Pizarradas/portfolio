@@ -257,7 +257,8 @@ azul con tres tonos de estado (ver «Color»).
   Tiene expresiones (sorpresa, escepticismo, enfado, mareo, sueño), bizquea
   hacia la nariz si se la mantiene pulsada, guiña con doble clic, niega con
   la cabeza cuando se harta, mira el botón de la portada y asiente al llegar
-  a él (también con teclado) y agacha la cabeza al hacer scroll. Contesta
+  a él (también con teclado) y agacha la cabeza al hacer scroll. Cada enlace del
+  menú tiene su gesto y su frase: uno nuevo se añade en `NAV` de ese fichero. Contesta
   con un bocadillo cuando
   se la pincha o se la gira. El bocadillo es un globo de tebeo de los ochenta
   —papel blanco, contorno y sombra dura en navy, mayúsculas— y es la única

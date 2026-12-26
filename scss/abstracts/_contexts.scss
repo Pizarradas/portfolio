@@ -123,6 +123,14 @@
     color: var(--semantic-color-text);
   }
 
+  // Papel claro dentro de una sección oscura: devuelve el mapa claro a lo que hay
+  // dentro. No pinta fondo, lo trae la pieza (un plano de «Writing» en la banda).
+  .syx-on-paper {
+    @include ink.base-light;
+
+    color: var(--semantic-color-text);
+  }
+
   // El header sticky, cuando lo que pasa por debajo es una sección oscura.
   //
   // El header es cristal: una superficie a 68 % de `--semantic-color-surface`

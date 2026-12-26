@@ -46,7 +46,8 @@ Entre 300 y 400 palabras sin contar los pies. Lo que hizo la IA se dice en `cred
 **La portada (`cover`)** es obligatoria: la idea del artículo en un tablero de tres o
 cuatro piezas, con textos de hasta cuatro palabras. En el índice, el último artículo la
 enseña entera y los anteriores la llevan como firma, solo con los dibujos; por eso cada
-pieza lleva `art`, salvo un `diamond`. El índice se ordena y se numera solo.
+pieza lleva `art`, salvo un `diamond`. También sale, en
+vertical, en la banda azul del artículo desde 1002 px. El índice se ordena y se numera solo.
 `writing-preview.html` (solo en local) lo enseña con los borradores dentro.
 
 **Para que se encuentre.** `search` es el título de Google: lo que alguien teclearía, en

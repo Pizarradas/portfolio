@@ -67,6 +67,19 @@
     }
   }
 
+  // La portada de un artículo, en la columna de la pieza. Sin las dos columnas no
+  // sale: retrasaría la lectura una pantalla entera.
+  .org-case-opener__cover {
+    display: none;
+    margin: 0;
+  }
+
+  @include from($bp-lg) {
+    .org-case-opener__cover {
+      display: block;
+    }
+  }
+
   // La de un índice: baja y a lo ancho. Lo que se ha venido a ver es la lista, y
   // tiene que asomar en la primera pantalla.
   .org-case-opener--index .org-case-opener__band {

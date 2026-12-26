@@ -597,6 +597,8 @@ export async function drawBoard(b, dict) {
     if (narrow.width <= NARROW.max) break;
   }
   // Una portada: el dibujo solo. Quien la usa ya dice la idea con palabras.
+  // `upright` es solo el dibujo vertical, para una columna estrecha.
+  if (b.bare === 'upright') return `<div class="mol-board mol-board--bare mol-board--upright mol-blueprint syx-on-paper"><div class="mol-board__canvas">${svg(b, narrow, 'narrow', NARROW)}</div></div>`;
   if (b.bare) return `<div class="mol-board mol-board--bare mol-blueprint"><div class="mol-board__canvas">${svg(b, wide, 'wide', WIDE)}${svg(b, narrow, 'narrow', NARROW)}</div></div>`;
   return `<div class="mol-board mol-blueprint${b.paper === 'night' ? ' syx-on-night' : ''}${wide.width > COLUMN ? ` mol-board--wide${wide.width <= LAPTOP ? ' mol-board--laptop' : ''}` : ''}">
 <p class="mol-board__name">${esc(b.name)}</p>
