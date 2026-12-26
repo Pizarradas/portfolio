@@ -160,4 +160,20 @@
     <lastmod>2026-12-26</lastmod>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://joseluispizarro.com/writing-fear.html</loc>
+    <xhtml:link href="https://joseluispizarro.com/writing-fear.html" hreflang="en" rel="alternate"/>
+    <xhtml:link href="https://joseluispizarro.com/es/writing-fear.html" hreflang="es" rel="alternate"/>
+    <xhtml:link href="https://joseluispizarro.com/writing-fear.html" hreflang="x-default" rel="alternate"/>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://joseluispizarro.com/es/writing-fear.html</loc>
+    <xhtml:link href="https://joseluispizarro.com/writing-fear.html" hreflang="en" rel="alternate"/>
+    <xhtml:link href="https://joseluispizarro.com/es/writing-fear.html" hreflang="es" rel="alternate"/>
+    <xhtml:link href="https://joseluispizarro.com/writing-fear.html" hreflang="x-default" rel="alternate"/>
+    <lastmod>2026-12-26</lastmod>
+    <priority>0.7</priority>
+  </url>
 </urlset>

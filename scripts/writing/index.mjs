@@ -8,10 +8,12 @@
 //              sitemap, lleva `noindex` y Git lo ignora
 //   published  necesita fecha y no puede quedarle ningún [FALTA]
 //
-// El orden de la lista no importa: el índice ordena por fecha.
+// El orden de la lista casi no importa: el índice ordena por fecha y, si
+// dos coinciden, pone antes el último de la lista.
 import rules from './rules.mjs';
 import entropy from './entropy.mjs';
+import fear from './fear.mjs';
 
-export const ARTICLES = [rules, entropy].map(a => ({ ...a, file: `writing-${a.slug}.html` }));
+export const ARTICLES = [rules, entropy, fear].map(a => ({ ...a, file: `writing-${a.slug}.html` }));
 
-export const PUBLISHED = ARTICLES.filter(a => a.status === 'published').sort((a, b) => (a.date < b.date ? 1 : -1));
+export const PUBLISHED = ARTICLES.filter(a => a.status === 'published').reverse().sort((a, b) => b.date.localeCompare(a.date));
