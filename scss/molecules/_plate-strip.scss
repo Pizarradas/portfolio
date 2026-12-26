@@ -1,0 +1,56 @@
+@use "../abstracts/breakpoints" as *;
+
+// Una secuencia de capturas en orden, con el nombre de cada plano debajo. Es una
+// lista ordenada porque el orden es el argumento: se lee como un storyboard.
+//
+// La usa el caso de POETICA. Las capturas son de 16:10 y oscuras, así que no
+// necesitan borde sobre el papel blanco.
+@layer syx.molecules {
+  .mol-plate-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--semantic-space-component-xl) var(--semantic-grid-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: plate;
+  }
+
+  .mol-plate-strip li {
+    counter-increment: plate;
+  }
+
+  .mol-plate-strip img,
+  .mol-case-plate {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .mol-plate-strip :is(b, span) {
+    display: block;
+  }
+
+  .mol-plate-strip b {
+    margin-block-start: var(--semantic-space-component-md);
+    font-weight: var(--semantic-font-weight-medium);
+  }
+
+  .mol-plate-strip b::before {
+    content: counter(plate) "  ";
+    font-family: var(--semantic-font-family-label);
+    color: var(--semantic-color-text-muted);
+  }
+
+  .mol-plate-strip span {
+    color: var(--semantic-color-text-muted);
+    font-size: var(--semantic-font-size-caption);
+    line-height: var(--semantic-line-height-body);
+  }
+
+  @include from($bp-lg) {
+    .mol-plate-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}

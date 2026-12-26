@@ -128,6 +128,7 @@ npm run check:css     # comentarios sin cerrar, tokens sin declarar, clases muer
 npm run build:i18n    # regenera es/ y avisa de frases sin traducir
 npm run check:i18n    # falla si falta alguna traducción
 npm run build:writing # menú, artículos e índice, y después es/ y el sitemap
+npm run build:version # tras cambiar SCSS o js/: sello ?v= para que nadie reciba lo viejo
 npm run check         # todo lo anterior y lo demás, de una vez
 ```
 

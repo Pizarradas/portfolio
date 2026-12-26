@@ -24,6 +24,7 @@ import { ARTICLES, PUBLISHED } from './writing/index.mjs';
 import { drawBoard, glyph } from './writing/board.mjs';
 import { t } from './writing/t.mjs';
 import { SAMPLES } from './writing/samples.mjs';
+import { stamp } from './version.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -164,11 +165,11 @@ function pageOf({ file, title, search = title, description, main, current, js: o
 
   let foot = shell.slice(shell.indexOf('</main>'));
   // Lo que solo hace falta en un caso: el índice, la entrada por scroll y LAIYA.
-  for (const js of ['reveal', 'case-toc', 'laiya']) foot = foot.replace(new RegExp(`<script[^>]* src="js/${js}\\.js"></script>|<script src="js/${js}\\.js"></script>`), '');
+  for (const js of ['reveal', 'case-toc', 'laiya']) foot = foot.replace(new RegExp(`<script[^>]* src="js/${js}\\.js(?:\\?v=\\w+)?"></script>`), '');
 
   for (const js of own) foot = foot.replace('</body>', `<script defer="" src="js/${js}.js"></script></body>`);
 
-  let html = `${head}<main id="main">${main}${foot}`;
+  let html = stamp(`${head}<main id="main">${main}${foot}`);
   // La cabecera viene prestada de un caso. Si allí cambia de forma y aquí se
   // recorta mal, la página sale sin estilos y ninguna otra comprobación lo ve:
   // pasó el 26/12/2026, con todo en verde.
@@ -302,6 +303,34 @@ ${exits(t('Writing navigation', 'Navegación de las notas'), [
   return pageOf({ file: INDEX, title: SECTION.title, search: SECTION.search, description: SECTION.description, main, current: 'page', js: ['writing-figures'] });
 }
 
+/* ------------------------------------------------------- la última, en la home */
+
+// La home enseña la última nota y se actualiza sola al publicar otra. Va detrás de
+// la tesis sobre la IA y antes de las herramientas; el sitio lo marcan los
+// comentarios writing:latest de index.html.
+async function withLatest(html) {
+  const START = '<!-- writing:latest:start -->', END = '<!-- writing:latest:end -->';
+  const a = html.indexOf(START), b = html.indexOf(END);
+  if (a < 0 || b < 0) throw new Error('build-writing: a index.html le faltan los marcadores writing:latest');
+  const [latest] = PUBLISHED;
+  if (!latest) return html.slice(0, a + START.length) + html.slice(b);
+  const cover = await FIGURES.board({ ...latest.cover, id: `home-${latest.slug}`, bare: true });
+  return `${html.slice(0, a + START.length)}
+<section aria-labelledby="latest-note-title" class="org-showcase org-latest-note syx-span-survey">
+<div class="mol-writing-latest">
+<div class="mol-writing-latest__text">
+<p class="atom-eyebrow">${say(t('Writing · Latest note', 'Notas · La última'))}</p>
+<h2 id="latest-note-title"><a href="${latest.file}">${say(latest.title)}</a></h2>
+<p>${say(latest.summary)}</p>
+<p class="org-article__meta">${dateOf(latest)}<span>${say(latest.topic)}</span><span>${minutesOf(latest)}</span></p>
+</div>
+<figure class="mol-case-figure">${cover}</figure>
+</div>
+<p class="org-latest-note__all"><a class="atom-text-link" href="${INDEX}">${say(t('All writing', 'Todas las notas'))} <span aria-hidden="true">→</span></a></p>
+</section>
+${html.slice(b)}`;
+}
+
 /* ------------------------------------------------------- enlaces desde casos */
 
 function withRelated(file, html) {
@@ -323,6 +352,7 @@ const out = new Map();
 for (const a of ARTICLES) if (!a.cover?.nodes?.length) throw new Error(`build-writing: a ${a.slug} le falta la portada (cover)`);
 if (PUBLISHED.length) out.set(INDEX, await indexPage());
 for (const a of ARTICLES) out.set(a.file, await articlePage(a));
+out.set('index.html', await withLatest(read('index.html')));
 for (const file of new Set(ARTICLES.map(a => a.related.file))) out.set(file, withRelated(file, read(file)));
 // El diccionario se cierra aquí: lo que viene después es local y no se traduce.
 out.set('i18n/writing.json', `${JSON.stringify(Object.fromEntries(dict), null, 2)}\n`);

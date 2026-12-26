@@ -68,7 +68,8 @@ const proc = spawn(
   chrome,
   [
     '--headless',
-    '--disable-gpu',
+    // Una escena 3D pide la tarjeta gráfica: sin ella sale con los bordes rotos.
+    ...(wanted.length && wanted.every(p => p.gpu) ? ['--use-angle=d3d11', '--enable-gpu'] : ['--disable-gpu']),
     '--no-sandbox',
     '--hide-scrollbars',
     `--remote-debugging-port=${PORT}`,
@@ -179,6 +180,13 @@ try {
     if (preview.click) {
       await sleep(SETTLE_MS);
       await cdp.send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(preview.click)})?.click()` }, sessionId);
+    }
+    // `scroll` va de 0 a 1. Se llega a pasos, como con la rueda: una obra que lee
+    // el scroll puede saltarse escenas si se le da de golpe.
+    if (preview.scroll !== undefined) {
+      await sleep(SETTLE_MS);
+      const expression = `(async () => { const end = (document.documentElement.scrollHeight - innerHeight) * ${preview.scroll}; for (let i = 1; i <= 30; i++) { scrollTo(0, end * i / 30); await new Promise(r => setTimeout(r, 50)); } })()`;
+      await cdp.send('Runtime.evaluate', { expression, awaitPromise: true }, sessionId);
     }
     await sleep(preview.settle ?? SETTLE_MS);
 

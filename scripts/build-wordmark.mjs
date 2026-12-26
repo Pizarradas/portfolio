@@ -81,6 +81,8 @@ const CASES = {
   'case-atlas.html': ['2 registers', '32 tokens', '6 domains', '340 files', 'Context > prompts'],
   // 17 original SVG assets, four rules of visual grammar, reviewed one by one.
   'case-illustrations.html': ['17 assets', 'Original SVG', '4 visual rules', 'One by one', 'I still draw'],
+  // 141 letters in the Spanish poem, 91 kept; eleven poems; one continuous shot.
+  'case-poetica.html': ['141 letters in', '91 stay', '11 poems', 'One shot', 'Colour = change'],
 };
 
 const islandFor = page =>

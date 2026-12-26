@@ -59,7 +59,10 @@
 
   const esc = s =>
     String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const asset = path => new URL(path, ROOT).href;
+  // Lo que LAIYA carga por su cuenta lleva el mismo sello de versión que este
+  // fichero (scripts/version.mjs). Las librerías de vendor/ no llevan ninguno.
+  const VERSION = new URL(script.src).search;
+  const asset = path => new URL(/^js\/(?!vendor\/)/.test(path) ? path + VERSION : path, ROOT).href;
   const pageHref = (file, id) => (file === 'index.html' ? './' : file) + (id ? '#' + id : '');
 
   const ICON = {
@@ -153,7 +156,7 @@
   function load() {
     if (!loading) {
       const ctrl = new AbortController();
-      const get = path => fetch(asset(path), { credentials: 'same-origin', signal: ctrl.signal });
+      const get = path => fetch(asset(path), { cache: 'no-cache', credentials: 'same-origin', signal: ctrl.signal });
       loading = Promise.race([
         // Una red que ni contesta ni falla dejaba el botón en «Cargando»
         // para siempre. A los 15 s se da por perdida y se ofrece reintentar.
@@ -947,6 +950,7 @@
     'case-worldcup.html': 'ball', // un balón: icosaedro truncado
     'case-atlas.html': 'globe', // un atlas
     'case-illustrations.html': 'pencil',
+    'case-poetica.html': 'text:Aa', // letras: la materia de la obra
   };
   const SHAPE_BY_INTENT = {
     greet: 'sphere',

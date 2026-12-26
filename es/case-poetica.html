@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="../css/portfolio.css?v=ae3af41d" rel="stylesheet"/>
+<script>document.documentElement.classList.add("js")</script>
+<!-- Google tag (gtag.js) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+// Excluir mis propias visitas. Se activa una vez por navegador abriendo
+// cualquier página con ?excluir=1 (se quita con ?excluir=0). Queda en
+// localStorage y desde entonces ese navegador no envía nada a GA4.
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get('excluir');
+    if (q === '1') localStorage.setItem('jlp-excluir-ga', '1');
+    if (q === '0') localStorage.removeItem('jlp-excluir-ga');
+    if (localStorage.getItem('jlp-excluir-ga') === '1') window['ga-disable-G-B01K8E4SDY'] = true;
+  } catch (e) {}
+})();
+gtag('js', new Date());
+gtag('config', 'G-B01K8E4SDY');
+// Evento de contacto: un clic en cualquier enlace mailto: (cabecera, contacto
+// o final de caso). Va por delegación en el documento, así que cubre también
+// los enlaces que se añadan después sin tocar este código.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+  if (a) gtag('event', 'contacto_email', { transport_type: 'beacon' });
+});
+// gtag.js se pide después de `load`, no como `async` en el <head>: en móvil
+// competía con la hoja y las fuentes por el ancho de banda del primer pintado
+// (auditado el 05/09/2026). Los eventos ya están en dataLayer y se envían en
+// cuanto llega, así que la vista de página no se pierde.
+addEventListener('load', function () {
+  if (window['ga-disable-G-B01K8E4SDY']) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-B01K8E4SDY';
+  document.head.appendChild(s);
+});
+</script>
+<meta content="Una máquina que convierte ruido en poesía: entran 141 letras y se quedan 91. Una obra en 3D movida por el scroll, hecha con Blender, Three.js y mi design system." name="description"/><title>POETICA — Obra interactiva en 3D · José Luis Pizarro</title>
+<!-- i18n:head:start -->
+<link href="https://joseluispizarro.com/es/case-poetica.html" rel="canonical"/>
+<link href="https://joseluispizarro.com/case-poetica.html" hreflang="en" rel="alternate"/>
+<link href="https://joseluispizarro.com/es/case-poetica.html" hreflang="es" rel="alternate"/>
+<link href="https://joseluispizarro.com/case-poetica.html" hreflang="x-default" rel="alternate"/>
+
+<meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>
+<meta content="José Luis Pizarro" name="author"/>
+<meta content="Madrid" name="geo.placename"/>
+<meta content="light" name="color-scheme"/>
+<meta content="#ffffff" name="theme-color"/>
+
+<meta content="José Luis Pizarro — Portfolio" property="og:site_name"/>
+<meta content="article" property="og:type"/>
+<meta content="https://joseluispizarro.com/es/case-poetica.html" property="og:url"/>
+<meta content="POETICA — Obra interactiva en 3D · José Luis Pizarro" property="og:title"/>
+<meta content="Una máquina que convierte ruido en poesía: entran 141 letras y se quedan 91. Una obra en 3D movida por el scroll, hecha con Blender, Three.js y mi design system." property="og:description"/>
+<meta content="https://joseluispizarro.com/assets/og/case-poetica.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Tarjeta para compartir: «POETICA — Un poema se escribe quitando.» — José Luis Pizarro" property="og:image:alt"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_GB" property="og:locale:alternate"/>
+
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="POETICA — Obra interactiva en 3D · José Luis Pizarro" name="twitter:title"/>
+<meta content="Una máquina que convierte ruido en poesía: entran 141 letras y se quedan 91. Una obra en 3D movida por el scroll, hecha con Blender, Three.js y mi design system." name="twitter:description"/>
+<meta content="https://joseluispizarro.com/assets/og/case-poetica.png" name="twitter:image"/>
+<meta content="Tarjeta para compartir: «POETICA — Un poema se escribe quitando.» — José Luis Pizarro" name="twitter:image:alt"/>
+
+<link as="font" crossorigin="" href="../assets/fonts/instrument-sans-latin.woff2" rel="preload" type="font/woff2"/>
+
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="../assets/favicon.ico" rel="alternate icon" sizes="32x32"/>
+<link href="../assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="https://www.linkedin.com/in/joseluispizarrodesign" rel="me"/>
+<link href="https://github.com/Pizarradas" rel="me"/>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://joseluispizarro.com/#person","name":"José Luis Pizarro","url":"https://joseluispizarro.com/es/","jobTitle":"Senior Product Designer & Design Engineer","email":"mailto:profesional.pizarro@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Madrid","addressCountry":"ES"},"knowsAbout":["Design Systems","Design Tokens","Front-End Engineering","SCSS Architecture","Editorial Product Design","Web Accessibility (WCAG 2.1 AA)","AI-assisted Development"],"knowsLanguage":[{"@type":"Language","name":"Spanish","alternateName":"es"},{"@type":"Language","name":"English","alternateName":"en"}],"sameAs":["https://www.linkedin.com/in/joseluispizarrodesign","https://github.com/Pizarradas"]},{"@type":"WebSite","@id":"https://joseluispizarro.com/#website","url":"https://joseluispizarro.com/","name":"José Luis Pizarro — Portfolio","inLanguage":"es-ES","author":{"@id":"https://joseluispizarro.com/#person"},"publisher":{"@id":"https://joseluispizarro.com/#person"},"copyrightHolder":{"@id":"https://joseluispizarro.com/#person"}},{"@type":"WebPage","@id":"https://joseluispizarro.com/es/case-poetica.html#webpage","url":"https://joseluispizarro.com/es/case-poetica.html","name":"POETICA — Obra interactiva en 3D · José Luis Pizarro","description":"Una máquina que convierte ruido en poesía: entran 141 letras y se quedan 91. Una obra en 3D movida por el scroll, hecha con Blender, Three.js y mi design system.","inLanguage":"es-ES","isPartOf":{"@id":"https://joseluispizarro.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/case-poetica.png","width":1200,"height":630},"about":{"@id":"https://joseluispizarro.com/#person"},"mainEntity":{"@id":"https://joseluispizarro.com/es/case-poetica.html#work"},"breadcrumb":{"@id":"https://joseluispizarro.com/es/case-poetica.html#breadcrumb"}},{"@type":"CreativeWork","@id":"https://joseluispizarro.com/es/case-poetica.html#work","name":"POETICA — Un poema se escribe quitando.","headline":"POETICA — Un poema se escribe quitando.","description":"Una máquina que convierte ruido en poesía: entran 141 letras y se quedan 91. Una obra en 3D movida por el scroll, hecha con Blender, Three.js y mi design system.","url":"https://joseluispizarro.com/es/case-poetica.html","inLanguage":"es-ES","image":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/case-poetica.png","width":1200,"height":630},"author":{"@id":"https://joseluispizarro.com/#person"},"creator":{"@id":"https://joseluispizarro.com/#person"},"isPartOf":{"@id":"https://joseluispizarro.com/#website"},"about":{"@type":"SoftwareSourceCode","name":"POETICA","codeRepository":"https://github.com/Pizarradas/poetica","license":"https://opensource.org/license/mit","author":{"@id":"https://joseluispizarro.com/#person"}}},{"@type":"BreadcrumbList","@id":"https://joseluispizarro.com/es/case-poetica.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://joseluispizarro.com/es/"},{"@type":"ListItem","position":2,"name":"POETICA","item":"https://joseluispizarro.com/es/case-poetica.html"}]}]}</script>
+<!-- i18n:head:end -->
+</head>
+<body class="syx syx--portfolio"><a class="atom-skip-link" href="#main">Saltar al contenido</a>
+<header class="org-site-header syx-span-survey"><a aria-label="José Luis Pizarro, inicio" class="atom-wordmark" href="/es/"><span aria-hidden="true" class="atom-wordmark__type">JLP</span><span aria-hidden="true">.</span></a><!-- wordmark:start --><script type="application/json" id="wordmark-messages">["Entran 141","Se quedan 91","11 poemas","Un solo plano","Color = cambio"]</script><!-- wordmark:end -->
+<nav aria-label="Navegación principal" class="mol-nav"><a href="/es/#work">Casos</a><a href="writing.html">Notas</a><a href="/es/#about">Sobre mí</a><a href="/es/#contact">Contacto</a><a aria-label="CV (PDF, 1.3 MB)" href="../jose-luis-pizarro-cv-es.pdf" title="CV (PDF, 1.3 MB)" type="application/pdf">CV</a>
+<!-- i18n:switch:start -->
+<div aria-label="Idioma" class="atom-lang-switch" role="group"><a href="../case-poetica.html" hreflang="en" lang="en" title="View this page in English">EN</a><span aria-hidden="true">/</span><a href="case-poetica.html" hreflang="es" lang="es" aria-current="true" title="Estás viendo la versión en español">ES</a></div>
+<!-- i18n:switch:end -->
+</nav></header><main id="main"><article class="org-case"><header class="org-case-opener" data-laiya="case" data-laiya-fx="kinetic marks" data-laiya-kind="block" data-laiya-tour="case:0">
+<div class="org-case-opener__band syx-on-brand syx-span-survey">
+<div class="org-case-opener__copy">
+<p class="atom-eyebrow">Caso de estudio 08 · Proyecto propio · 3D + código · 2026</p><h1>POETICA — Un poema se escribe quitando.</h1><p class="org-case-opener__lede">Una máquina en 3D que se mueve con el scroll. Entra un montón de letras, dos filtros quitan lo que el poema no necesita y lo que queda se vuelve metal y luego tinta. La máquina la hice igual: quitando.</p>
+</div>
+<img alt="" class="org-case-opener__visual" decoding="async" height="900" src="../assets/previews/poetica-3.webp" width="1440"/>
+</div>
+<div class="org-case-opener__sheet syx-span-survey"><div class="mol-case-brief">
+<p class="atom-eyebrow">En 30 segundos</p>
+<dl>
+<div><dt>La tensión</dt><dd>El 3D se queda fácilmente en adorno. Aquí la máquina tenía que ser el relato, no la imagen de al lado.</dd></div>
+<div><dt>Mi decisión</dt><dd>Un solo plano continuo, un protagonista cada vez y color solo para lo que cambia.</dd></div>
+<div><dt>La evidencia</dt><dd>Entran 141 letras y se quedan 91. Puedes pararte en cualquier punto, volver atrás y comprobarlo.</dd></div>
+<div><dt>Qué cambió</dt><dd>He aprendido Blender este año. Es el primer caso de este sitio cuya prueba es 3D.</dd></div>
+</dl>
+</div>
+<dl class="mol-case-facts"><div><dt>Rol</dt><dd>Concepto · dirección de arte · diseño</dd></div><div><dt>Base</dt><dd>SYX 5.1.0</dd></div><div><dt>3D</dt><dd>Blender · Three.js · Rapier</dd></div><div><dt>Modo</dt><dd>Desarrollo asistido por IA</dd></div></dl>
+<p class="org-case-opener__repo"><a class="atom-text-link" href="https://pizarradas.github.io/poetica/" rel="noopener" target="_blank">Abrir la obra ↗</a> <a class="atom-text-link" href="https://github.com/Pizarradas/poetica" rel="noopener" target="_blank">Explorar el repositorio ↗</a></p>
+</div>
+</header>
+<nav aria-label="En esta página" class="mol-case-toc"><ol></ol></nav>
+
+<section aria-labelledby="the-idea-title" class="org-case__band syx-span-survey syx-surface-alt js-reveal" data-laiya="section.the-idea" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:1"><div class="mol-section-heading"><p class="atom-eyebrow">La idea</p><h2 id="the-idea-title">La máquina es el relato.</h2><p>La primera decisión se escribió antes que la primera forma: esto no iba a ser una página decorada con un render. Si la máquina cuenta cómo se hace un poema, cada pieza tiene que hacer algo que se pueda seguir.</p></div>
+<dl class="mol-case-ledger">
+<div><dt>Lo que tenía que enseñar</dt><dd>Elegir como un acto físico. Se ve lo que entra, lo que se aparta y lo que se queda, en ese orden y sin una palabra de explicación.</dd></div>
+<div><dt>Lo que no hace</dt><dd>No escribe poesía. El poema está desde el principio y la máquina quita todo lo que no es el poema.</dd></div>
+</dl>
+</section>
+
+<section aria-labelledby="one-shot-title" class="org-case__act syx-span-showcase js-reveal" data-laiya="section.one-shot" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:2"><div class="mol-section-heading"><p class="atom-eyebrow">La secuencia</p><h2 id="one-shot-title">Ocho planos y ningún corte.</h2><p>Toda la obra depende de un número que va de 0, el ruido, a 1, el poema. El scroll mueve ese número, así que todo puede ir también hacia atrás. La cámara da una vuelta a la máquina, siempre en el mismo sentido y con la misma lente de 32°.</p></div>
+<figure class="mol-case-figure">
+<ol class="mol-plate-strip">
+<li><img alt="La máquina entera: un tubo de grafito que rodea un engranaje, con dos cestas, sobre fondo negro." decoding="async" height="900" loading="lazy" src="../assets/previews/poetica-1.webp" width="1440"/><b>El ruido</b><span>La máquina entera, lejana y quieta.</span></li>
+<li><img alt="Letras blancas que caen en la tolva y avanzan por un tubo lleno de color." decoding="async" height="900" loading="lazy" src="../assets/previews/poetica-2.webp" width="1440"/><b>La entrada</b><span>Las letras caen en la tolva.</span></li>
+<li><img alt="El primer filtro convierte algunas letras en piedra y las deja caer en una cesta." decoding="async" height="900" loading="lazy" src="../assets/previews/poetica-3.webp" width="1440"/><b>Primer filtro</b><span>Salen las letras que el poema no usa.</span></li>
+<li><img alt="El segundo filtro llena otra cesta mientras las letras elegidas llegan al crisol." decoding="async" height="900" loading="lazy" src="../assets/previews/poetica-4.webp" width="1440"/><b>Segundo filtro</b><span>Salen las que sobran por repetidas.</span></li>
+<li><img alt="El corazón de la máquina: placas de grafito abiertas sobre un núcleo de fuego, con un manómetro." decoding="async" height="900" loading="lazy" src="../assets/previews/poetica-5.webp" width="1440"/><b>El corazón</b><span>La pausa, en el punto de más tensión.</span></li>
+<li><img alt="Las letras elegidas, fundidas en oro dentro de un crisol de vidrio." decoding="async" height="900" loading="lazy" src="../assets/previews/poetica-6.webp" width="1440"/><b>La fundición</b><span>Lo elegido se vuelve metal.</span></li>
+<li><img alt="Un chorro de metal fundido cae en la lingotera." decoding="async" height="900" loading="lazy" src="../assets/previews/poetica-7.webp" width="1440"/><b>La colada</b><span>El metal cae en un solo chorro.</span></li>
+<li><img alt="Un pliego de papel sube del cofre abierto con el poema de Bécquer." decoding="async" height="900" loading="lazy" src="../assets/previews/poetica-8.webp" width="1440"/><b>El poema</b><span>El metal vuelve como tinta.</span></li>
+</ol>
+<figcaption>Capturas de la obra publicada, el 26 de diciembre de 2026, con la Rima XXI de Bécquer. Desde la colada, el desenlace corre a su propio ritmo.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="the-count-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.the-count" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:3"><div class="mol-section-heading"><p class="atom-eyebrow">La cuenta</p><h2 id="the-count-title">Cincuenta letras entran para quedarse fuera.</h2><p>Sin ellas no hay elección que ver. El primer filtro aparta las letras que Bécquer no usa en este poema. El segundo, las copias que sobran. Todas se vuelven piedra y siguen a la vista, en sus cestas, porque lo que descartas también pesa.</p></div>
+<figure class="mol-case-figure">
+<dl class="mol-case-metrics">
+<div><dt>Letras que entran</dt><dd>141</dd></div>
+<div><dt>Letras apartadas</dt><dd>50</dd></div>
+<div><dt>Letras que se quedan</dt><dd>91</dd></div>
+</dl>
+<figcaption>De las cincuenta, 22 no están en el poema y 28 son repetidas. Contadas en los datos del poema en español, en el repositorio público, el 26 de diciembre de 2026. Las cifras cambian con cada uno de los once poemas.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="taken-out-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.taken-out" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:4"><div class="mol-section-heading"><p class="atom-eyebrow">Lo que quité</p><h2 id="taken-out-title">La máquina pasó por su propio filtro.</h2><p>Varias versiones estaban terminadas y aun así sobraban. La pregunta fue siempre la misma: si aquello ayudaba a entender el proceso. Estas seis cosas no ayudaban.</p></div>
+<ul class="mol-case-roster">
+<li><b>Tres estilos visuales</b><span>El prototipo cambiaba entre tres tratamientos de la misma escena. Queda uno.</span></li>
+<li><b>La telemetría</b><span>Porcentajes y contadores sobre la imagen. Ese trabajo lo hace una línea fina de avance.</span></li>
+<li><b>El rayado</b><span>Se leía como ruido. El volumen lo da ahora la luz.</span></li>
+<li><b>El cobre y el latón</b><span>Venían de otra máquina. Todas las piezas son grafito con contorno blanco.</span></li>
+<li><b>Tres corazones</b><span>Uno de vidrio, otro con neón, otro de cobre remachado. El cuarto es de grafito.</span></li>
+<li><b>Un cofre marrón</b><span>No pertenecía al dibujo. Pasó a ser un tambor del mismo grafito.</span></li>
+</ul>
+<figure class="mol-case-figure"><img alt="El corazón de la máquina: placas de grafito abiertas sobre un núcleo de fuego, con un manómetro." class="mol-case-plate" decoding="async" height="900" loading="lazy" src="../assets/previews/poetica-5.webp" width="1440"/><figcaption>El corazón que se quedó. Las placas se abren con cada latido y solo el fuego lleva color.</figcaption></figure>
+</section>
+
+<section aria-labelledby="the-price-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.the-price" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:5"><div class="mol-section-heading"><p class="atom-eyebrow">Lo que acepté</p><h2 id="the-price-title">La física ocurre antes de que llegues.</h2><p>Una simulación en directo acaba distinta cada vez y no se puede rebobinar. Necesitaba lo contrario.</p></div>
+<dl class="mol-case-ledger">
+<div><dt>Lo que gané</dt><dd>Las caídas se calculan una vez, fuera del navegador. Acaban siempre en el mismo sitio y funcionan también al revés.</dd></div>
+<div><dt>Lo que cedí</dt><dd>No es gravedad pura: una fuerza guía las letras por el tubo. Y si cambia un poema, hay que volver a simular sus caídas.</dd></div>
+</dl>
+</section>
+
+<section aria-labelledby="with-ai-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.with-ai" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:6"><div class="mol-section-heading"><p class="atom-eyebrow">Quién hizo qué</p><h2 id="with-ai-title">La IA me dio alcance. La dirección tenía que ponerla yo.</h2><p>No hubo equipo. La IA escribió código que yo solo no habría podido escribir, como los shaders y las físicas.</p></div>
+<dl class="mol-case-ledger">
+<div><dt>Lo que hice yo</dt><dd>La idea, el encargo de la tipografía, la dirección de arte y la decisión de qué se quedaba y qué no. Las reglas de la interfaz salen de SYX, mi design system.</dd></div>
+<div><dt>Lo que hizo el agente de IA</dt><dd>Escribió código, dibujó las letras de la tipografía y construyó con scripts algunas piezas de Blender, entre ellas el corazón y el cofre.</dd></div>
+</dl>
+</section>
+
+<section aria-labelledby="without-3d-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.without-3d" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:7"><div class="mol-section-heading"><p class="atom-eyebrow">Para todos</p><h2 id="without-3d-title">El poema no depende de la máquina.</h2><p>Con el movimiento reducido, el recorrido se convierte en seis láminas fijas. Sin WebGL, la escena se dibuja en 2D. El poema está siempre en la página como texto, con su idioma y su sentido de lectura, para quien usa un lector de pantalla. Son once poemas, cada uno en su lengua original, y el árabe se lee de derecha a izquierda.</p></div></section>
+
+<section aria-labelledby="takeaway-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.takeaway" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:8"><div class="mol-section-heading"><p class="atom-eyebrow">Conclusión</p><h2 id="takeaway-title">Dirigir es decidir qué se queda fuera.</h2><p>Blender era nuevo para mí. El criterio no: un color necesita un motivo, un plano tiene un protagonista y una pieza que no explica nada sobra. Eso es editar. Estudié periodismo antes de diseñar sistemas, y en el 3D me encontré con el mismo oficio.</p></div><p class="mol-case-exits"><a class="atom-text-link" href="https://pizarradas.github.io/poetica/" rel="noopener" target="_blank">Abrir la obra ↗</a><a class="atom-text-link" href="https://github.com/Pizarradas/poetica" rel="noopener" target="_blank">Explorar el repositorio ↗</a></p></section>
+
+<nav aria-label="Navegación entre casos de estudio" class="org-case-next syx-on-brand"><a href="case-illustrations.html"><span>Caso anterior</span><strong>← Ilustraciones de SPORT</strong></a><a href="/es/#work"><span>Volver</span><strong>Proyectos seleccionados →</strong></a><a class="org-case-next__contact" href="mailto:profesional.pizarro@gmail.com"><span>¿Preguntas sobre este proyecto?</span><strong>Escríbeme →</strong></a></nav></article></main><footer class="org-footer syx-on-brand syx-span-survey"><p>José Luis Pizarro — Senior Product Designer &amp; Design Engineer · Madrid, España</p><p class="org-footer__contact"><a href="mailto:profesional.pizarro@gmail.com">profesional.pizarro@gmail.com</a><a href="https://www.linkedin.com/in/joseluispizarrodesign" rel="noopener" target="_blank">LinkedIn ↗</a><a href="../jose-luis-pizarro-cv-es.pdf" type="application/pdf">CV (PDF, 1.3 MB)</a><a href="#top">Volver arriba <span aria-hidden="true">↑</span></a></p></footer><script src="../js/reveal.js?v=70ffe809"></script><script defer="" src="../js/lang-switch.js?v=ca97a038"></script><script defer="" src="../js/wordmark.js?v=6b0b9b97"></script><script defer="" src="../js/header-context.js?v=068315ca"></script><script defer="" src="../js/case-toc.js?v=2d49b877"></script><script data-label="Pregunta a LAIYA" defer="" src="../js/laiya.js?v=cc7b0c82"></script></body></html>

@@ -177,6 +177,7 @@ const CAPABILITIES = {
   'case-worldcup.html': ['Build', 'World Cup 2026 · self-directed'],
   'case-atlas.html': ['AI systems', 'ATLAS × SYX · governance · self-directed'],
   'case-illustrations.html': ['Visual craft', 'SPORT Illustrations · art direction'],
+  'case-poetica.html': ['3D direction', 'POETICA · interactive piece · self-directed'],
 };
 
 function homeExtras(src, lang) {

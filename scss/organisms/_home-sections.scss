@@ -223,6 +223,21 @@
     gap: var(--semantic-grid-gap);
   }
 
+  // La última nota, que escribe build-writing.mjs. La sección siguiente también es
+  // blanca y abre con su filete: el intervalo lo pone ella.
+  .org-latest-note {
+    padding-block-end: 0;
+  }
+
+  .org-latest-note .mol-case-figure {
+    margin: 0;
+  }
+
+  .org-latest-note__all {
+    margin: var(--semantic-space-component-xl) 0 0;
+  }
+
+  .org-tile-row + .mol-feature,
   .mol-feature + .org-tile-row {
     margin-block-start: var(--semantic-space-section-compact);
   }

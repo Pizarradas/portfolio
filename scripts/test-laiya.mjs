@@ -126,6 +126,9 @@ const CASES = [
   ['en', 'Tell me about the SPORT illustrations', 'project:case-illustrations.html'],
   ['en', 'Tell me about the World Cup', 'project:case-worldcup.html'],
   ['es', 'háblame del mundial', 'project:case-worldcup.html'],
+  ['en', 'Has he worked with Blender?', 'project:case-poetica.html'],
+  ['es', '¿Qué es POETICA?', 'project:case-poetica.html'],
+  ['es', '¿POETICA fue un encargo de Prensa Ibérica?', 'own:case-poetica.html'],
   ['en', 'Tell me about SYX', 'project:case-syx.html'],
   ['es', '¿Qué es SYX?', 'project:case-syx.html'],
   ['en', 'Is SYX client work?', 'own:case-syx.html'],
@@ -146,7 +149,7 @@ const CASES = [
   ['es', '¿Tiene algún periódico?', '!intent:education'],
   ['es', '¿Qué ha construido con SYX?', 'work:project-index-title'],
   ['en', 'What has he built with SYX?', 'work:project-index-title'],
-  ['es', '¿Qué proyectos usan SYX 5.1.0?', 'work:project-cast'],
+  ['es', '¿Qué proyectos usan SYX 5.1.0?', 'work:project-poetica'],
   ['en', 'SYX 4.1.0', 'work:project-meridian'],
   ['es', 'háblame del Mundial 2026', 'project:case-worldcup.html'],
   // Los temas sin alias siguen encontrando su caso, por el buscador.
@@ -177,7 +180,7 @@ function verdict(a, want) {
 for (const lang of ['en', 'es']) {
   const k = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/laiya/knowledge-${lang}.json`), 'utf8'));
   for (const g of k.pages.flatMap(p => p.works || [])) for (const w of g.items)
-    CASES.push([lang, `${lang === 'en' ? 'Tell me about' : 'Háblame de'} ${w.name}`, { 'project-atlas': 'project:case-atlas.html', 'project-world-cup-2026': 'project:case-worldcup.html' }[w.id] || `work:${w.id}`]);
+    CASES.push([lang, `${lang === 'en' ? 'Tell me about' : 'Háblame de'} ${w.name}`, { 'project-atlas': 'project:case-atlas.html', 'project-world-cup-2026': 'project:case-worldcup.html', 'project-poetica': 'project:case-poetica.html' }[w.id] || `work:${w.id}`]);
 }
 
 let fail = 0;

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="css/portfolio.css?v=ae3af41d" rel="stylesheet"/>
+<script>document.documentElement.classList.add("js")</script>
+<!-- Google tag (gtag.js) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+// Excluir mis propias visitas. Se activa una vez por navegador abriendo
+// cualquier página con ?excluir=1 (se quita con ?excluir=0). Queda en
+// localStorage y desde entonces ese navegador no envía nada a GA4.
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get('excluir');
+    if (q === '1') localStorage.setItem('jlp-excluir-ga', '1');
+    if (q === '0') localStorage.removeItem('jlp-excluir-ga');
+    if (localStorage.getItem('jlp-excluir-ga') === '1') window['ga-disable-G-B01K8E4SDY'] = true;
+  } catch (e) {}
+})();
+gtag('js', new Date());
+gtag('config', 'G-B01K8E4SDY');
+// Evento de contacto: un clic en cualquier enlace mailto: (cabecera, contacto
+// o final de caso). Va por delegación en el documento, así que cubre también
+// los enlaces que se añadan después sin tocar este código.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+  if (a) gtag('event', 'contacto_email', { transport_type: 'beacon' });
+});
+// gtag.js se pide después de `load`, no como `async` en el <head>: en móvil
+// competía con la hoja y las fuentes por el ancho de banda del primer pintado
+// (auditado el 05/09/2026). Los eventos ya están en dataLayer y se envían en
+// cuanto llega, así que la vista de página no se pierde.
+addEventListener('load', function () {
+  if (window['ga-disable-G-B01K8E4SDY']) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-B01K8E4SDY';
+  document.head.appendChild(s);
+});
+</script>
+<meta content="A machine that turns noise into poetry: 141 letters go in and 91 stay. A 3D piece driven by scroll, made with Blender, Three.js and my design system." name="description"/><title>POETICA — Interactive 3D piece · José Luis Pizarro</title>
+<!-- i18n:head:start -->
+<link href="https://joseluispizarro.com/case-poetica.html" rel="canonical"/>
+<link href="https://joseluispizarro.com/case-poetica.html" hreflang="en" rel="alternate"/>
+<link href="https://joseluispizarro.com/es/case-poetica.html" hreflang="es" rel="alternate"/>
+<link href="https://joseluispizarro.com/case-poetica.html" hreflang="x-default" rel="alternate"/>
+
+<meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>
+<meta content="José Luis Pizarro" name="author"/>
+<meta content="Madrid" name="geo.placename"/>
+<meta content="light" name="color-scheme"/>
+<meta content="#ffffff" name="theme-color"/>
+
+<meta content="José Luis Pizarro — Portfolio" property="og:site_name"/>
+<meta content="article" property="og:type"/>
+<meta content="https://joseluispizarro.com/case-poetica.html" property="og:url"/>
+<meta content="POETICA — Interactive 3D piece · José Luis Pizarro" property="og:title"/>
+<meta content="A machine that turns noise into poetry: 141 letters go in and 91 stay. A 3D piece driven by scroll, made with Blender, Three.js and my design system." property="og:description"/>
+<meta content="https://joseluispizarro.com/assets/og/case-poetica.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Share card: “POETICA — A poem is written by taking away.” — José Luis Pizarro" property="og:image:alt"/>
+<meta content="en_GB" property="og:locale"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="POETICA — Interactive 3D piece · José Luis Pizarro" name="twitter:title"/>
+<meta content="A machine that turns noise into poetry: 141 letters go in and 91 stay. A 3D piece driven by scroll, made with Blender, Three.js and my design system." name="twitter:description"/>
+<meta content="https://joseluispizarro.com/assets/og/case-poetica.png" name="twitter:image"/>
+<meta content="Share card: “POETICA — A poem is written by taking away.” — José Luis Pizarro" name="twitter:image:alt"/>
+
+<link as="font" crossorigin="" href="assets/fonts/instrument-sans-latin.woff2" rel="preload" type="font/woff2"/>
+
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="assets/favicon.ico" rel="alternate icon" sizes="32x32"/>
+<link href="assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="https://www.linkedin.com/in/joseluispizarrodesign" rel="me"/>
+<link href="https://github.com/Pizarradas" rel="me"/>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://joseluispizarro.com/#person","name":"José Luis Pizarro","url":"https://joseluispizarro.com/","jobTitle":"Senior Product Designer & Design Engineer","email":"mailto:profesional.pizarro@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Madrid","addressCountry":"ES"},"knowsAbout":["Design Systems","Design Tokens","Front-End Engineering","SCSS Architecture","Editorial Product Design","Web Accessibility (WCAG 2.1 AA)","AI-assisted Development"],"knowsLanguage":[{"@type":"Language","name":"Spanish","alternateName":"es"},{"@type":"Language","name":"English","alternateName":"en"}],"sameAs":["https://www.linkedin.com/in/joseluispizarrodesign","https://github.com/Pizarradas"]},{"@type":"WebSite","@id":"https://joseluispizarro.com/#website","url":"https://joseluispizarro.com/","name":"José Luis Pizarro — Portfolio","inLanguage":"en-GB","author":{"@id":"https://joseluispizarro.com/#person"},"publisher":{"@id":"https://joseluispizarro.com/#person"},"copyrightHolder":{"@id":"https://joseluispizarro.com/#person"}},{"@type":"WebPage","@id":"https://joseluispizarro.com/case-poetica.html#webpage","url":"https://joseluispizarro.com/case-poetica.html","name":"POETICA — Interactive 3D piece · José Luis Pizarro","description":"A machine that turns noise into poetry: 141 letters go in and 91 stay. A 3D piece driven by scroll, made with Blender, Three.js and my design system.","inLanguage":"en-GB","isPartOf":{"@id":"https://joseluispizarro.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/case-poetica.png","width":1200,"height":630},"about":{"@id":"https://joseluispizarro.com/#person"},"mainEntity":{"@id":"https://joseluispizarro.com/case-poetica.html#work"},"breadcrumb":{"@id":"https://joseluispizarro.com/case-poetica.html#breadcrumb"}},{"@type":"CreativeWork","@id":"https://joseluispizarro.com/case-poetica.html#work","name":"POETICA — A poem is written by taking away.","headline":"POETICA — A poem is written by taking away.","description":"A machine that turns noise into poetry: 141 letters go in and 91 stay. A 3D piece driven by scroll, made with Blender, Three.js and my design system.","url":"https://joseluispizarro.com/case-poetica.html","inLanguage":"en-GB","image":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/case-poetica.png","width":1200,"height":630},"author":{"@id":"https://joseluispizarro.com/#person"},"creator":{"@id":"https://joseluispizarro.com/#person"},"isPartOf":{"@id":"https://joseluispizarro.com/#website"},"about":{"@type":"SoftwareSourceCode","name":"POETICA","codeRepository":"https://github.com/Pizarradas/poetica","license":"https://opensource.org/license/mit","author":{"@id":"https://joseluispizarro.com/#person"}}},{"@type":"BreadcrumbList","@id":"https://joseluispizarro.com/case-poetica.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://joseluispizarro.com/"},{"@type":"ListItem","position":2,"name":"POETICA","item":"https://joseluispizarro.com/case-poetica.html"}]}]}</script>
+<!-- i18n:head:end -->
+</head>
+<body class="syx syx--portfolio"><a class="atom-skip-link" href="#main">Skip to content</a>
+<header class="org-site-header syx-span-survey"><a aria-label="José Luis Pizarro, home" class="atom-wordmark" href="/"><span aria-hidden="true" class="atom-wordmark__type">JLP</span><span aria-hidden="true">.</span></a><!-- wordmark:start --><script type="application/json" id="wordmark-messages">["141 letters in","91 stay","11 poems","One shot","Colour = change"]</script><!-- wordmark:end -->
+<nav aria-label="Primary navigation" class="mol-nav"><a href="/#work">Work</a><a href="writing.html">Writing</a><a href="/#about">About</a><a href="/#contact">Contact</a><a aria-label="CV (PDF, 1.3 MB)" href="jose-luis-pizarro-cv-en.pdf" title="CV (PDF, 1.3 MB)" type="application/pdf">CV</a>
+<!-- i18n:switch:start -->
+<div aria-label="Language" class="atom-lang-switch" role="group"><a href="case-poetica.html" hreflang="en" lang="en" aria-current="true" title="Viewing in English">EN</a><span aria-hidden="true">/</span><a href="es/case-poetica.html" hreflang="es" lang="es" title="Ver esta página en español">ES</a></div>
+<!-- i18n:switch:end -->
+</nav></header><main id="main"><article class="org-case"><header class="org-case-opener" data-laiya="case" data-laiya-fx="kinetic marks" data-laiya-kind="block" data-laiya-tour="case:0">
+<div class="org-case-opener__band syx-on-brand syx-span-survey">
+<div class="org-case-opener__copy">
+<p class="atom-eyebrow">Case study 08 · Self-directed · 3D + code · 2026</p><h1>POETICA — A poem is written by taking away.</h1><p class="org-case-opener__lede">A 3D machine that you move with the scroll. A heap of letters goes in, two filters take away what the poem does not need, and what is left becomes metal and then ink. I made the machine the same way: by taking things out.</p>
+</div>
+<img alt="" class="org-case-opener__visual" decoding="async" height="900" src="assets/previews/poetica-3.webp" width="1440"/>
+</div>
+<div class="org-case-opener__sheet syx-span-survey"><div class="mol-case-brief">
+<p class="atom-eyebrow">In 30 seconds</p>
+<dl>
+<div><dt>The tension</dt><dd>3D can easily end up as decoration. Here the machine had to be the story, not the picture next to it.</dd></div>
+<div><dt>My call</dt><dd>One continuous shot, one protagonist at a time, and colour only for what changes.</dd></div>
+<div><dt>The evidence</dt><dd>141 letters go in and 91 stay. You can stop at any point, go back and check it.</dd></div>
+<div><dt>What changed</dt><dd>I learned Blender this year. This is the first case here where the evidence is 3D.</dd></div>
+</dl>
+</div>
+<dl class="mol-case-facts"><div><dt>Role</dt><dd>Concept · art direction · design</dd></div><div><dt>Base</dt><dd>SYX 5.1.0</dd></div><div><dt>3D</dt><dd>Blender · Three.js · Rapier</dd></div><div><dt>Mode</dt><dd>AI-assisted development</dd></div></dl>
+<p class="org-case-opener__repo"><a class="atom-text-link" href="https://pizarradas.github.io/poetica/" rel="noopener" target="_blank">Open the piece ↗</a> <a class="atom-text-link" href="https://github.com/Pizarradas/poetica" rel="noopener" target="_blank">Explore repository ↗</a></p>
+</div>
+</header>
+<nav aria-label="On this page" class="mol-case-toc"><ol></ol></nav>
+
+<section aria-labelledby="the-idea-title" class="org-case__band syx-span-survey syx-surface-alt js-reveal" data-laiya="section.the-idea" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:1"><div class="mol-section-heading"><p class="atom-eyebrow">The idea</p><h2 id="the-idea-title">The machine is the story.</h2><p>The first decision was written before the first shape: this was not going to be a page decorated with a render. If the machine tells how a poem is made, every part has to do something the reader can follow.</p></div>
+<dl class="mol-case-ledger">
+<div><dt>What it had to show</dt><dd>Choosing as a physical act. You see what goes in, what is set aside and what stays, in that order and without a word of explanation.</dd></div>
+<div><dt>What it does not do</dt><dd>It does not write poetry. The poem is there from the start, and the machine takes away everything that is not the poem.</dd></div>
+</dl>
+</section>
+
+<section aria-labelledby="one-shot-title" class="org-case__act syx-span-showcase js-reveal" data-laiya="section.one-shot" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:2"><div class="mol-section-heading"><p class="atom-eyebrow">The sequence</p><h2 id="one-shot-title">Eight shots and no cuts.</h2><p>The whole piece depends on one number that goes from 0, the noise, to 1, the poem. The scroll moves that number, so everything can also run backwards. The camera turns once around the machine, always in the same direction and with the same 32° lens.</p></div>
+<figure class="mol-case-figure">
+<ol class="mol-plate-strip">
+<li><img alt="The machine seen whole: a graphite tube that winds around a gear, with two baskets, over a black ground." decoding="async" height="900" loading="lazy" src="assets/previews/poetica-1.webp" width="1440"/><b>Noise</b><span>The whole machine, far away and still.</span></li>
+<li><img alt="White letters falling into the hopper and moving through a tube full of colour." decoding="async" height="900" loading="lazy" src="assets/previews/poetica-2.webp" width="1440"/><b>Intake</b><span>The letters fall into the hopper.</span></li>
+<li><img alt="The first filter turns some letters into stone and drops them into a basket." decoding="async" height="900" loading="lazy" src="assets/previews/poetica-3.webp" width="1440"/><b>First filter</b><span>Out go the letters the poem does not use.</span></li>
+<li><img alt="The second filter fills another basket while the chosen letters reach the crucible." decoding="async" height="900" loading="lazy" src="assets/previews/poetica-4.webp" width="1440"/><b>Second filter</b><span>Out go the ones it has too many of.</span></li>
+<li><img alt="The heart of the machine: graphite plates open over a core of fire, with a gauge." decoding="async" height="900" loading="lazy" src="assets/previews/poetica-5.webp" width="1440"/><b>The heart</b><span>The pause, at the point of most tension.</span></li>
+<li><img alt="The chosen letters, melted into gold inside a glass crucible." decoding="async" height="900" loading="lazy" src="assets/previews/poetica-6.webp" width="1440"/><b>The melt</b><span>What was chosen becomes metal.</span></li>
+<li><img alt="A stream of molten metal falls into the ingot mould." decoding="async" height="900" loading="lazy" src="assets/previews/poetica-7.webp" width="1440"/><b>The pour</b><span>The metal falls in a single stream.</span></li>
+<li><img alt="A sheet of paper rises from the open chest with Bécquer’s poem in Spanish." decoding="async" height="900" loading="lazy" src="assets/previews/poetica-8.webp" width="1440"/><b>The poem</b><span>The metal comes back as ink.</span></li>
+</ol>
+<figcaption>Captured from the published piece on 26 December 2026, with Bécquer’s Rima XXI. From the pour onwards the ending runs on its own time.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="the-count-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.the-count" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:3"><div class="mol-section-heading"><p class="atom-eyebrow">The count</p><h2 id="the-count-title">Fifty letters go in so that they can be left out.</h2><p>Without them there is no choice to see. The first filter takes the letters that Bécquer never uses in this poem. The second takes the extra copies. Both groups turn to stone and stay in view, in their baskets, because what you discard also weighs.</p></div>
+<figure class="mol-case-figure">
+<dl class="mol-case-metrics">
+<div><dt>Letters that go in</dt><dd>141</dd></div>
+<div><dt>Letters set aside</dt><dd>50</dd></div>
+<div><dt>Letters that stay</dt><dd>91</dd></div>
+</dl>
+<figcaption>Of the fifty, 22 are not in the poem and 28 are repeated. Counted in the data of the Spanish poem, in the public repository, on 26 December 2026. The figures change with each of the eleven poems.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="taken-out-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.taken-out" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:4"><div class="mol-section-heading"><p class="atom-eyebrow">What I took out</p><h2 id="taken-out-title">The machine went through its own filter.</h2><p>Several versions were finished and still had to go. The question was always the same: does this help to understand the process. These six did not.</p></div>
+<ul class="mol-case-roster">
+<li><b>Three visual styles</b><span>The prototype switched between three treatments of one scene. A single one is left.</span></li>
+<li><b>The readout</b><span>Percentages and counters over the image. A thin progress line does that job.</span></li>
+<li><b>The hatching</b><span>It read as noise. The volume now comes from the light.</span></li>
+<li><b>Copper and brass</b><span>They came from another machine. Every part is graphite with a white outline.</span></li>
+<li><b>Three hearts</b><span>One of glass, one with neon, one in riveted copper. The fourth is graphite.</span></li>
+<li><b>A brown chest</b><span>It did not belong to the drawing. It became a drum in the same graphite.</span></li>
+</ul>
+<figure class="mol-case-figure"><img alt="The heart of the machine: graphite plates open over a core of fire, with a gauge." class="mol-case-plate" decoding="async" height="900" loading="lazy" src="assets/previews/poetica-5.webp" width="1440"/><figcaption>The heart that stayed. The plates open with each beat, and the fire is the only thing with colour.</figcaption></figure>
+</section>
+
+<section aria-labelledby="the-price-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.the-price" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:5"><div class="mol-section-heading"><p class="atom-eyebrow">What I accepted</p><h2 id="the-price-title">The physics runs before you arrive.</h2><p>A live simulation ends differently each time and cannot be rewound. I needed the opposite.</p></div>
+<dl class="mol-case-ledger">
+<div><dt>What I gained</dt><dd>The falls are calculated once, outside the browser. They always end in the same place, and they also work in reverse.</dd></div>
+<div><dt>What I gave up</dt><dd>It is not pure gravity: a force guides the letters through the tube. And if a poem changes, its falls have to be simulated again.</dd></div>
+</dl>
+</section>
+
+<section aria-labelledby="with-ai-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.with-ai" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:6"><div class="mol-section-heading"><p class="atom-eyebrow">Who did what</p><h2 id="with-ai-title">AI gave me reach. The direction had to come from me.</h2><p>There was no team. AI wrote code that I could not have written alone, such as the shaders and the physics.</p></div>
+<dl class="mol-case-ledger">
+<div><dt>What I did</dt><dd>The idea, the brief of the typeface, the art direction and the decision on what stayed and what went. The interface rules come from SYX, my design system.</dd></div>
+<div><dt>What the AI agent did</dt><dd>It wrote code, drew the letters of the typeface and built some Blender pieces with scripts, among them the heart and the chest.</dd></div>
+</dl>
+</section>
+
+<section aria-labelledby="without-3d-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.without-3d" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:7"><div class="mol-section-heading"><p class="atom-eyebrow">For everyone</p><h2 id="without-3d-title">The poem does not depend on the machine.</h2><p>With reduced motion, the journey becomes six still plates. Without WebGL, the scene is drawn in 2D. The poem is always on the page as text, with its language and its reading direction, for anyone using a screen reader. There are eleven poems, each in its original language, and Arabic is read from right to left.</p></div></section>
+
+<section aria-labelledby="takeaway-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.takeaway" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:8"><div class="mol-section-heading"><p class="atom-eyebrow">Takeaway</p><h2 id="takeaway-title">Directing is deciding what stays out.</h2><p>Blender was new to me. The criterion was not: a colour needs a reason, a shot has one protagonist and a part that explains nothing is not needed. That is editing. I studied journalism before I designed systems, and in 3D I found the same job.</p></div><p class="mol-case-exits"><a class="atom-text-link" href="https://pizarradas.github.io/poetica/" rel="noopener" target="_blank">Open the piece ↗</a><a class="atom-text-link" href="https://github.com/Pizarradas/poetica" rel="noopener" target="_blank">Explore repository ↗</a></p></section>
+
+<nav aria-label="Case study navigation" class="org-case-next syx-on-brand"><a href="case-illustrations.html"><span>Previous case</span><strong>← SPORT Illustrations</strong></a><a href="/#work"><span>Back</span><strong>Selected work →</strong></a><a class="org-case-next__contact" href="mailto:profesional.pizarro@gmail.com"><span>Questions about this project?</span><strong>Get in touch →</strong></a></nav></article></main><footer class="org-footer syx-on-brand syx-span-survey"><p>José Luis Pizarro — Senior Product Designer &amp; Design Engineer · Madrid, Spain</p><p class="org-footer__contact"><a href="mailto:profesional.pizarro@gmail.com">profesional.pizarro@gmail.com</a><a href="https://www.linkedin.com/in/joseluispizarrodesign" rel="noopener" target="_blank">LinkedIn ↗</a><a href="jose-luis-pizarro-cv-en.pdf" type="application/pdf">CV (PDF, 1.3 MB)</a><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p></footer><script src="js/reveal.js?v=70ffe809"></script><script defer="" src="js/lang-switch.js?v=ca97a038"></script><script defer="" src="js/wordmark.js?v=6b0b9b97"></script><script defer="" src="js/header-context.js?v=068315ca"></script><script defer="" src="js/case-toc.js?v=2d49b877"></script><script data-label="Ask LAIYA" defer="" src="js/laiya.js?v=cc7b0c82"></script></body></html>

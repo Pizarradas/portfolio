@@ -65,6 +65,9 @@ export const HOME = [
     fx: 'scatter tilt',
   },
 
+  // POETICA cierra el bloque con su propia pieza a lo ancho.
+  { find: { tag: 'article', has: 'mol-feature--plate' }, id: 'project.poetica', kind: 'card', topic: 'selfDirected', tour: 'selfDirected:5', fx: 'scatter marks tilt' },
+
   // Trayectoria: la introducción y cada etapa, con su año hecho de partículas.
   { find: { tag: 'header', has: 'class="mol-head"' }, id: 'career', kind: 'block', topic: 'career', tour: 'career:0', fx: 'kinetic' },
   {

@@ -127,6 +127,14 @@ export const PAGES = [
     priority: '0.7',
     crumb: { en: 'SPORT Illustrations', es: 'Ilustraciones de SPORT' },
   },
+  {
+    file: 'case-poetica.html',
+    ogType: 'article',
+    schema: 'CreativeWork',
+    priority: '0.8',
+    crumb: { en: 'POETICA', es: 'POETICA' },
+    code: { name: 'POETICA', repo: 'https://github.com/Pizarradas/poetica', license: 'https://opensource.org/license/mit' },
+  },
 ];
 
 // La sección «Writing». Los artículos se declaran en scripts/writing/, no aquí. Un
@@ -223,6 +231,17 @@ export const PREVIEWS = [
   // La portada es una pantalla «Push start»: `click` la pasa antes de la captura.
   { file: 'syx-castlevania.webp', url: 'https://pizarradas.github.io/syx--castlevania/', click: '[data-start]', settle: 9000 },
   { file: 'syx-frame-v.webp', url: 'https://pizarradas.github.io/Frame5/dist/index.html', scheme: 'light', settle: 9000 },
+  // POETICA, plano a plano: la obra es una función del scroll. Se capturan con
+  // `npm run build:previews -- poetica`, que usa la tarjeta gráfica. El último
+  // espera a que el desenlace, que va por tiempo, termine.
+  ...[[0], [0.1], [0.235], [0.42], [0.687], [0.86], [0.93], [1, 26000]].map(([scroll, settle = 3500], i) => ({
+    file: `poetica-${i + 1}.webp`,
+    url: 'https://pizarradas.github.io/poetica/?poema=es',
+    scroll,
+    settle,
+    gpu: true,
+    size: { width: 1440, height: 900, scale: 1 },
+  })),
   // La misma pantalla en los siete temas (scripts/syx-themes.html). La primera
   // se enseña al doble que las demás.
   ...[

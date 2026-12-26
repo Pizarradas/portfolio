@@ -46,8 +46,9 @@ al revés.
 | **Sistema propio** | SYX | Construye un design system entero, solo, y publica lo que falla |
 | **Gobernanza de IA** | ATLAS × SYX | Diseña el contexto en el que la IA trabaja, no prompts |
 | **Oficio visual** | Ilustraciones SPORT | Sabe dibujar, y eso sigue importando |
+| **Dirección 3D** | POETICA | Dirige una obra en 3D y decide qué se queda fuera |
 
-Los seis tienen que estar. Si un rediseño deja alguno fuera del primer scroll de
+Los siete tienen que estar. Si un rediseño deja alguno fuera del primer scroll de
 la home, el rediseño está mal.
 
 ### Cómo se cuenta un caso
@@ -434,7 +435,11 @@ rellenarlos inventando:
   que él sepa solo lo usa él. **Queda por confirmar el aprendizaje** («me fío de
   las reglas que pueden fallar»): sale de los hechos del repositorio, no de una
   frase suya.
-- El índice de proyectos de `case-syx.html` (27, comprobado el 23/12/2026) se
+- **POETICA tiene caso propio desde el 26/12/2026** (`case-poetica.html`, caso 08). Las
+  cifras salen de `src/idiomas/es.json` de su repositorio. Él
+  confirmó ese día la lista de lo que se quitó, el reparto con la IA y el aprendizaje
+  («dirigir es decidir qué se queda fuera»).
+- El índice de proyectos de `case-syx.html` (28: 27 comprobados el 23/12/2026 y POETICA el 26) se
   escribe a mano. Al publicar un repositorio nuevo hecho con SYX: añadir la fila
   en su versión y cambiar el recuento en esa versión, en el titular, en la portada y en la fecha
   del pie. Los proyectos de ámbito personal quedan fuera a propósito.
@@ -448,7 +453,8 @@ rellenarlos inventando:
   `syx-main--languages`, `syx--monitora`, `syx-theming-demo-terra-and-velox`.
   Decidir si alguno entra o si se enseña la lista como cuerpo de trabajo.
 - `blender-shortcuts` existe y es público, pero es una referencia de atajos en
-  HTML/CSS/JS: **no demuestra oficio 3D**, así que Blender sigue fuera del stack.
+  HTML/CSS/JS: **no demuestra oficio 3D**. POETICA sí, desde el 26/12/2026: por eso
+  Blender entró en el stack de la home ese día, con su visto bueno.
 - **Los reportajes se publican desde otro repositorio.** Las páginas en vivo
   salen de `syx-atlas--reportajes`, no de `syx--atlas`, y ahí viven copias de
   `reportaje-*-v4.html`. El 22/08/2026 se retiraron dos bloques de vídeo muertos
@@ -483,8 +489,8 @@ rellenarlos inventando:
   justamente lo que se retiró del sitio por no poder probarse. No es una mentira
   —son fórmulas normales de CV— pero **el portfolio ya no corrobora al CV**, y
   cruzar los dos es lo primero que hace quien contrata. Además el CV parece
-  listar **Blender 3D**, que §7 decidió dejar fuera del stack por no tener nada
-  que lo demuestre. **Verificar a mano**: la extracción del PDF fue parcial
+  listar **Blender 3D**, que está en el stack desde el 26/12/2026 con el caso de
+  POETICA como prueba. **Verificar a mano**: la extracción del PDF fue parcial
   (2 KB) y no permite afirmar qué *no* está. Instalar `poppler-utils` haría
   comprobable este cruce en cada auditoría.
 - **Veintiún fondos blancos hardcodeados en el SCSS**, doce de ellos en

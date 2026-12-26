@@ -216,9 +216,23 @@
     }
 
     .mol-tile:hover .mol-tile__visual img,
+    .mol-feature--plate:hover .mol-tile__visual img,
     .mol-feature:hover .mol-mastheads img {
       transform: scale(1.02);
     }
+  }
+
+  // Un destacado con una sola imagen al lado del texto: POETICA en la home.
+  .mol-feature--plate {
+    align-items: center;
+  }
+
+  .mol-feature--plate .mol-proof {
+    margin-block: var(--semantic-space-component-lg);
+  }
+
+  .mol-feature--plate .mol-tile__visual {
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
   // Las tres medidas del estudio de SPORT, reconstruidas en código (BRAND.md

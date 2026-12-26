@@ -31,6 +31,7 @@ export const CASE_ALIASES = {
   'case-worldcup.html': ['mundial', 'world cup', 'worldcup', 'futbol', 'football', 'three.js', 'threejs'],
   'case-atlas.html': ['atlas', 'atlas x syx', 'editorial system', 'sistema editorial'],
   'case-illustrations.html': ['ilustraciones', 'illustrations', 'ilustracion', 'illustration', 'dibujo', 'drawing', 'art direction', 'direccion de arte'],
+  'case-poetica.html': ['poetica', 'maquina de poesia', 'poetry machine', 'blender'],
 };
 
 export const UI = {
