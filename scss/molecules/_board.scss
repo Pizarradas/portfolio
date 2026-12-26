@@ -1,0 +1,149 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// Tablero: una idea dibujada en un lienzo.
+//
+// El marcado lo genera `scripts/build-boards.mjs` desde `boards.config.mjs`. Aquí
+// solo hay color, familia y cuál de los dos dibujos se ve. Los tipos de pieza se
+// distinguen por la forma antes que por el color: discontinuo lo que no existe,
+// sin borde el comentario, relleno la conclusión.
+@layer syx.atoms {
+  .atom-board-node rect {
+    fill: var(--semantic-color-sheet);
+    stroke: var(--semantic-color-text);
+  }
+
+  .atom-board-node p {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 .9em;
+    font-family: var(--semantic-font-family-ui);
+    font-weight: var(--semantic-font-weight-medium);
+    line-height: 1.382;
+    color: var(--semantic-color-text);
+  }
+
+  .atom-board-node--code p {
+    font-family: var(--semantic-font-family-code);
+  }
+
+  .atom-board-node--note rect {
+    fill: var(--semantic-color-primary-subtle);
+    stroke: none;
+  }
+
+  .atom-board-node--ghost rect {
+    stroke-dasharray: 5 4;
+  }
+
+  .atom-board-node--key rect {
+    fill: var(--semantic-color-primary);
+    stroke: none;
+  }
+
+  .atom-board-node--key p {
+    color: var(--semantic-color-on-primary);
+  }
+
+  .atom-board-edge,
+  .atom-board-arrow {
+    fill: none;
+    stroke: var(--semantic-color-text);
+  }
+
+  .atom-board-edge--weak {
+    stroke-dasharray: 5 4;
+  }
+
+  .atom-board-label rect {
+    fill: var(--semantic-color-surface-alt);
+  }
+
+  .atom-board-label text,
+  .atom-board-frame text {
+    font-family: var(--semantic-font-family-label);
+    fill: var(--semantic-color-text-secondary);
+  }
+
+  .atom-board-frame rect {
+    fill: var(--semantic-color-surface-alt);
+    stroke: var(--semantic-color-border-strong);
+  }
+}
+
+@layer syx.molecules {
+  .mol-board {
+    @include contain(board);
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+    background: var(--semantic-color-surface-alt);
+  }
+
+  .mol-board__name {
+    max-width: none;
+    margin: 0;
+    padding: var(--semantic-space-component-sm);
+    border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  // La trama del lienzo. Es fondo y nada depende de verla.
+  .mol-board__canvas {
+    padding: var(--semantic-space-component-lg) var(--semantic-space-component-sm);
+    background-image: radial-gradient(
+      circle,
+      var(--semantic-color-border-strong) var(--semantic-border-width),
+      transparent var(--semantic-border-width)
+    );
+    background-size: var(--semantic-space-component-lg) var(--semantic-space-component-lg);
+  }
+
+  .mol-board__svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .mol-board__svg--wide {
+    display: none;
+  }
+
+  @include beyond($cq-lg, board) {
+    .mol-board__svg--wide {
+      display: block;
+    }
+
+    .mol-board__svg--narrow {
+      display: none;
+    }
+  }
+
+  .mol-board__text {
+    padding: var(--semantic-space-component-sm);
+    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
+    font-size: var(--semantic-font-size-ui);
+    line-height: var(--semantic-line-height-ui);
+  }
+
+  .mol-board__text summary {
+    min-height: var(--semantic-size-target-min);
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+    cursor: pointer;
+  }
+
+  .mol-board__text p {
+    margin: var(--semantic-space-component-md) 0 0;
+    font-weight: var(--semantic-font-weight-medium);
+  }
+
+  .mol-board__text ul {
+    margin: var(--semantic-space-component-xs) 0 0;
+    padding-inline-start: var(--semantic-space-component-lg);
+  }
+}

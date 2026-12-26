@@ -199,8 +199,12 @@
     // contenido que hay a 374px, y «sin scroll horizontal a 374px» es de lo
     // poco que el sitio ya tenía bien. Un escalón cabe con holgura; dos habría
     // que medirlos en un navegador antes de servirlos.
+    //
+    // Un paso más desde que «Writing» es el quinto enlace. Las etiquetas no se
+    // parten: «Sobre mí» en dos líneas subía la barra 3px solo en español.
     .mol-nav {
-      gap: var(--semantic-space-component-xs);
+      gap: var(--semantic-space-component-2xs);
+      white-space: nowrap;
       font-size: var(--semantic-font-size-eyebrow);
     }
 
@@ -229,6 +233,17 @@
 
     .mol-nav a::after {
       bottom: calc(var(--semantic-space-component-sm) - 0.3rem);
+    }
+  }
+
+  // Lo que ocupan la marca, los cinco enlaces y los dos idiomas en español, que
+  // es la lengua larga: 27 + 273 + 8 de aire = 308px. No es un escalón de las
+  // escalas, es una medida de este contenido; si cambia una etiqueta, se vuelve a
+  // medir. Por debajo —una ventana de menos de 348px— cede «About», que es la
+  // única sección a la que también se llega bajando la home.
+  @include within(19.25rem, header) {
+    .mol-nav > a[href$="#about"] {
+      display: none;
     }
   }
 

@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PAGES, SITE, CV, ogImage, plain, descriptionOf } from './site.config.mjs';
+import { LAIYA_PAGES as PAGES, SITE, CV, ogImage, plain, descriptionOf } from './site.config.mjs';
 import { CASE_ALIASES, UI, VOICE, SUGGESTIONS, REMOTE, TOUR } from './laiya.config.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

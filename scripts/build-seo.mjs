@@ -58,7 +58,7 @@ function urlEntry({ loc, alternates, lastmod, priority }) {
 function sitemap() {
   const entries = [];
 
-  for (const page of PAGES) {
+  for (const page of PAGES.filter(p => !p.draft)) {
     const en = pageUrl(page.file, 'en');
     const es = pageUrl(page.file, 'es');
     const alternates = [
@@ -126,7 +126,10 @@ let stale = 0;
 for (const [name, body] of files) {
   const path = join(ROOT, name);
   const current = existsSync(path) ? readFileSync(path, 'utf8') : null;
-  if (current !== null && sameText(current, body)) {
+  // Al comprobar no cuentan las fechas: salen del último commit, así que cada
+  // commit las deja atrás y el check daría rojo siempre justo después.
+  const undated = s => (check ? s.replace(/\s*<lastmod>[^<]*<\/lastmod>/g, '') : s);
+  if (current !== null && sameText(undated(current), undated(body))) {
     console.log(`build-seo: ${name} up to date`);
     continue;
   }

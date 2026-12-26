@@ -1,0 +1,122 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// Artículo de «Writing».
+//
+// Comparte con los casos la portada (`.org-case-opener`), la figura y su pie
+// (`.mol-case-figure`) y el cierre (`.org-case-next`). Lo propio es el cuerpo:
+// un caso reparte actos con figura; un artículo es una sola columna de lectura.
+//
+// La columna arranca en la vertical del titular de los actos —pista de etiqueta
+// más hueco de bloque—, así que un artículo y el caso al que enlaza comparten
+// eje. El registro lo pone `.syx-span-survey` en el marcado.
+@layer syx.organisms {
+  .org-article__body {
+    padding-block: var(--semantic-space-section-compact);
+  }
+
+  .org-article__body > * {
+    max-width: var(--semantic-width-compact);
+    margin-block: 0;
+  }
+
+  .org-article__body > * + * {
+    margin-block-start: var(--semantic-space-component-lg);
+  }
+
+  .org-article__body > p {
+    max-width: var(--semantic-measure-prose);
+    font-family: var(--semantic-font-family-prose);
+    font-size: var(--semantic-font-size-body-lg);
+  }
+
+  // Un enlace dentro de la prosa. No es `.atom-text-link`: ese va en la sans de
+  // interfaz y con el filete separado, y en mitad de una frase cambiaba el
+  // cuerpo y abría la línea. Subrayado además de color: el color solo no basta
+  // para distinguirlo (WCAG 1.4.1).
+  .org-article__body p a {
+    color: var(--semantic-color-primary);
+    text-decoration: underline;
+    text-underline-offset: var(--semantic-space-component-3xs);
+  }
+
+  // PROPORTIONS §5.1: el aire de encima es φ veces el de debajo, que lo pone el
+  // `component-lg` de la regla de arriba.
+  .org-article__body > h2 {
+    max-width: var(--semantic-measure-title);
+    margin-block-start: var(--semantic-space-block);
+    font-size: var(--semantic-font-size-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+  }
+
+  // Lo que interrumpe la lectura lleva el mismo aire por los dos lados.
+  .org-article__body > :is(figure, blockquote),
+  .org-article__body > :is(figure, blockquote) + * {
+    margin-block-start: var(--semantic-space-block);
+  }
+
+  // Entre píldoras, el aire de sección: cada una es una idea completa.
+  .org-article__body > * + .mol-pill,
+  .org-article__body > .mol-pill + * {
+    margin-block-start: var(--semantic-space-section-compact);
+  }
+
+  // La píldora corre en todo el registro —su filete es de apertura— y su texto se
+  // queda en la columna. Lo único que usa el ancho entero es un tablero.
+  .org-article__body > .mol-pill {
+    max-width: none;
+  }
+
+  .org-article__body > .mol-pill > :not(:has(> .mol-board)) {
+    max-width: var(--semantic-width-compact);
+  }
+
+  .org-article__body > .mol-pill > p:not(.atom-eyebrow) {
+    max-width: var(--semantic-measure-prose);
+  }
+
+  .org-article__body > figure > img {
+    display: block;
+    width: 100%;
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  .org-article__body > figure > img + figcaption {
+    border-top: 0;
+  }
+
+  // La misma voz que la cita de cierre de un caso, pero sin salirse de la
+  // columna de las figuras: a este cuerpo, 42ch la pasaban en 130px.
+  .org-article__body > blockquote {
+    max-width: min(var(--semantic-measure-lede), var(--semantic-width-compact));
+    font-family: var(--semantic-font-family-display);
+    font-weight: var(--semantic-font-weight-display);
+    font-size: var(--semantic-font-size-title-sm);
+    line-height: var(--semantic-line-height-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+  }
+
+  // Tiempo de lectura en la portada y fecha al final: metadatos, en mono.
+  .org-article__meta,
+  .org-article__body > .org-article__meta {
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+    color: var(--semantic-color-text-muted);
+  }
+
+  .org-article__meta {
+    margin: var(--semantic-space-component-lg) 0 0;
+  }
+
+  .org-article__body > .org-article__meta {
+    margin-block-start: var(--semantic-space-block);
+  }
+
+  @include from($bp-md) {
+    .org-article__body > * {
+      margin-inline-start: calc(
+        var(--component-heading-label-track) + var(--semantic-space-block)
+      );
+    }
+  }
+}

@@ -1,0 +1,24 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// Bloque de código de un artículo.
+//
+// Va dentro de `.mol-case-figure`, que ya pone el margen y el pie. Lleva marco
+// cerrado, así que el pie que lo sigue pierde su filete (BRAND.md §4, regla 3).
+//
+// Una línea larga no se parte: se desplaza dentro del bloque. Por eso el
+// marcado lleva `tabindex="0"`, `role="region"` y una etiqueta: sin ratón ni
+// dedo, esa es la única forma de llegar al final de la línea.
+@layer syx.molecules {
+  .mol-code-block {
+    margin: 0;
+    padding: var(--semantic-space-component-lg);
+    overflow-x: auto;
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+    background: var(--semantic-color-surface-alt);
+    color: var(--semantic-color-text);
+    font-size: var(--semantic-font-size-ui);
+    line-height: var(--semantic-line-height-body);
+    tab-size: 2;
+  }
+}

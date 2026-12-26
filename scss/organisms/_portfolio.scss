@@ -29,6 +29,7 @@
   .org-site-header {
     @include sticky($top: 0);
     @include glass(var(--semantic-blur-panel));
+    @include contain(header);
 
     z-index: var(--semantic-z-sticky);
     display: flex;

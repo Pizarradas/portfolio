@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="../css/portfolio.css" rel="stylesheet"/>
+<script>document.documentElement.classList.add("js")</script>
+<!-- Google tag (gtag.js) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+// Excluir mis propias visitas. Se activa una vez por navegador abriendo
+// cualquier página con ?excluir=1 (se quita con ?excluir=0). Queda en
+// localStorage y desde entonces ese navegador no envía nada a GA4.
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get('excluir');
+    if (q === '1') localStorage.setItem('jlp-excluir-ga', '1');
+    if (q === '0') localStorage.removeItem('jlp-excluir-ga');
+    if (localStorage.getItem('jlp-excluir-ga') === '1') window['ga-disable-G-B01K8E4SDY'] = true;
+  } catch (e) {}
+})();
+gtag('js', new Date());
+gtag('config', 'G-B01K8E4SDY');
+// Evento de contacto: un clic en cualquier enlace mailto: (cabecera, contacto
+// o final de caso). Va por delegación en el documento, así que cubre también
+// los enlaces que se añadan después sin tocar este código.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+  if (a) gtag('event', 'contacto_email', { transport_type: 'beacon' });
+});
+// gtag.js se pide después de `load`, no como `async` en el <head>: en móvil
+// competía con la hoja y las fuentes por el ancho de banda del primer pintado
+// (auditado el 05/09/2026). Los eventos ya están en dataLayer y se envían en
+// cuanto llega, así que la vista de página no se pierde.
+addEventListener('load', function () {
+  if (window['ga-disable-G-B01K8E4SDY']) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-B01K8E4SDY';
+  document.head.appendChild(s);
+});
+</script>
+<meta content="Lo que aprendí en 2026 construyendo un sistema de diseño con IA: cinco lecciones, la prueba de cada una y algo para probar con tu equipo." name="description"/><title>Una regla que no puede fallar es solo un consejo · José Luis Pizarro</title>
+<!-- i18n:head:start -->
+<link href="https://joseluispizarro.com/es/writing-rules.html" rel="canonical"/>
+<link href="https://joseluispizarro.com/writing-rules.html" hreflang="en" rel="alternate"/>
+<link href="https://joseluispizarro.com/es/writing-rules.html" hreflang="es" rel="alternate"/>
+<link href="https://joseluispizarro.com/writing-rules.html" hreflang="x-default" rel="alternate"/>
+
+<meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>
+<meta content="José Luis Pizarro" name="author"/>
+<meta content="Madrid" name="geo.placename"/>
+<meta content="light" name="color-scheme"/>
+<meta content="#ffffff" name="theme-color"/>
+
+<meta content="José Luis Pizarro — Portfolio" property="og:site_name"/>
+<meta content="article" property="og:type"/>
+<meta content="https://joseluispizarro.com/es/writing-rules.html" property="og:url"/>
+<meta content="Una regla que no puede fallar es solo un consejo · José Luis Pizarro" property="og:title"/>
+<meta content="Lo que aprendí en 2026 construyendo un sistema de diseño con IA: cinco lecciones, la prueba de cada una y algo para probar con tu equipo." property="og:description"/>
+<meta content="https://joseluispizarro.com/assets/og/writing-rules.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Tarjeta para compartir: «Una regla que no puede fallar es solo un consejo» — José Luis Pizarro" property="og:image:alt"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_GB" property="og:locale:alternate"/>
+<meta content="2027-01-07" property="article:published_time"/>
+
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Una regla que no puede fallar es solo un consejo · José Luis Pizarro" name="twitter:title"/>
+<meta content="Lo que aprendí en 2026 construyendo un sistema de diseño con IA: cinco lecciones, la prueba de cada una y algo para probar con tu equipo." name="twitter:description"/>
+<meta content="https://joseluispizarro.com/assets/og/writing-rules.png" name="twitter:image"/>
+<meta content="Tarjeta para compartir: «Una regla que no puede fallar es solo un consejo» — José Luis Pizarro" name="twitter:image:alt"/>
+
+<link as="font" crossorigin="" href="../assets/fonts/instrument-sans-latin.woff2" rel="preload" type="font/woff2"/>
+
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="../assets/favicon.ico" rel="alternate icon" sizes="32x32"/>
+<link href="../assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="https://www.linkedin.com/in/joseluispizarrodesign" rel="me"/>
+<link href="https://github.com/Pizarradas" rel="me"/>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://joseluispizarro.com/#person","name":"José Luis Pizarro","url":"https://joseluispizarro.com/es/","jobTitle":"Senior Product Designer & Design Engineer","email":"mailto:profesional.pizarro@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Madrid","addressCountry":"ES"},"knowsAbout":["Design Systems","Design Tokens","Front-End Engineering","SCSS Architecture","Editorial Product Design","Web Accessibility (WCAG 2.1 AA)","AI-assisted Development"],"knowsLanguage":[{"@type":"Language","name":"Spanish","alternateName":"es"},{"@type":"Language","name":"English","alternateName":"en"}],"sameAs":["https://www.linkedin.com/in/joseluispizarrodesign","https://github.com/Pizarradas"]},{"@type":"WebSite","@id":"https://joseluispizarro.com/#website","url":"https://joseluispizarro.com/","name":"José Luis Pizarro — Portfolio","inLanguage":"es-ES","author":{"@id":"https://joseluispizarro.com/#person"},"publisher":{"@id":"https://joseluispizarro.com/#person"},"copyrightHolder":{"@id":"https://joseluispizarro.com/#person"}},{"@type":"WebPage","@id":"https://joseluispizarro.com/es/writing-rules.html#webpage","url":"https://joseluispizarro.com/es/writing-rules.html","name":"Una regla que no puede fallar es solo un consejo · José Luis Pizarro","description":"Lo que aprendí en 2026 construyendo un sistema de diseño con IA: cinco lecciones, la prueba de cada una y algo para probar con tu equipo.","inLanguage":"es-ES","isPartOf":{"@id":"https://joseluispizarro.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/writing-rules.png","width":1200,"height":630},"about":{"@id":"https://joseluispizarro.com/#person"},"mainEntity":{"@id":"https://joseluispizarro.com/es/writing-rules.html#work"},"breadcrumb":{"@id":"https://joseluispizarro.com/es/writing-rules.html#breadcrumb"}},{"@type":"Article","@id":"https://joseluispizarro.com/es/writing-rules.html#work","name":"Una regla que no puede fallar es solo un consejo","headline":"Una regla que no puede fallar es solo un consejo","description":"Lo que aprendí en 2026 construyendo un sistema de diseño con IA: cinco lecciones, la prueba de cada una y algo para probar con tu equipo.","url":"https://joseluispizarro.com/es/writing-rules.html","inLanguage":"es-ES","image":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/writing-rules.png","width":1200,"height":630},"author":{"@id":"https://joseluispizarro.com/#person"},"creator":{"@id":"https://joseluispizarro.com/#person"},"isPartOf":{"@id":"https://joseluispizarro.com/#website"},"articleSection":"Sistemas de diseño e IA","datePublished":"2027-01-07"},{"@type":"BreadcrumbList","@id":"https://joseluispizarro.com/es/writing-rules.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://joseluispizarro.com/es/"},{"@type":"ListItem","position":2,"name":"Notas","item":"https://joseluispizarro.com/es/writing.html"},{"@type":"ListItem","position":3,"name":"Una regla que no puede fallar es solo un consejo","item":"https://joseluispizarro.com/es/writing-rules.html"}]}]}</script>
+<!-- i18n:head:end -->
+</head>
+<body class="syx syx--portfolio"><a class="atom-skip-link" href="#main">Saltar al contenido</a>
+<header class="org-site-header syx-span-survey"><a aria-label="José Luis Pizarro, inicio" class="atom-wordmark" href="/es/"><span aria-hidden="true" class="atom-wordmark__type">JLP</span><span aria-hidden="true">.</span></a><!-- wordmark:start --><script type="application/json" id="wordmark-messages">["Madrid","Más de 20 años","Medir primero","Reutilizar antes","Tokens primero","Sin !important","WCAG 2.1 AA","Diseño + código","Sigo publicando","Hecho en SCSS","Periodismo","Citar la fuente","Multimarca","97% compartido","En producción","IA, gobernada","SYX, a solas","SYX, abierto","IA, declarada","Aún dibujo"]</script><!-- wordmark:end -->
+<nav aria-label="Navegación principal" class="mol-nav"><a href="/es/#work">Casos</a><a aria-current="true" href="writing.html">Notas</a><a href="/es/#about">Sobre mí</a><a href="/es/#contact">Contacto</a><a aria-label="CV (PDF, 1.3 MB)" href="../jose-luis-pizarro-cv-es.pdf" title="CV (PDF, 1.3 MB)" type="application/pdf">CV</a>
+<!-- i18n:switch:start -->
+<div aria-label="Idioma" class="atom-lang-switch" role="group"><a href="../writing-rules.html" hreflang="en" lang="en" title="View this page in English">EN</a><span aria-hidden="true">/</span><a href="writing-rules.html" hreflang="es" lang="es" aria-current="true" title="Estás viendo la versión en español">ES</a></div>
+<!-- i18n:switch:end -->
+</nav></header><main id="main"><article class="org-case org-article"><header class="org-case-opener">
+<div class="org-case-opener__band syx-on-brand syx-span-survey">
+<div class="org-case-opener__copy">
+<p class="atom-eyebrow">Notas · Sistemas de diseño e IA</p>
+<h1>Una regla que no puede fallar es solo un consejo</h1>
+<p class="org-case-opener__lede">Si trabajas en un sistema de diseño, tienes una guía. Cuando entra la IA, importa saber qué pasa si esa guía se equivoca. Esto es lo que aprendí en 2026 construyendo SYX, mi sistema propio.</p>
+<p class="org-article__meta">3 min de lectura</p>
+</div>
+</div>
+</header>
+<div class="org-article__body syx-span-survey">
+<section aria-labelledby="write-title" class="mol-pill">
+<p class="atom-eyebrow">01 · Escribir</p>
+<h2 id="write-title"><span>La guía estaba escrita.</span><span>Nadie la comprobaba.</span><span>Se equivocaba 99 veces.</span></h2>
+<figure class="mol-case-figure"><svg aria-label="99 círculos vacíos, uno por cada nombre de clase que no existía" class="mol-ghost-dots" role="img" viewBox="0 0 330 30"><defs><pattern height="10" id="dots-write" patternUnits="userSpaceOnUse" width="10"><circle cx="5" cy="5" r="3.2"></circle></pattern></defs><rect fill="url(#dots-write)" height="30" width="330"></rect></svg><figcaption>Un círculo por nombre. Vacío, porque no había CSS detrás. Contados el 3 de octubre de 2026.</figcaption></figure>
+<p>Mi documentación citaba 99 clases que no existían en el CSS. Las encontró una comprobación automática, no una lectura atenta.</p>
+<p class="mol-pill__try"><strong>Pruébalo</strong> Elige tres nombres de tu guía y búscalos en el código.</p>
+</section>
+<section aria-labelledby="check-title" class="mol-pill">
+<p class="atom-eyebrow">02 · Comprobar</p>
+<h2 id="check-title"><span>Ocho reglas en marzo.</span><span>Una, sin comprobar.</span><span>Así, casi siete meses.</span></h2>
+<figure class="mol-case-figure"><ul class="mol-tally mol-tally--rules">
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R01</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R02</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R03</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R04</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R05</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R06</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R07</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-ghost"></i></span><b>R08</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i></span><b>R09</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i></span><b>R10</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i></span><b>R11</b></li>
+</ul><figcaption>Relleno: comprobada desde marzo. Discontinuo: escrita en marzo, sin código que la comprobara hasta el 30 de septiembre. Vacío: añadida en octubre.</figcaption></figure>
+<p>La R08 estaba en el documento y ningún código la miraba. Otras dos constaban como error y solo daban un aviso. Hoy son once, y una máquina las comprueba todas.</p>
+<p class="mol-pill__try"><strong>Pruébalo</strong> Elige la corrección que más repites en tus revisiones y haz que la detecte un script.</p>
+</section>
+<section aria-labelledby="use-title" class="mol-pill">
+<p class="atom-eyebrow">03 · Usar</p>
+<h2 id="use-title"><span>Un sistema.</span><span>Veintisiete proyectos.</span><span>Cada uno lo puso a prueba.</span></h2>
+<figure class="mol-case-figure"><ul class="mol-tally mol-tally--versions">
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>2.0.1</b><span>1</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i></span><b>3.0.3</b><span>2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>4.1.0</b><span>6</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>4.2.0</b><span>1</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>5.0.0</b><span>8</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>5.1.0</b><span>5</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>—</b><span>4</span></li>
+</ul><figcaption>Un cuadrado por proyecto, según la versión de SYX que usó. El guion reúne los cuatro sin versión registrada.</figcaption></figure>
+<p>Hay periódicos, una tienda y un viaje en 3D al Sol. Son proyectos propios, y no todos son piezas terminadas.</p>
+<p class="mol-pill__try"><strong>Pruébalo</strong> Antes de añadir otra pieza a tu sistema, úsalo en algo para lo que no lo pensaste.</p>
+</section>
+<section aria-labelledby="measure-title" class="mol-pill">
+<p class="atom-eyebrow">04 · Medir</p>
+<h2 id="measure-title"><span>El agente tenía las instrucciones.</span><span>Le puse dieciocho tareas.</span><span>Superó cinco.</span></h2>
+<figure class="mol-case-figure"><ul class="mol-tally">
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>ui</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>token</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>theme</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i></span><b>ux</b><span>2/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i></i></span><b>audit</b><span>1/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i></i></span><b>migrate</b><span>1/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>sketch</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>creative</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i class="is-on"></i></span><b>brand</b><span>1/2</span></li>
+</ul><figcaption>Un cuadrado por tarea, dos por cada modo de trabajo de SYX. Relleno: superada. Prueba del 1 de octubre de 2026.</figcaption></figure>
+<p>El listón era estricto: un token inventado suspendía la tarea. Aun así, sin medirlo no lo habría sabido.</p>
+<p class="mol-pill__try"><strong>Pruébalo</strong> Escribe cinco tareas con un criterio claro de aprobado antes de confiar en un agente.</p>
+</section>
+<section aria-labelledby="decide-title" class="mol-pill">
+<p class="atom-eyebrow">05 · Decidir</p>
+<h2 id="decide-title"><span>Hay cosas que hace solo.</span><span>Hay cosas que propone.</span><span>Hay cosas que no toca.</span></h2>
+<figure class="mol-case-figure"><div class="mol-board">
+<p class="mol-board__name">Qué puede cambiar un agente</p>
+<div class="mol-board__canvas">
+<svg aria-hidden="true" class="mol-board__svg mol-board__svg--wide" height="420" viewBox="0 0 586 420" width="586"><defs><marker id="board-levels-wide" markerHeight="8" markerWidth="8" orient="auto" refX="7" refY="4" viewBox="0 0 8 8"><path class="atom-board-arrow" d="M1 1L7 4L1 7"></path></marker></defs><g class="atom-board-frame"><rect x="2" y="2" width="581.2" height="132.6"></rect><text font-size="12" x="14.6" y="24">Por su cuenta</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="38" width="172" height="84"></rect><foreignObject x="14.6" y="38" width="172" height="84" font-size="14.1"><p>Ficheros compilados e informes</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="206.6" y="47.5" width="172" height="65"></rect><foreignObject x="206.6" y="47.5" width="172" height="65" font-size="14.1"><p>Los escribe el agente</p></foreignObject></g><g class="atom-board-frame"><rect x="2" y="162.6" width="581.2" height="113.6"></rect><text font-size="12" x="14.6" y="184.6">Con una propuesta</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="208.6" width="172" height="45"></rect><foreignObject x="14.6" y="208.6" width="172" height="45" font-size="14.1"><p>Componentes</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="206.6" y="198.6" width="172" height="65"></rect><foreignObject x="206.6" y="198.6" width="172" height="65" font-size="14.1"><p>El agente prepara una rama</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="398.6" y="198.6" width="172" height="65"></rect><foreignObject x="398.6" y="198.6" width="172" height="65" font-size="14.1"><p>Una persona la fusiona</p></foreignObject></g><g class="atom-board-frame"><rect x="2" y="304.2" width="581.2" height="113.6"></rect><text font-size="12" x="14.6" y="326.2">Solo una persona</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="340.2" width="172" height="65"></rect><foreignObject x="14.6" y="340.2" width="172" height="65" font-size="14.1"><p>Tokens, temas y reglas</p></foreignObject></g><g class="atom-board-node atom-board-node--ghost"><rect x="206.6" y="340.2" width="172" height="65"></rect><foreignObject x="206.6" y="340.2" width="172" height="65" font-size="14.1"><p>El agente solo puede recomendar</p></foreignObject></g><g class="atom-board-node atom-board-node--key"><rect x="398.6" y="350.2" width="172" height="45"></rect><foreignObject x="398.6" y="350.2" width="172" height="45" font-size="14.1"><p>Una persona decide</p></foreignObject></g><path class="atom-board-edge" d="M186.6 80 L206.6 80" marker-end="url(#board-levels-wide)"></path><path class="atom-board-edge" d="M186.6 231.1 L206.6 231.1" marker-end="url(#board-levels-wide)"></path><path class="atom-board-edge" d="M378.6 231.1 L398.6 231.1" marker-end="url(#board-levels-wide)"></path><path class="atom-board-edge atom-board-edge--weak" d="M186.6 372.7 L206.6 372.7" marker-end="url(#board-levels-wide)"></path><path class="atom-board-edge atom-board-edge--weak" d="M378.6 372.7 L398.6 372.7" marker-end="url(#board-levels-wide)"></path></svg>
+<svg aria-hidden="true" class="mol-board__svg mol-board__svg--narrow" height="686" viewBox="0 0 287 686" width="287"><defs><marker id="board-levels-narrow" markerHeight="8" markerWidth="8" orient="auto" refX="7" refY="4" viewBox="0 0 8 8"><path class="atom-board-arrow" d="M1 1L7 4L1 7"></path></marker></defs><g class="atom-board-frame"><rect x="2" y="2" width="282" height="178.6"></rect><text font-size="12" x="14.6" y="24">Por su cuenta</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="38" width="256.8" height="65"></rect><foreignObject x="14.6" y="38" width="256.8" height="65" font-size="14.1"><p>Ficheros compilados e informes</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="123" width="256.8" height="45"></rect><foreignObject x="14.6" y="123" width="256.8" height="45" font-size="14.1"><p>Los escribe el agente</p></foreignObject></g><g class="atom-board-frame"><rect x="2" y="198.6" width="282" height="223.6"></rect><text font-size="12" x="14.6" y="220.6">Con una propuesta</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="234.6" width="256.8" height="45"></rect><foreignObject x="14.6" y="234.6" width="256.8" height="45" font-size="14.1"><p>Componentes</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="299.6" width="256.8" height="45"></rect><foreignObject x="14.6" y="299.6" width="256.8" height="45" font-size="14.1"><p>El agente prepara una rama</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="364.6" width="256.8" height="45"></rect><foreignObject x="14.6" y="364.6" width="256.8" height="45" font-size="14.1"><p>Una persona la fusiona</p></foreignObject></g><g class="atom-board-frame"><rect x="2" y="440.2" width="282" height="243.6"></rect><text font-size="12" x="14.6" y="462.2">Solo una persona</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="476.2" width="256.8" height="45"></rect><foreignObject x="14.6" y="476.2" width="256.8" height="45" font-size="14.1"><p>Tokens, temas y reglas</p></foreignObject></g><g class="atom-board-node atom-board-node--ghost"><rect x="14.6" y="541.2" width="256.8" height="65"></rect><foreignObject x="14.6" y="541.2" width="256.8" height="65" font-size="14.1"><p>El agente solo puede recomendar</p></foreignObject></g><g class="atom-board-node atom-board-node--key"><rect x="14.6" y="626.2" width="256.8" height="45"></rect><foreignObject x="14.6" y="626.2" width="256.8" height="45" font-size="14.1"><p>Una persona decide</p></foreignObject></g><path class="atom-board-edge" d="M143 103 L143 123" marker-end="url(#board-levels-narrow)"></path><path class="atom-board-edge" d="M143 279.6 L143 299.6" marker-end="url(#board-levels-narrow)"></path><path class="atom-board-edge" d="M143 344.6 L143 364.6" marker-end="url(#board-levels-narrow)"></path><path class="atom-board-edge atom-board-edge--weak" d="M143 521.2 L143 541.2" marker-end="url(#board-levels-narrow)"></path><path class="atom-board-edge atom-board-edge--weak" d="M143 606.2 L143 626.2" marker-end="url(#board-levels-narrow)"></path></svg>
+</div>
+<details class="mol-board__text"><summary>Leer como texto</summary><p>Por su cuenta</p><ul><li><span>Ficheros compilados e informes</span> → <span>Los escribe el agente</span></li></ul><p>Con una propuesta</p><ul><li><span>Componentes</span> → <span>El agente prepara una rama</span></li><li><span>El agente prepara una rama</span> → <span>Una persona la fusiona</span></li></ul><p>Solo una persona</p><ul><li><span>Tokens, temas y reglas</span> → <span>El agente solo puede recomendar</span></li><li><span>El agente solo puede recomendar</span> → <span>Una persona decide</span></li></ul></details>
+</div><figcaption>Lo que un agente puede cambiar en SYX. El fichero que fija estos límites está cerrado a los agentes.</figcaption></figure>
+<p>Cuanto más arriba está un cambio en el sistema, a más sitios llega y menos decide un agente por su cuenta.</p>
+<p class="mol-pill__try"><strong>Pruébalo</strong> Reparte tus propias tareas en esas tres listas.</p>
+</section>
+<blockquote>Una regla que no puede fallar es solo un consejo.</blockquote>
+<p class="org-article__meta">180 de los 595 commits de SYX llevan la firma de Claude junto a la mía, contados el 26 de diciembre de 2026. Este artículo también se ha escrito con su ayuda.</p>
+<p class="org-article__meta"><time datetime="2027-01-07">7 de enero de 2027</time></p>
+</div>
+<nav aria-label="Navegación del artículo" class="org-case-next syx-on-brand"><a href="writing.html"><span>Volver</span><strong>Todas las notas</strong></a><a href="case-syx.html"><span>Caso relacionado</span><strong>SYX →</strong></a><a class="org-case-next__contact" href="mailto:profesional.pizarro@gmail.com"><span>¿Preguntas sobre este artículo?</span><strong>Escríbeme →</strong></a></nav></article></main><footer class="org-footer syx-on-brand syx-span-survey"><p>José Luis Pizarro — Senior Product Designer &amp; Design Engineer · Madrid, España</p><p class="org-footer__contact"><a href="mailto:profesional.pizarro@gmail.com">profesional.pizarro@gmail.com</a><a href="https://www.linkedin.com/in/joseluispizarrodesign" rel="noopener" target="_blank">LinkedIn ↗</a><a href="../jose-luis-pizarro-cv-es.pdf" type="application/pdf">CV (PDF, 1.3 MB)</a><a href="#top">Volver arriba <span aria-hidden="true">↑</span></a></p></footer><script defer="" src="../js/lang-switch.js"></script><script defer="" src="../js/wordmark.js"></script><script defer="" src="../js/header-context.js"></script></body></html>

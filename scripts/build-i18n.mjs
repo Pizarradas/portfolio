@@ -52,7 +52,9 @@ const SHARED_DIR = /^(css|js|assets)\//;
 const TEXT_ATTRS = ['alt', 'title', 'aria-label', 'aria-description', 'aria-roledescription', 'placeholder', 'data-label', 'label'];
 
 // Elements whose content is not markup and must not be tokenised as text.
-const RAW_ELEMENTS = new Set(['script', 'style', 'textarea']);
+// `pre` is here because code reads the same in both languages: tokenised, every
+// line of a sample would have to be listed in the dictionary, indentation and all.
+const RAW_ELEMENTS = new Set(['script', 'style', 'textarea', 'pre']);
 
 // Copy that only ever exists in one language because it is generated, never
 // authored. It must not reach i18n/es.json: the dictionary is for strings a
@@ -304,7 +306,9 @@ function headBlock(html, page, lang) {
     '',
     // max-image-preview:large is what makes the social card eligible to show up
     // in Google's own result cards; the default crops it to a thumbnail.
-    `<meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>`,
+    meta.draft
+      ? `<meta content="noindex,nofollow" name="robots"/>`
+      : `<meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>`,
     `<meta content="${SITE.name}" name="author"/>`,
     `<meta content="${SITE.locality}" name="geo.placename"/>`,
     // The site has no dark mode (no prefers-color-scheme rule in scss/), so it
@@ -331,6 +335,10 @@ function headBlock(html, page, lang) {
       `<meta content="José Luis" property="profile:first_name"/>`,
       `<meta content="Pizarro" property="profile:last_name"/>`,
     );
+  }
+
+  if (meta.published) {
+    lines.push(`<meta content="${meta.published}" property="article:published_time"/>`);
   }
 
   lines.push(
@@ -438,7 +446,7 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
     webPage.mainEntity = { '@id': work };
     webPage.breadcrumb = { '@id': `${url}#breadcrumb` };
     graph.push(webPage, {
-      '@type': 'CreativeWork',
+      '@type': meta.schema,
       '@id': work,
       name: headline,
       headline,
@@ -449,6 +457,8 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
       author: { '@id': person },
       creator: { '@id': person },
       isPartOf: { '@id': website },
+      ...(meta.section && { articleSection: meta.section[lang] }),
+      ...(meta.published && { datePublished: meta.published }),
       ...(meta.code && {
         about: {
           '@type': 'SoftwareSourceCode',
@@ -464,7 +474,10 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
       '@id': `${url}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: PAGE_BY_FILE.get('index.html').crumb[lang], item: home },
-        { '@type': 'ListItem', position: 2, name: meta.crumb[lang], item: url },
+        ...(meta.schema === 'Article' && PAGE_BY_FILE.has('writing.html')
+          ? [{ '@type': 'ListItem', position: 2, name: PAGE_BY_FILE.get('writing.html').crumb[lang], item: pageUrl('writing.html', lang) }]
+          : []),
+        { '@type': 'ListItem', position: meta.schema === 'Article' && PAGE_BY_FILE.has('writing.html') ? 3 : 2, name: meta.crumb[lang], item: url },
       ],
     });
   }
@@ -528,6 +541,10 @@ const raw = existsSync(dictPath) ? JSON.parse(readFileSync(dictPath, 'utf8')) : 
 const dict = Object.create(null);
 for (const s of raw.__same || []) dict[s] = s;
 for (const [k, v] of Object.entries(raw)) if (k !== '__same') dict[k] = v;
+// Lo de «Writing» se escribe junto a cada artículo, en scripts/writing/, y llega
+// aquí generado por build-writing.mjs.
+const writingPath = join(ROOT, 'i18n', 'writing.json');
+if (existsSync(writingPath)) Object.assign(dict, JSON.parse(readFileSync(writingPath, 'utf8')));
 
 const missing = new Map(); // string -> pages it appears on
 const noteMissing = (s, page) => {

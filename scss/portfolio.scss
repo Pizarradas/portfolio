@@ -62,6 +62,10 @@
 @use "molecules/case-toc" as molecules-case-toc;
 @use "molecules/case-diagrams" as molecules-case-diagrams;
 @use "molecules/code-visuals" as molecules-code-visuals;
+@use "molecules/code-block" as molecules-code-block;
+@use "molecules/pill" as molecules-pill;
+@use "molecules/board" as molecules-board;
+@use "molecules/writing-list" as molecules-writing-list;
 @use "molecules/header-system" as molecules-header-system;
 @use "molecules/illustrations" as molecules-illustrations;
 @use "molecules/live-preview" as molecules-live-preview;
@@ -76,6 +80,7 @@
 // orden de @use, así que el acto tiene que poder ganarle el ritmo vertical a
 // cada organismo mientras dure la migración.
 @use "organisms/case-template" as organisms-case-template;
+@use "organisms/article" as organisms-article;
 @use "organisms/sport" as organisms-sport;
 @use "organisms/illustrations" as organisms-illustrations;
 @use "organisms/home-sections" as organisms-home-sections;

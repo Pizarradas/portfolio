@@ -40,6 +40,7 @@ ninguna para rehacer la escala tipográfica.
 | calcular un tamaño, un hueco, un ancho | `proportions` | bajo | «se ve apretado», «sube el titular» |
 | escribir o mover SCSS | `scss` | medio | «crea un componente», «esto va en otro sitio» |
 | texto que hay que traducir | `content` | bajo | cualquier cambio de copy en el HTML |
+| escribir, ilustrar o publicar un artículo | `writing` | medio | «escribe una nota sobre…», «dibuja esta idea», «publícala» |
 | juzgar el sitio como quien contrata | `recruiter` | medio | «¿esto convence?», «audita el contenido», antes de una candidatura |
 | comprobar que un cambio no rompió nada | `verify` | **según el cambio** | siempre, al final |
 
@@ -57,6 +58,7 @@ vive el código, content propaga al español, verify demuestra que sigue en pie.
 | «a este caso le falta estructura» | `story` → `brand` → `case` → `content` → `verify` |
 | «migra / reorganiza estilos» | `scss` → `verify` (comparación declaración a declaración) |
 | «aplica la escala nueva» | `proportions` → `scss` → `verify` (**por bandas, con renders**) |
+| «escribe un artículo» | `writing` → `brand` → `verify` |
 | «¿esto está bien?» | solo `verify`, y contar lo que se ha comprobado |
 | «¿esto convence a quien contrata?» | `recruiter` → `brand` → `content` → `verify` |
 
@@ -76,7 +78,7 @@ Tres reglas, para que el sistema no se llene de copias del mismo párrafo:
 2. **Si el dominio tiene documento, la skill no lo repite.** Lo referencia y
    aporta solo el procedimiento: cuándo entra, en qué orden, qué comprobar.
    Tienen documento `brand` (`BRAND.md`) y `proportions` (`scss/PROPORTIONS.md`).
-   `scss`, `content` y `verify` no lo tienen, así que la skill **es** la fuente.
+   `scss`, `content`, `writing` y `verify` no lo tienen, así que la skill **es** la fuente.
 3. **Todas tienen la misma forma:** fuente → cuándo entra → procedimiento →
    trampas conocidas → antes de terminar. Si a una le sobra una sección, es que
    está repitiendo algo.
@@ -88,6 +90,8 @@ Tres reglas, para que el sistema no se llene de copias del mismo párrafo:
 - **`css/` es salida generada.** Solo contiene `portfolio.css`. Se edita el SCSS
   y punto. Nadie escribe CSS a mano en este proyecto.
 - **`es/` es salida generada.** Se edita el inglés y se ejecuta `npm run build:i18n`.
+- **`writing.html`, `writing-*.html` y el menú son salida generada.** Los artículos
+  se escriben en `scripts/writing/`; el menú, en `NAV` de `scripts/site.config.mjs`.
 - **No compilar a mano.** Prepros vigila el SCSS y compila solo. `npx sass` sobre
   `css/portfolio.css` sobrescribe su build.
 - **Nada de `!important`.** Si hiciera falta, la regla está en la capa equivocada.
@@ -123,6 +127,8 @@ leer  →  cambiar el SCSS / el inglés  →  esperar a Prepros  →  verificar 
 npm run check:css     # comentarios sin cerrar, tokens sin declarar, clases muertas
 npm run build:i18n    # regenera es/ y avisa de frases sin traducir
 npm run check:i18n    # falla si falta alguna traducción
+npm run build:writing # menú, artículos e índice, y después es/ y el sitemap
+npm run check         # todo lo anterior y lo demás, de una vez
 ```
 
 **Nunca** `npm run build` sin pensarlo: incluye un `sass` que pisa el build de
@@ -135,6 +141,7 @@ Prepros.
 ```
 index.html + case-*.html   páginas en inglés — la fuente
 es/                        español, GENERADO por scripts/build-i18n.mjs
+writing*.html              «Writing» y su índice, GENERADO por scripts/build-writing.mjs
 i18n/es.json               diccionario de traducción
 css/portfolio.css          GENERADO por Prepros desde scss/
 scss/                      el sistema (ver scss/PROPORTIONS.md y la skill `scss`)

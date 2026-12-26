@@ -1,0 +1,160 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// Píldora de un artículo: una idea en tres líneas, un gráfico que la prueba y
+// dos o tres frases técnicas.
+//
+// Las tres líneas son un solo `h2` con un `<span>` por línea: el corte es parte
+// del texto y no puede depender del ancho. Cuando una línea no cabe se parte, y
+// el hueco entre spans mantiene visible dónde acaba cada una.
+@layer syx.molecules {
+  .mol-pill {
+    padding-block-start: var(--semantic-space-component-lg);
+    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  // La primera cae justo bajo la banda azul de la portada: el cambio de fondo ya
+  // es el corte (BRAND.md §4, regla 2).
+  .mol-pill:first-child {
+    padding-block-start: 0;
+    border-top: 0;
+  }
+
+  .mol-pill > .atom-eyebrow {
+    margin: 0 0 var(--semantic-space-component-md);
+  }
+
+  .mol-pill > h2 {
+    display: grid;
+    gap: var(--semantic-space-component-2xs);
+    max-width: none;
+    margin: 0;
+    font-size: var(--semantic-font-size-title);
+    line-height: var(--semantic-line-height-display);
+    letter-spacing: var(--semantic-letter-spacing-display);
+  }
+
+  .mol-pill > p:not(.atom-eyebrow) {
+    max-width: var(--semantic-measure-prose);
+    margin: var(--semantic-space-component-lg) 0 0;
+    font-family: var(--semantic-font-family-prose);
+    font-size: var(--semantic-font-size-body-lg);
+  }
+
+  // El paso que el lector puede dar. Va en la sans y con filete: es una
+  // instrucción, no otra frase del relato.
+  .mol-pill > p.mol-pill__try {
+    padding-inline-start: var(--semantic-space-component-md);
+    border-inline-start: var(--semantic-border-width-strong) solid var(--semantic-color-primary);
+    font-family: var(--semantic-font-family-ui);
+    font-size: var(--semantic-font-size-body);
+  }
+
+  .mol-pill__try strong {
+    display: block;
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+    font-weight: var(--semantic-font-weight-medium);
+    color: var(--semantic-color-primary);
+  }
+
+  // Un nombre sin CSS detrás: círculo vacío. 33 × 3 = 99 exactos, así que el
+  // campo cierra en rectángulo y quien cuente llega a la cifra. Es SVG y no un
+  // fondo para que se imprima y sobreviva a los colores forzados.
+  .mol-ghost-dots {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .mol-ghost-dots circle {
+    fill: none;
+    stroke: var(--semantic-color-primary);
+  }
+
+  // Recuento de tareas por modo. Cada celda dice también su cifra en texto: el
+  // relleno no es la única forma de leerlo.
+  .mol-tally {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--semantic-space-component-lg) var(--semantic-space-component-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+  }
+
+  .mol-tally li {
+    display: grid;
+    gap: var(--semantic-space-component-2xs);
+  }
+
+  .mol-tally b {
+    font-weight: var(--semantic-font-weight-medium);
+  }
+
+  .mol-tally li > span:last-child {
+    color: var(--semantic-color-text-muted);
+  }
+
+  .mol-tally__cells {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--semantic-space-component-2xs);
+  }
+
+  .mol-tally__cells i {
+    aspect-ratio: 1;
+    border: var(--semantic-border-width) solid var(--semantic-color-primary);
+  }
+
+  .mol-tally__cells .is-on {
+    background: var(--semantic-color-primary);
+  }
+
+  .mol-tally__cells .is-ghost {
+    border-style: dashed;
+  }
+
+  // Un cuadrado por regla.
+  .mol-tally--rules {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .mol-tally--rules .mol-tally__cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // Una columna por versión; los cuadrados crecen desde abajo.
+  .mol-tally--versions {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: var(--semantic-space-component-xs);
+    align-items: end;
+  }
+
+  // Nueve modos, nueve columnas: con sitio, cada modo es una columna de dos.
+  @include from($bp-md) {
+    .mol-tally {
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      column-gap: var(--semantic-space-component-sm);
+    }
+
+    .mol-tally__cells {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mol-tally--rules {
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+    }
+
+    .mol-tally--versions {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      column-gap: var(--semantic-space-component-lg);
+    }
+
+    .mol-tally--versions .mol-tally__cells {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

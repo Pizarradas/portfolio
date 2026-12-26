@@ -6,6 +6,12 @@
 // drift apart — a canonical URL that disagrees with the sitemap is the classic
 // way a static site loses its indexing.
 
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { ARTICLES, PUBLISHED } from './writing/index.mjs';
+
 // El dominio propio, declarado en el CNAME de la raíz. El sitio se sirve en el
 // ápex, no bajo /portfolio/, así que aquí no va ninguna ruta.
 //
@@ -121,6 +127,50 @@ export const PAGES = [
     priority: '0.7',
     crumb: { en: 'SPORT Illustrations', es: 'Ilustraciones de SPORT' },
   },
+];
+
+// La sección «Writing». Los artículos se declaran en scripts/writing/, no aquí. Un
+// borrador solo cuenta si se ha generado en esta máquina: en una copia limpia del
+// repositorio no existe, y ningún generador debe buscarlo.
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+if (PUBLISHED.length) {
+  PAGES.push({
+    file: 'writing.html',
+    ogType: 'website',
+    schema: 'Blog',
+    priority: '0.8',
+    writing: true,
+    crumb: { en: 'Writing', es: 'Notas' },
+  });
+}
+for (const a of ARTICLES) {
+  const draft = a.status !== 'published';
+  if (draft && !existsSync(join(REPO, a.file))) continue;
+  PAGES.push({
+    file: a.file,
+    ogType: 'article',
+    schema: 'Article',
+    priority: '0.7',
+    writing: true,
+    draft,
+    crumb: a.title,
+    section: a.topic,
+    published: a.date,
+  });
+}
+
+// Las páginas que LAIYA conoce: la home y los casos. Su motor trata todo lo que
+// no es la home como un caso, así que un artículo entraría en sus recorridos y
+// respuestas como un proyecto más.
+export const LAIYA_PAGES = PAGES.filter(p => !p.writing);
+
+// El menú, en orden. Lo escribe build-nav.mjs en todas las páginas.
+export const NAV = [
+  { href: '/#work', label: 'Work' },
+  { href: 'writing.html', label: 'Writing' },
+  { href: '/#about', label: 'About' },
+  { href: '/#contact', label: 'Contact' },
 ];
 
 export const PAGE_FILES = PAGES.map(p => p.file);

@@ -12,3 +12,11 @@ i18n/_missing.json
 # Basura del sistema operativo
 .DS_Store
 Thumbs.db
+
+# Borradores de «Writing». Se generan para verlos en local; si entraran en Git,
+# GitHub Pages los publicaría.
+# writing:drafts:start — lo escribe build-writing.mjs
+/writing-entropy.html
+/es/writing-entropy.html
+/assets/og/writing-entropy.png
+# writing:drafts:end

@@ -310,8 +310,8 @@
   // specificity. It is tightened there, next to the rule that already owns it.
   @include until($bp-sm) {
     .atom-lang-switch {
-      gap: var(--semantic-space-component-3xs);
-      padding-inline-start: var(--semantic-space-component-2xs);
+      gap: 0;
+      padding-inline-start: var(--semantic-space-component-3xs);
       font-size: var(--semantic-font-size-eyebrow);
     }
   }

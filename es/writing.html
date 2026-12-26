@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="../css/portfolio.css" rel="stylesheet"/>
+<script>document.documentElement.classList.add("js")</script>
+<!-- Google tag (gtag.js) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+// Excluir mis propias visitas. Se activa una vez por navegador abriendo
+// cualquier página con ?excluir=1 (se quita con ?excluir=0). Queda en
+// localStorage y desde entonces ese navegador no envía nada a GA4.
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get('excluir');
+    if (q === '1') localStorage.setItem('jlp-excluir-ga', '1');
+    if (q === '0') localStorage.removeItem('jlp-excluir-ga');
+    if (localStorage.getItem('jlp-excluir-ga') === '1') window['ga-disable-G-B01K8E4SDY'] = true;
+  } catch (e) {}
+})();
+gtag('js', new Date());
+gtag('config', 'G-B01K8E4SDY');
+// Evento de contacto: un clic en cualquier enlace mailto: (cabecera, contacto
+// o final de caso). Va por delegación en el documento, así que cubre también
+// los enlaces que se añadan después sin tocar este código.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+  if (a) gtag('event', 'contacto_email', { transport_type: 'beacon' });
+});
+// gtag.js se pide después de `load`, no como `async` en el <head>: en móvil
+// competía con la hoja y las fuentes por el ancho de banda del primer pintado
+// (auditado el 05/09/2026). Los eventos ya están en dataLayer y se envían en
+// cuanto llega, así que la vista de página no se pierde.
+addEventListener('load', function () {
+  if (window['ga-disable-G-B01K8E4SDY']) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-B01K8E4SDY';
+  document.head.appendChild(s);
+});
+</script>
+<meta content="Notas breves de José Luis Pizarro sobre sistemas de diseño e IA. Una idea en cada una, con su prueba y algo que puedes probar." name="description"/><title>Notas breves sobre sistemas de diseño e IA · José Luis Pizarro</title>
+<!-- i18n:head:start -->
+<link href="https://joseluispizarro.com/es/writing.html" rel="canonical"/>
+<link href="https://joseluispizarro.com/writing.html" hreflang="en" rel="alternate"/>
+<link href="https://joseluispizarro.com/es/writing.html" hreflang="es" rel="alternate"/>
+<link href="https://joseluispizarro.com/writing.html" hreflang="x-default" rel="alternate"/>
+
+<meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>
+<meta content="José Luis Pizarro" name="author"/>
+<meta content="Madrid" name="geo.placename"/>
+<meta content="light" name="color-scheme"/>
+<meta content="#ffffff" name="theme-color"/>
+
+<meta content="José Luis Pizarro — Portfolio" property="og:site_name"/>
+<meta content="website" property="og:type"/>
+<meta content="https://joseluispizarro.com/es/writing.html" property="og:url"/>
+<meta content="Notas breves sobre sistemas de diseño e IA · José Luis Pizarro" property="og:title"/>
+<meta content="Notas breves de José Luis Pizarro sobre sistemas de diseño e IA. Una idea en cada una, con su prueba y algo que puedes probar." property="og:description"/>
+<meta content="https://joseluispizarro.com/assets/og/writing.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Tarjeta para compartir: «Notas breves sobre sistemas de diseño e IA» — José Luis Pizarro" property="og:image:alt"/>
+<meta content="es_ES" property="og:locale"/>
+<meta content="en_GB" property="og:locale:alternate"/>
+
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Notas breves sobre sistemas de diseño e IA · José Luis Pizarro" name="twitter:title"/>
+<meta content="Notas breves de José Luis Pizarro sobre sistemas de diseño e IA. Una idea en cada una, con su prueba y algo que puedes probar." name="twitter:description"/>
+<meta content="https://joseluispizarro.com/assets/og/writing.png" name="twitter:image"/>
+<meta content="Tarjeta para compartir: «Notas breves sobre sistemas de diseño e IA» — José Luis Pizarro" name="twitter:image:alt"/>
+
+<link as="font" crossorigin="" href="../assets/fonts/instrument-sans-latin.woff2" rel="preload" type="font/woff2"/>
+
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="../assets/favicon.ico" rel="alternate icon" sizes="32x32"/>
+<link href="../assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="https://www.linkedin.com/in/joseluispizarrodesign" rel="me"/>
+<link href="https://github.com/Pizarradas" rel="me"/>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://joseluispizarro.com/#person","name":"José Luis Pizarro","url":"https://joseluispizarro.com/es/","jobTitle":"Senior Product Designer & Design Engineer","email":"mailto:profesional.pizarro@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Madrid","addressCountry":"ES"},"knowsAbout":["Design Systems","Design Tokens","Front-End Engineering","SCSS Architecture","Editorial Product Design","Web Accessibility (WCAG 2.1 AA)","AI-assisted Development"],"knowsLanguage":[{"@type":"Language","name":"Spanish","alternateName":"es"},{"@type":"Language","name":"English","alternateName":"en"}],"sameAs":["https://www.linkedin.com/in/joseluispizarrodesign","https://github.com/Pizarradas"]},{"@type":"WebSite","@id":"https://joseluispizarro.com/#website","url":"https://joseluispizarro.com/","name":"José Luis Pizarro — Portfolio","inLanguage":"es-ES","author":{"@id":"https://joseluispizarro.com/#person"},"publisher":{"@id":"https://joseluispizarro.com/#person"},"copyrightHolder":{"@id":"https://joseluispizarro.com/#person"}},{"@type":"WebPage","@id":"https://joseluispizarro.com/es/writing.html#webpage","url":"https://joseluispizarro.com/es/writing.html","name":"Notas breves sobre sistemas de diseño e IA · José Luis Pizarro","description":"Notas breves de José Luis Pizarro sobre sistemas de diseño e IA. Una idea en cada una, con su prueba y algo que puedes probar.","inLanguage":"es-ES","isPartOf":{"@id":"https://joseluispizarro.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/writing.png","width":1200,"height":630},"about":{"@id":"https://joseluispizarro.com/#person"},"mainEntity":{"@id":"https://joseluispizarro.com/es/writing.html#work"},"breadcrumb":{"@id":"https://joseluispizarro.com/es/writing.html#breadcrumb"}},{"@type":"Blog","@id":"https://joseluispizarro.com/es/writing.html#work","name":"Notas breves sobre sistemas de diseño e IA","headline":"Notas breves sobre sistemas de diseño e IA","description":"Notas breves de José Luis Pizarro sobre sistemas de diseño e IA. Una idea en cada una, con su prueba y algo que puedes probar.","url":"https://joseluispizarro.com/es/writing.html","inLanguage":"es-ES","image":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/writing.png","width":1200,"height":630},"author":{"@id":"https://joseluispizarro.com/#person"},"creator":{"@id":"https://joseluispizarro.com/#person"},"isPartOf":{"@id":"https://joseluispizarro.com/#website"}},{"@type":"BreadcrumbList","@id":"https://joseluispizarro.com/es/writing.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://joseluispizarro.com/es/"},{"@type":"ListItem","position":2,"name":"Notas","item":"https://joseluispizarro.com/es/writing.html"}]}]}</script>
+<!-- i18n:head:end -->
+</head>
+<body class="syx syx--portfolio"><a class="atom-skip-link" href="#main">Saltar al contenido</a>
+<header class="org-site-header syx-span-survey"><a aria-label="José Luis Pizarro, inicio" class="atom-wordmark" href="/es/"><span aria-hidden="true" class="atom-wordmark__type">JLP</span><span aria-hidden="true">.</span></a><!-- wordmark:start --><script type="application/json" id="wordmark-messages">["Madrid","Más de 20 años","Medir primero","Reutilizar antes","Tokens primero","Sin !important","WCAG 2.1 AA","Diseño + código","Sigo publicando","Hecho en SCSS","Periodismo","Citar la fuente","Multimarca","97% compartido","En producción","IA, gobernada","SYX, a solas","SYX, abierto","IA, declarada","Aún dibujo"]</script><!-- wordmark:end -->
+<nav aria-label="Navegación principal" class="mol-nav"><a href="/es/#work">Casos</a><a aria-current="page" href="writing.html">Notas</a><a href="/es/#about">Sobre mí</a><a href="/es/#contact">Contacto</a><a aria-label="CV (PDF, 1.3 MB)" href="../jose-luis-pizarro-cv-es.pdf" title="CV (PDF, 1.3 MB)" type="application/pdf">CV</a>
+<!-- i18n:switch:start -->
+<div aria-label="Idioma" class="atom-lang-switch" role="group"><a href="../writing.html" hreflang="en" lang="en" title="View this page in English">EN</a><span aria-hidden="true">/</span><a href="writing.html" hreflang="es" lang="es" aria-current="true" title="Estás viendo la versión en español">ES</a></div>
+<!-- i18n:switch:end -->
+</nav></header><main id="main"><div class="org-case org-article"><header class="org-case-opener">
+<div class="org-case-opener__band syx-on-brand syx-span-survey">
+<div class="org-case-opener__copy">
+<p class="atom-eyebrow">Notas</p>
+<h1>Notas breves sobre sistemas de diseño e IA</h1>
+<p class="org-case-opener__lede">Una idea en cada una, con la prueba al lado y algo que puedes probar con tu equipo.</p>
+</div>
+</div>
+</header>
+<div class="org-article__body syx-span-survey">
+<ol class="mol-writing-list">
+<li>
+<p class="org-article__meta"><time datetime="2027-01-07">7 de enero de 2027</time> · <span>Sistemas de diseño e IA</span> · <span>3 min de lectura</span></p>
+<h2><a href="writing-rules.html">Una regla que no puede fallar es solo un consejo</a></h2>
+<p>Cinco lecciones de un año construyendo un sistema de diseño con IA, y una prueba pequeña para cada una.</p>
+<ol class="mol-writing-list__steps"><li>Escribir</li><li>Comprobar</li><li>Usar</li><li>Medir</li><li>Decidir</li></ol>
+</li>
+</ol>
+</div>
+<nav aria-label="Navegación de las notas" class="org-case-next syx-on-brand"><a href="/es/#work"><span>Volver</span><strong>Proyectos seleccionados</strong></a><a href="/es/#about"><span>Quién escribe</span><strong>Sobre mí →</strong></a><a class="org-case-next__contact" href="mailto:profesional.pizarro@gmail.com"><span>Si lo ves de otra manera</span><strong>Escríbeme →</strong></a></nav></div></main><footer class="org-footer syx-on-brand syx-span-survey"><p>José Luis Pizarro — Senior Product Designer &amp; Design Engineer · Madrid, España</p><p class="org-footer__contact"><a href="mailto:profesional.pizarro@gmail.com">profesional.pizarro@gmail.com</a><a href="https://www.linkedin.com/in/joseluispizarrodesign" rel="noopener" target="_blank">LinkedIn ↗</a><a href="../jose-luis-pizarro-cv-es.pdf" type="application/pdf">CV (PDF, 1.3 MB)</a><a href="#top">Volver arriba <span aria-hidden="true">↑</span></a></p></footer><script defer="" src="../js/lang-switch.js"></script><script defer="" src="../js/wordmark.js"></script><script defer="" src="../js/header-context.js"></script></body></html>

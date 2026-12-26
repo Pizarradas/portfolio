@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PAGES } from './site.config.mjs';
+import { LAIYA_PAGES as PAGES } from './site.config.mjs';
 import { rulesFor } from './laiya.anchors.mjs';
 // Con core.autocrlf=true (Git en Windows) la copia de trabajo está en CRLF y
 // lo generado en LF: compararlos byte a byte da «desfasado» siempre. Se

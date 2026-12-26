@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="css/portfolio.css" rel="stylesheet"/>
+<script>document.documentElement.classList.add("js")</script>
+<!-- Google tag (gtag.js) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+// Excluir mis propias visitas. Se activa una vez por navegador abriendo
+// cualquier página con ?excluir=1 (se quita con ?excluir=0). Queda en
+// localStorage y desde entonces ese navegador no envía nada a GA4.
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get('excluir');
+    if (q === '1') localStorage.setItem('jlp-excluir-ga', '1');
+    if (q === '0') localStorage.removeItem('jlp-excluir-ga');
+    if (localStorage.getItem('jlp-excluir-ga') === '1') window['ga-disable-G-B01K8E4SDY'] = true;
+  } catch (e) {}
+})();
+gtag('js', new Date());
+gtag('config', 'G-B01K8E4SDY');
+// Evento de contacto: un clic en cualquier enlace mailto: (cabecera, contacto
+// o final de caso). Va por delegación en el documento, así que cubre también
+// los enlaces que se añadan después sin tocar este código.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="mailto:"]');
+  if (a) gtag('event', 'contacto_email', { transport_type: 'beacon' });
+});
+// gtag.js se pide después de `load`, no como `async` en el <head>: en móvil
+// competía con la hoja y las fuentes por el ancho de banda del primer pintado
+// (auditado el 05/09/2026). Los eventos ya están en dataLayer y se envían en
+// cuanto llega, así que la vista de página no se pierde.
+addEventListener('load', function () {
+  if (window['ga-disable-G-B01K8E4SDY']) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=G-B01K8E4SDY';
+  document.head.appendChild(s);
+});
+</script>
+<meta content="What I learned in 2026 building a design system with AI: five lessons, the evidence for each one and something to try with your team." name="description"/><title>A rule that cannot fail is only advice · José Luis Pizarro</title>
+<!-- i18n:head:start -->
+<link href="https://joseluispizarro.com/writing-rules.html" rel="canonical"/>
+<link href="https://joseluispizarro.com/writing-rules.html" hreflang="en" rel="alternate"/>
+<link href="https://joseluispizarro.com/es/writing-rules.html" hreflang="es" rel="alternate"/>
+<link href="https://joseluispizarro.com/writing-rules.html" hreflang="x-default" rel="alternate"/>
+
+<meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>
+<meta content="José Luis Pizarro" name="author"/>
+<meta content="Madrid" name="geo.placename"/>
+<meta content="light" name="color-scheme"/>
+<meta content="#ffffff" name="theme-color"/>
+
+<meta content="José Luis Pizarro — Portfolio" property="og:site_name"/>
+<meta content="article" property="og:type"/>
+<meta content="https://joseluispizarro.com/writing-rules.html" property="og:url"/>
+<meta content="A rule that cannot fail is only advice · José Luis Pizarro" property="og:title"/>
+<meta content="What I learned in 2026 building a design system with AI: five lessons, the evidence for each one and something to try with your team." property="og:description"/>
+<meta content="https://joseluispizarro.com/assets/og/writing-rules.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="Share card: “A rule that cannot fail is only advice” — José Luis Pizarro" property="og:image:alt"/>
+<meta content="en_GB" property="og:locale"/>
+<meta content="es_ES" property="og:locale:alternate"/>
+<meta content="2027-01-07" property="article:published_time"/>
+
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="A rule that cannot fail is only advice · José Luis Pizarro" name="twitter:title"/>
+<meta content="What I learned in 2026 building a design system with AI: five lessons, the evidence for each one and something to try with your team." name="twitter:description"/>
+<meta content="https://joseluispizarro.com/assets/og/writing-rules.png" name="twitter:image"/>
+<meta content="Share card: “A rule that cannot fail is only advice” — José Luis Pizarro" name="twitter:image:alt"/>
+
+<link as="font" crossorigin="" href="assets/fonts/instrument-sans-latin.woff2" rel="preload" type="font/woff2"/>
+
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="assets/favicon.ico" rel="alternate icon" sizes="32x32"/>
+<link href="assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link href="https://www.linkedin.com/in/joseluispizarrodesign" rel="me"/>
+<link href="https://github.com/Pizarradas" rel="me"/>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://joseluispizarro.com/#person","name":"José Luis Pizarro","url":"https://joseluispizarro.com/","jobTitle":"Senior Product Designer & Design Engineer","email":"mailto:profesional.pizarro@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Madrid","addressCountry":"ES"},"knowsAbout":["Design Systems","Design Tokens","Front-End Engineering","SCSS Architecture","Editorial Product Design","Web Accessibility (WCAG 2.1 AA)","AI-assisted Development"],"knowsLanguage":[{"@type":"Language","name":"Spanish","alternateName":"es"},{"@type":"Language","name":"English","alternateName":"en"}],"sameAs":["https://www.linkedin.com/in/joseluispizarrodesign","https://github.com/Pizarradas"]},{"@type":"WebSite","@id":"https://joseluispizarro.com/#website","url":"https://joseluispizarro.com/","name":"José Luis Pizarro — Portfolio","inLanguage":"en-GB","author":{"@id":"https://joseluispizarro.com/#person"},"publisher":{"@id":"https://joseluispizarro.com/#person"},"copyrightHolder":{"@id":"https://joseluispizarro.com/#person"}},{"@type":"WebPage","@id":"https://joseluispizarro.com/writing-rules.html#webpage","url":"https://joseluispizarro.com/writing-rules.html","name":"A rule that cannot fail is only advice · José Luis Pizarro","description":"What I learned in 2026 building a design system with AI: five lessons, the evidence for each one and something to try with your team.","inLanguage":"en-GB","isPartOf":{"@id":"https://joseluispizarro.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/writing-rules.png","width":1200,"height":630},"about":{"@id":"https://joseluispizarro.com/#person"},"mainEntity":{"@id":"https://joseluispizarro.com/writing-rules.html#work"},"breadcrumb":{"@id":"https://joseluispizarro.com/writing-rules.html#breadcrumb"}},{"@type":"Article","@id":"https://joseluispizarro.com/writing-rules.html#work","name":"A rule that cannot fail is only advice","headline":"A rule that cannot fail is only advice","description":"What I learned in 2026 building a design system with AI: five lessons, the evidence for each one and something to try with your team.","url":"https://joseluispizarro.com/writing-rules.html","inLanguage":"en-GB","image":{"@type":"ImageObject","url":"https://joseluispizarro.com/assets/og/writing-rules.png","width":1200,"height":630},"author":{"@id":"https://joseluispizarro.com/#person"},"creator":{"@id":"https://joseluispizarro.com/#person"},"isPartOf":{"@id":"https://joseluispizarro.com/#website"},"articleSection":"Design systems and AI","datePublished":"2027-01-07"},{"@type":"BreadcrumbList","@id":"https://joseluispizarro.com/writing-rules.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://joseluispizarro.com/"},{"@type":"ListItem","position":2,"name":"Writing","item":"https://joseluispizarro.com/writing.html"},{"@type":"ListItem","position":3,"name":"A rule that cannot fail is only advice","item":"https://joseluispizarro.com/writing-rules.html"}]}]}</script>
+<!-- i18n:head:end -->
+</head>
+<body class="syx syx--portfolio"><a class="atom-skip-link" href="#main">Skip to content</a>
+<header class="org-site-header syx-span-survey"><a aria-label="José Luis Pizarro, home" class="atom-wordmark" href="/"><span aria-hidden="true" class="atom-wordmark__type">JLP</span><span aria-hidden="true">.</span></a><!-- wordmark:start --><script type="application/json" id="wordmark-messages">["Madrid","20+ years","Measure first","Reuse first","Tokens first","No !important","WCAG 2.1 AA","Design + code","Still shipping","Built in SCSS","Journalism","Cite sources","Multi-brand","97% shared","In production","AI, governed","SYX, solo","SYX, open","AI, disclosed","I still draw"]</script><!-- wordmark:end -->
+<nav aria-label="Primary navigation" class="mol-nav"><a href="/#work">Work</a><a aria-current="true" href="writing.html">Writing</a><a href="/#about">About</a><a href="/#contact">Contact</a><a aria-label="CV (PDF, 1.3 MB)" href="jose-luis-pizarro-cv-en.pdf" title="CV (PDF, 1.3 MB)" type="application/pdf">CV</a>
+<!-- i18n:switch:start -->
+<div aria-label="Language" class="atom-lang-switch" role="group"><a href="writing-rules.html" hreflang="en" lang="en" aria-current="true" title="Viewing in English">EN</a><span aria-hidden="true">/</span><a href="es/writing-rules.html" hreflang="es" lang="es" title="Ver esta página en español">ES</a></div>
+<!-- i18n:switch:end -->
+</nav></header><main id="main"><article class="org-case org-article"><header class="org-case-opener">
+<div class="org-case-opener__band syx-on-brand syx-span-survey">
+<div class="org-case-opener__copy">
+<p class="atom-eyebrow">Writing · Design systems and AI</p>
+<h1>A rule that cannot fail is only advice</h1>
+<p class="org-case-opener__lede">If you work on a design system, you have a guide. When AI comes in, it matters what happens if that guide is wrong. This is what I learned in 2026 building SYX, a system of my own.</p>
+<p class="org-article__meta">3 min read</p>
+</div>
+</div>
+</header>
+<div class="org-article__body syx-span-survey">
+<section aria-labelledby="write-title" class="mol-pill">
+<p class="atom-eyebrow">01 · Write</p>
+<h2 id="write-title"><span>The guide was written.</span><span>Nobody checked it.</span><span>It was wrong 99 times.</span></h2>
+<figure class="mol-case-figure"><svg aria-label="99 empty circles, one for each class name that did not exist" class="mol-ghost-dots" role="img" viewBox="0 0 330 30"><defs><pattern height="10" id="dots-write" patternUnits="userSpaceOnUse" width="10"><circle cx="5" cy="5" r="3.2"></circle></pattern></defs><rect fill="url(#dots-write)" height="30" width="330"></rect></svg><figcaption>One circle per name. Empty, because there was no CSS behind it. Counted on 3 October 2026.</figcaption></figure>
+<p>My documentation cited 99 classes that did not exist in the CSS. An automatic check found them, not a careful reader.</p>
+<p class="mol-pill__try"><strong>Try it</strong> Pick three names from your guide and look for them in the code.</p>
+</section>
+<section aria-labelledby="check-title" class="mol-pill">
+<p class="atom-eyebrow">02 · Check</p>
+<h2 id="check-title"><span>Eight rules in March.</span><span>One of them, unchecked.</span><span>For almost seven months.</span></h2>
+<figure class="mol-case-figure"><ul class="mol-tally mol-tally--rules">
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R01</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R02</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R03</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R04</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R05</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R06</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>R07</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-ghost"></i></span><b>R08</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i></span><b>R09</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i></span><b>R10</b></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i></span><b>R11</b></li>
+</ul><figcaption>Filled: checked since March. Dashed: written in March, with no code to check it until 30 September. Empty: added in October.</figcaption></figure>
+<p>R08 was in the document and no code looked at it. Two more were listed as errors and only gave a warning. Today there are eleven, and a machine checks them all.</p>
+<p class="mol-pill__try"><strong>Try it</strong> Choose the correction you repeat most in your reviews and make a script detect it.</p>
+</section>
+<section aria-labelledby="use-title" class="mol-pill">
+<p class="atom-eyebrow">03 · Use</p>
+<h2 id="use-title"><span>One system.</span><span>Twenty-seven projects.</span><span>Each one put it to the test.</span></h2>
+<figure class="mol-case-figure"><ul class="mol-tally mol-tally--versions">
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>2.0.1</b><span>1</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i></span><b>3.0.3</b><span>2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>4.1.0</b><span>6</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i></span><b>4.2.0</b><span>1</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>5.0.0</b><span>8</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>5.1.0</b><span>5</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span><b>—</b><span>4</span></li>
+</ul><figcaption>One square per project, by the version of SYX it used. The dash groups the four with no version on record.</figcaption></figure>
+<p>There are newspapers, a shop and a 3D journey to the Sun. They are my own projects, and not all of them are finished pieces.</p>
+<p class="mol-pill__try"><strong>Try it</strong> Before you add another piece to your system, use it for something you did not design it for.</p>
+</section>
+<section aria-labelledby="measure-title" class="mol-pill">
+<p class="atom-eyebrow">04 · Measure</p>
+<h2 id="measure-title"><span>The agent had the instructions.</span><span>I gave it eighteen tasks.</span><span>It passed five.</span></h2>
+<figure class="mol-case-figure"><ul class="mol-tally">
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>ui</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>token</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>theme</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i class="is-on"></i></span><b>ux</b><span>2/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i></i></span><b>audit</b><span>1/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i class="is-on"></i><i></i></span><b>migrate</b><span>1/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>sketch</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i></i></span><b>creative</b><span>0/2</span></li>
+<li><span aria-hidden="true" class="mol-tally__cells"><i></i><i class="is-on"></i></span><b>brand</b><span>1/2</span></li>
+</ul><figcaption>One square per task, two for each working mode of SYX. Filled: passed. Run on 1 October 2026.</figcaption></figure>
+<p>The bar was strict: one invented token failed the task. Even so, I would not have known without measuring.</p>
+<p class="mol-pill__try"><strong>Try it</strong> Write five tasks with a clear pass mark before you trust an agent.</p>
+</section>
+<section aria-labelledby="decide-title" class="mol-pill">
+<p class="atom-eyebrow">05 · Decide</p>
+<h2 id="decide-title"><span>Some things it does alone.</span><span>Some things it proposes.</span><span>Some things it does not touch.</span></h2>
+<figure class="mol-case-figure"><div class="mol-board">
+<p class="mol-board__name">What an agent can change</p>
+<div class="mol-board__canvas">
+<svg aria-hidden="true" class="mol-board__svg mol-board__svg--wide" height="420" viewBox="0 0 586 420" width="586"><defs><marker id="board-levels-wide" markerHeight="8" markerWidth="8" orient="auto" refX="7" refY="4" viewBox="0 0 8 8"><path class="atom-board-arrow" d="M1 1L7 4L1 7"></path></marker></defs><g class="atom-board-frame"><rect x="2" y="2" width="581.2" height="132.6"></rect><text font-size="12" x="14.6" y="24">On its own</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="38" width="172" height="84"></rect><foreignObject x="14.6" y="38" width="172" height="84" font-size="14.1"><p>Compiled files and reports</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="206.6" y="47.5" width="172" height="65"></rect><foreignObject x="206.6" y="47.5" width="172" height="65" font-size="14.1"><p>The agent writes them</p></foreignObject></g><g class="atom-board-frame"><rect x="2" y="162.6" width="581.2" height="113.6"></rect><text font-size="12" x="14.6" y="184.6">With a proposal</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="208.6" width="172" height="45"></rect><foreignObject x="14.6" y="208.6" width="172" height="45" font-size="14.1"><p>Components</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="206.6" y="198.6" width="172" height="65"></rect><foreignObject x="206.6" y="198.6" width="172" height="65" font-size="14.1"><p>The agent prepares a branch</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="398.6" y="198.6" width="172" height="65"></rect><foreignObject x="398.6" y="198.6" width="172" height="65" font-size="14.1"><p>A person merges it</p></foreignObject></g><g class="atom-board-frame"><rect x="2" y="304.2" width="581.2" height="113.6"></rect><text font-size="12" x="14.6" y="326.2">Only a person</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="340.2" width="172" height="65"></rect><foreignObject x="14.6" y="340.2" width="172" height="65" font-size="14.1"><p>Tokens, themes and rules</p></foreignObject></g><g class="atom-board-node atom-board-node--ghost"><rect x="206.6" y="340.2" width="172" height="65"></rect><foreignObject x="206.6" y="340.2" width="172" height="65" font-size="14.1"><p>The agent can only recommend</p></foreignObject></g><g class="atom-board-node atom-board-node--key"><rect x="398.6" y="350.2" width="172" height="45"></rect><foreignObject x="398.6" y="350.2" width="172" height="45" font-size="14.1"><p>A person decides</p></foreignObject></g><path class="atom-board-edge" d="M186.6 80 L206.6 80" marker-end="url(#board-levels-wide)"></path><path class="atom-board-edge" d="M186.6 231.1 L206.6 231.1" marker-end="url(#board-levels-wide)"></path><path class="atom-board-edge" d="M378.6 231.1 L398.6 231.1" marker-end="url(#board-levels-wide)"></path><path class="atom-board-edge atom-board-edge--weak" d="M186.6 372.7 L206.6 372.7" marker-end="url(#board-levels-wide)"></path><path class="atom-board-edge atom-board-edge--weak" d="M378.6 372.7 L398.6 372.7" marker-end="url(#board-levels-wide)"></path></svg>
+<svg aria-hidden="true" class="mol-board__svg mol-board__svg--narrow" height="686" viewBox="0 0 287 686" width="287"><defs><marker id="board-levels-narrow" markerHeight="8" markerWidth="8" orient="auto" refX="7" refY="4" viewBox="0 0 8 8"><path class="atom-board-arrow" d="M1 1L7 4L1 7"></path></marker></defs><g class="atom-board-frame"><rect x="2" y="2" width="282" height="178.6"></rect><text font-size="12" x="14.6" y="24">On its own</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="38" width="256.8" height="65"></rect><foreignObject x="14.6" y="38" width="256.8" height="65" font-size="14.1"><p>Compiled files and reports</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="123" width="256.8" height="45"></rect><foreignObject x="14.6" y="123" width="256.8" height="45" font-size="14.1"><p>The agent writes them</p></foreignObject></g><g class="atom-board-frame"><rect x="2" y="198.6" width="282" height="223.6"></rect><text font-size="12" x="14.6" y="220.6">With a proposal</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="234.6" width="256.8" height="45"></rect><foreignObject x="14.6" y="234.6" width="256.8" height="45" font-size="14.1"><p>Components</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="299.6" width="256.8" height="45"></rect><foreignObject x="14.6" y="299.6" width="256.8" height="45" font-size="14.1"><p>The agent prepares a branch</p></foreignObject></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="364.6" width="256.8" height="45"></rect><foreignObject x="14.6" y="364.6" width="256.8" height="45" font-size="14.1"><p>A person merges it</p></foreignObject></g><g class="atom-board-frame"><rect x="2" y="440.2" width="282" height="243.6"></rect><text font-size="12" x="14.6" y="462.2">Only a person</text></g><g class="atom-board-node atom-board-node--idea"><rect x="14.6" y="476.2" width="256.8" height="45"></rect><foreignObject x="14.6" y="476.2" width="256.8" height="45" font-size="14.1"><p>Tokens, themes and rules</p></foreignObject></g><g class="atom-board-node atom-board-node--ghost"><rect x="14.6" y="541.2" width="256.8" height="65"></rect><foreignObject x="14.6" y="541.2" width="256.8" height="65" font-size="14.1"><p>The agent can only recommend</p></foreignObject></g><g class="atom-board-node atom-board-node--key"><rect x="14.6" y="626.2" width="256.8" height="45"></rect><foreignObject x="14.6" y="626.2" width="256.8" height="45" font-size="14.1"><p>A person decides</p></foreignObject></g><path class="atom-board-edge" d="M143 103 L143 123" marker-end="url(#board-levels-narrow)"></path><path class="atom-board-edge" d="M143 279.6 L143 299.6" marker-end="url(#board-levels-narrow)"></path><path class="atom-board-edge" d="M143 344.6 L143 364.6" marker-end="url(#board-levels-narrow)"></path><path class="atom-board-edge atom-board-edge--weak" d="M143 521.2 L143 541.2" marker-end="url(#board-levels-narrow)"></path><path class="atom-board-edge atom-board-edge--weak" d="M143 606.2 L143 626.2" marker-end="url(#board-levels-narrow)"></path></svg>
+</div>
+<details class="mol-board__text"><summary>Read as text</summary><p>On its own</p><ul><li><span>Compiled files and reports</span> → <span>The agent writes them</span></li></ul><p>With a proposal</p><ul><li><span>Components</span> → <span>The agent prepares a branch</span></li><li><span>The agent prepares a branch</span> → <span>A person merges it</span></li></ul><p>Only a person</p><ul><li><span>Tokens, themes and rules</span> → <span>The agent can only recommend</span></li><li><span>The agent can only recommend</span> → <span>A person decides</span></li></ul></details>
+</div><figcaption>What an agent can change in SYX. The file that sets these limits is closed to agents.</figcaption></figure>
+<p>The higher a change sits in the system, the more places it reaches, and the less an agent decides alone.</p>
+<p class="mol-pill__try"><strong>Try it</strong> Sort your own tasks into those three lists.</p>
+</section>
+<blockquote>A rule that cannot fail is only advice.</blockquote>
+<p class="org-article__meta">180 of the 595 commits in SYX carry Claude’s signature next to mine, counted on 26 December 2026. This article was also written with its help.</p>
+<p class="org-article__meta"><time datetime="2027-01-07">7 January 2027</time></p>
+</div>
+<nav aria-label="Article navigation" class="org-case-next syx-on-brand"><a href="writing.html"><span>Back</span><strong>All writing</strong></a><a href="case-syx.html"><span>Related case study</span><strong>SYX →</strong></a><a class="org-case-next__contact" href="mailto:profesional.pizarro@gmail.com"><span>Questions about this article?</span><strong>Get in touch →</strong></a></nav></article></main><footer class="org-footer syx-on-brand syx-span-survey"><p>José Luis Pizarro — Senior Product Designer &amp; Design Engineer · Madrid, Spain</p><p class="org-footer__contact"><a href="mailto:profesional.pizarro@gmail.com">profesional.pizarro@gmail.com</a><a href="https://www.linkedin.com/in/joseluispizarrodesign" rel="noopener" target="_blank">LinkedIn ↗</a><a href="jose-luis-pizarro-cv-en.pdf" type="application/pdf">CV (PDF, 1.3 MB)</a><a href="#top">Back to top <span aria-hidden="true">↑</span></a></p></footer><script defer="" src="js/lang-switch.js"></script><script defer="" src="js/wordmark.js"></script><script defer="" src="js/header-context.js"></script></body></html>

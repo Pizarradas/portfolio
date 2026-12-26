@@ -1,0 +1,62 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// El índice de «Writing». Cada entrada enseña los cinco pasos del artículo: con
+// uno solo publicado la página ya dice qué se va a encontrar el lector.
+@layer syx.molecules {
+  .mol-writing-list,
+  .mol-writing-list__steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mol-writing-list > li + li {
+    margin-block-start: var(--semantic-space-block);
+    padding-block-start: var(--semantic-space-block);
+    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  .mol-writing-list .org-article__meta {
+    margin: 0;
+  }
+
+  .mol-writing-list h2 {
+    max-width: var(--semantic-measure-title);
+    margin: var(--semantic-space-component-sm) 0 0;
+    font-size: var(--semantic-font-size-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+  }
+
+  .mol-writing-list h2 a {
+    text-decoration: underline;
+    text-decoration-thickness: var(--semantic-border-width);
+    text-underline-offset: var(--semantic-space-component-2xs);
+  }
+
+  .mol-writing-list h2 + p {
+    max-width: var(--semantic-measure-prose);
+    margin: var(--semantic-space-component-md) 0 0;
+    font-family: var(--semantic-font-family-prose);
+    font-size: var(--semantic-font-size-body-lg);
+  }
+
+  .mol-writing-list__steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--semantic-space-component-xs) var(--semantic-space-component-lg);
+    margin-block-start: var(--semantic-space-component-lg);
+    counter-reset: step;
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+  }
+
+  .mol-writing-list__steps li {
+    counter-increment: step;
+  }
+
+  .mol-writing-list__steps li::before {
+    content: counter(step, decimal-leading-zero) " ";
+    color: var(--semantic-color-primary);
+  }
+}
