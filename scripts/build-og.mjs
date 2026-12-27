@@ -284,7 +284,6 @@ console.log(`build-og: using ${chrome}`);
 
 rmSync(TMP, { recursive: true, force: true });
 mkdirSync(TMP, { recursive: true });
-mkdirSync(join(ROOT, 'assets', 'og', 'es'), { recursive: true });
 
 try {
   for (const { page, lang } of iconsOnly ? [] : CARDS.filter(c => !only || c.page.file.startsWith(only))) {
@@ -293,10 +292,11 @@ try {
     const kicker = plain(kickerOf(html));
     if (!headline) throw new Error(`build-og: ${page.file} has no <h1> to put on its card`);
 
-    const tmpHtml = join(TMP, `${lang}-${page.file}`);
+    const tmpHtml = join(TMP, `${lang}-${page.file.replace(/\//g, '-')}`);
     writeFileSync(tmpHtml, cardHtml({ kicker, headline }), 'utf8');
 
     const out = join(ROOT, ogImage(page.file, lang));
+    mkdirSync(dirname(out), { recursive: true });
     shoot(chrome, tmpHtml, out, OG_IMAGE_SIZE);
     console.log(`build-og: ${ogImage(page.file, lang)}  ${headline.slice(0, 60)}`);
   }

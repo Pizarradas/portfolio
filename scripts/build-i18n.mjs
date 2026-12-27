@@ -22,6 +22,7 @@ const sameText = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n')
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { INDEX as WRITING } from './writing/index.mjs';
 import {
   BASE,
   SITE,
@@ -30,6 +31,7 @@ import {
   OG_IMAGE_SIZE,
   ogImage,
   pageUrl,
+  shortPath,
   titleOf,
   descriptionOf,
   headlineOf,
@@ -43,7 +45,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Every page that exists in both languages lives in site.config.mjs. Anything
 // linked from here that is NOT in that list is treated as a shared asset and
 // gets a ../ prefix.
-const PAGE_SET = new Set(PAGES);
+// `writing/` counts as well as `writing/index.html`.
+const PAGE_SET = new Set([...PAGES, ...PAGES.map(shortPath).filter(Boolean)]);
+
+// A page inside a folder links from the site root (`/css/…`), so its depth does
+// not matter; one at the root keeps its relative links.
+const nested = page => page.includes('/');
 
 // Shared, language-neutral directories. The Spanish pages sit one level deeper.
 const SHARED_DIR = /^(css|js|assets)\//;
@@ -234,6 +241,11 @@ function rewriteUrl(url) {
   // gemela española es `/es/`. Sin esto la regla de abajo los dejaría intactos
   // y el español enlazaría al inglés.
   if (url === '/' || url.startsWith('/#')) return `/es${url}`;
+  // Las páginas con carpeta propia enlazan desde la raíz del dominio.
+  if (/^\/(?!\/)/.test(url)) {
+    if (url === `/${CV.en}`) return `/${CV.es}`;
+    return PAGE_SET.has(url.slice(1).split('#')[0]) ? `/es${url}` : url;
+  }
   if (!url || /^(https?:|mailto:|tel:|data:|javascript:|#|\/\/|\/)/i.test(url)) return url;
   // El CV es el único activo que no es el mismo fichero en los dos idiomas: se
   // sustituye, no solo se reubica. Va antes que nada porque si no cayera en la
@@ -287,7 +299,7 @@ const COVER_HEAD_MEDIA =
 function headBlock(html, page, lang) {
   const meta = PAGE_BY_FILE.get(page);
   const ui = UI[lang];
-  const up = lang === 'es' ? '../' : ''; // Spanish pages sit one level deeper
+  const up = nested(page) ? '/' : lang === 'es' ? '../' : ''; // Spanish pages sit one level deeper
   const url = pageUrl(page, lang);
   const enUrl = pageUrl(page, 'en');
   const esUrl = pageUrl(page, 'es');
@@ -462,7 +474,7 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
       image: picture,
       author: { '@id': person },
       creator: { '@id': person },
-      isPartOf: { '@id': meta.schema === 'BlogPosting' ? `${pageUrl('writing.html', lang)}#work` : website },
+      isPartOf: { '@id': meta.schema === 'BlogPosting' ? `${pageUrl(WRITING, lang)}#work` : website },
       ...(meta.writing && { publisher: { '@id': person }, mainEntityOfPage: { '@id': `${url}#webpage` } }),
       ...(meta.schema === 'Blog' && {
         blogPost: [...PAGE_BY_FILE.values()].filter(p => p.schema === 'BlogPosting' && !p.draft).map(p => ({
@@ -491,10 +503,10 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
       '@id': `${url}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: PAGE_BY_FILE.get('index.html').crumb[lang], item: home },
-        ...(meta.schema === 'BlogPosting' && PAGE_BY_FILE.has('writing.html')
-          ? [{ '@type': 'ListItem', position: 2, name: PAGE_BY_FILE.get('writing.html').crumb[lang], item: pageUrl('writing.html', lang) }]
+        ...(meta.schema === 'BlogPosting' && PAGE_BY_FILE.has(WRITING)
+          ? [{ '@type': 'ListItem', position: 2, name: PAGE_BY_FILE.get(WRITING).crumb[lang], item: pageUrl(WRITING, lang) }]
           : []),
-        { '@type': 'ListItem', position: meta.schema === 'BlogPosting' && PAGE_BY_FILE.has('writing.html') ? 3 : 2, name: meta.crumb[lang], item: url },
+        { '@type': 'ListItem', position: meta.schema === 'BlogPosting' && PAGE_BY_FILE.has(WRITING) ? 3 : 2, name: meta.crumb[lang], item: url },
       ],
     });
   }
@@ -513,8 +525,8 @@ function switchBlock(page, lang) {
   // La home se enlaza en su forma corta (`/` y `/es/`), nunca como `index.html`:
   // así Google no descubre la URL duplicada `/index.html`.
   const isHome = page === 'index.html';
-  const enHref = isHome ? '/' : lang === 'es' ? `../${page}` : page;
-  const esHref = isHome ? '/es/' : lang === 'es' ? page : `es/${page}`;
+  const enHref = isHome ? '/' : nested(page) ? `/${shortPath(page)}` : lang === 'es' ? `../${page}` : page;
+  const esHref = isHome ? '/es/' : nested(page) ? `/es/${shortPath(page)}` : lang === 'es' ? page : `es/${page}`;
   const current = l =>
     l === lang ? ` aria-current="true" title="${UI[lang].selfTitle}"` : ` title="${UI[lang].otherTitle}"`;
   return [
@@ -642,6 +654,7 @@ const stale = [];
 for (const page of PAGES) {
   const html = translatePage(page);
   if (mode === 'build') {
+    mkdirSync(dirname(join(outDir, page)), { recursive: true });
     writeFileSync(join(outDir, page), html, 'utf8');
     console.log(`build-i18n: es/${page}`);
   } else if (mode === 'check') {

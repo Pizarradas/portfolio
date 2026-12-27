@@ -12,8 +12,11 @@
 // dos coinciden, pone antes el último de la lista.
 import rules from './rules.mjs';
 import entropy from './entropy.mjs';
-import fear from './fear.mjs';
+import uncertainty from './uncertainty.mjs';
 
-export const ARTICLES = [rules, entropy, fear].map(a => ({ ...a, file: `writing-${a.slug}.html` }));
+// La sección tiene su carpeta desde el 27/12/2026; antes, writing-*.html en la raíz.
+export const INDEX = 'writing/index.html';
+
+export const ARTICLES = [rules, entropy, uncertainty].map(a => ({ ...a, file: `writing/${a.slug}.html` }));
 
 export const PUBLISHED = ARTICLES.filter(a => a.status === 'published').reverse().sort((a, b) => b.date.localeCompare(a.date));

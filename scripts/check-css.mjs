@@ -27,6 +27,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+// Las páginas inglesas: las de la raíz y las notas, que tienen carpeta.
+const pages = () => ['.', 'writing'].flatMap(d => readdirSync(join(ROOT, d)).filter(f => f.endsWith('.html')).map(f => join(d, f)));
 const sheets = readdirSync(join(ROOT, 'css')).filter(f => f.endsWith('.css'));
 
 let failed = false;
@@ -71,7 +73,7 @@ for (const file of sheets) {
     for (const m of src.matchAll(/setProperty\(\s*['"`](--[\w-]+)/g)) inline.add(m[1]);
     for (const m of src.matchAll(/(--[\w-]+)\s*:\s*\$\{/g)) inline.add(m[1]);
   };
-  for (const f of readdirSync(ROOT).filter(f => f.endsWith('.html')))
+  for (const f of pages())
     harvestVars(readFileSync(join(ROOT, f), 'utf8'));
   for (const f of readdirSync(join(ROOT, 'js')).filter(f => f.endsWith('.js')))
     harvestVars(readFileSync(join(ROOT, 'js', f), 'utf8'));
@@ -292,7 +294,7 @@ const harvest = src => {
     m[1].split(/\s+/).filter(Boolean).forEach(c => live.add(c));
 };
 
-for (const f of readdirSync(ROOT).filter(f => f.endsWith('.html')))
+for (const f of pages())
   harvest(readFileSync(join(ROOT, f), 'utf8'));
 for (const f of readdirSync(join(ROOT, 'js')).filter(f => f.endsWith('.js')))
   harvest(readFileSync(join(ROOT, 'js', f), 'utf8'));

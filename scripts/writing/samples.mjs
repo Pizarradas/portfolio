@@ -1,4 +1,4 @@
-// Los tableros del muestrario (writing-boards.html, solo en local). Sirve para elegir
+// Los tableros del muestrario (writing/boards.html, solo en local). Sirve para elegir
 // la forma mirando y para ver de un vistazo si un cambio del motor rompe alguna.
 export const SAMPLES = [
   {

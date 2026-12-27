@@ -1184,7 +1184,7 @@
   <p class="mol-laiya-excerpt__title">${esc(b.title)}</p>
   <blockquote class="mol-laiya-quote mol-laiya-quote--plain"><p>${esc(b.summary)}</p></blockquote>
   <a class="atom-text-link mol-laiya-excerpt__go" href="${esc(b.file)}">${esc(K.ui.readNote)} ${ICON.arrow}</a>
-  <a class="atom-text-link mol-laiya-excerpt__go" href="writing.html">${esc(K.ui.allNotes)} ${ICON.arrow}</a>
+  <a class="atom-text-link mol-laiya-excerpt__go" href="writing/">${esc(K.ui.allNotes)} ${ICON.arrow}</a>
 </div>`;
 
       case 'timeline':

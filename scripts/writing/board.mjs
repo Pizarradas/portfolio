@@ -14,7 +14,7 @@
 //
 // Lo que se puede decir con un tablero son cuatro cosas independientes, como en
 // FigJam: la forma (qué es), el tono (qué valor tiene), el contorno (si existe) y la
-// composición (cómo se relaciona). El muestrario, en writing-boards.html.
+// composición (cómo se relaciona). El muestrario, en writing/boards.html.
 //
 // Cada tablero sale también escrito como lista de relaciones, para quien no ve
 // el dibujo. Sale de los mismos datos, así que no puede contar otra cosa.

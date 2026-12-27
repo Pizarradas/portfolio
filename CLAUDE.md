@@ -90,7 +90,7 @@ Tres reglas, para que el sistema no se llene de copias del mismo párrafo:
 - **`css/` es salida generada.** Solo contiene `portfolio.css`. Se edita el SCSS
   y punto. Nadie escribe CSS a mano en este proyecto.
 - **`es/` es salida generada.** Se edita el inglés y se ejecuta `npm run build:i18n`.
-- **`writing.html`, `writing-*.html` y el menú son salida generada.** Los artículos
+- **La carpeta `writing/`, los `writing*.html` de la raíz y el menú son salida generada.** Los artículos
   se escriben en `scripts/writing/`; el menú, en `NAV` de `scripts/site.config.mjs`.
 - **No compilar a mano.** Prepros vigila el SCSS y compila solo. `npx sass` sobre
   `css/portfolio.css` sobrescribe su build.
@@ -142,7 +142,8 @@ Prepros.
 ```
 index.html + case-*.html   páginas en inglés — la fuente
 es/                        español, GENERADO por scripts/build-i18n.mjs
-writing*.html              «Writing» y su índice, GENERADO por scripts/build-writing.mjs
+writing/                   «Writing» y su índice, GENERADO por scripts/build-writing.mjs
+writing*.html              redirecciones desde las direcciones antiguas, GENERADO también
 i18n/es.json               diccionario de traducción
 css/portfolio.css          GENERADO por Prepros desde scss/
 scss/                      el sistema (ver scss/PROPORTIONS.md y la skill `scss`)

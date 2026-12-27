@@ -134,9 +134,9 @@
     // contesta qué es ese caso; es la regla de marca más sensible (BRAND §3).
     ownership: ['encargo', 'por encargo', 'un encargo', 'cliente', 'client', 'client work', 'client project', 'for a client', 'commissioned', 'professional project', 'proyecto profesional', 'trabajo profesional', 'professional work', 'es suyo', 'is it his own', 'his own project', 'es un proyecto propio', 'proyecto propio o', 'es de prensa iberica'],
     here: ['esta pagina', 'este caso', 'this page', 'this case', 'aqui', 'here', 'de que va esto', 'what is this', 'is this', 'es esto', 'esto es'],
-    // Lo que publica en «Writing». «Miedo» es el tema de una nota: preguntado así,
+    // Lo que publica en «Writing». «Incertidumbre» (y «miedo») es el tema de una nota: preguntado así,
     // se quiere leer eso y no su postura sobre la IA.
-    writing: ['articulos', 'articulo', 'articles', 'article', 'blog', 'notas', 'notes', 'writing', 'posts', 'escribe', 'ha escrito', 'escribe articulos', 'ultima nota', 'ultimo articulo', 'latest note', 'latest article', 'does he write', 'he writes', 'he written', 'has he written', 'da miedo', 'miedo a la ia', 'afraid of ai', 'scared of ai', 'fear of ai', 'fear ai'],
+    writing: ['articulos', 'articulo', 'articles', 'article', 'blog', 'notas', 'notes', 'writing', 'posts', 'escribe', 'ha escrito', 'escribe articulos', 'ultima nota', 'ultimo articulo', 'latest note', 'latest article', 'does he write', 'he writes', 'he written', 'has he written', 'da miedo', 'miedo a la ia', 'afraid of ai', 'scared of ai', 'fear of ai', 'fear ai', 'incertidumbre', 'uncertainty', 'uncertain about ai'],
     thanks: ['gracias', 'thanks', 'thank you', 'genial', 'perfecto', 'great', 'perfect'],
     bye: ['adios', 'bye', 'hasta luego', 'goodbye', 'nos vemos', 'see you'],
     destroy: ['rompe', 'rompela', 'rompe la web', 'rompe la pagina', 'destruye', 'destruyela', 'destroy', 'break', 'break it', 'break the page', 'break the site', 'gravedad', 'gravity', 'tira la web', 'smash'],

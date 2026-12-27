@@ -2616,7 +2616,7 @@ async function start() {
     // Las notas: las lee. Se le bajan las gafas de un toque, repasa dos
     // renglones y, al acabar, un asentimiento corto: vale.
     {
-      el: '.mol-nav > a[href$="writing.html"]',
+      el: '.mol-nav > a[href$="writing/"]',
       say: 'writing',
       face: MICRO.writing,
       once: () => {

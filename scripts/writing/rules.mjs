@@ -2,6 +2,7 @@ import { t } from './t.mjs';
 
 export default {
   slug: 'rules',
+  was: 'writing-rules.html',
   status: 'published',
   date: '2026-12-26',
   topic: t('Design systems and AI', 'Sistemas de diseño e IA'),

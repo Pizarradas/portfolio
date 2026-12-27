@@ -5,9 +5,9 @@
 //   npm run check:writing   no escribe; falla si algo no está listo para publicarse
 //
 // La fuente es scripts/writing/: un fichero por artículo, con los dos idiomas. De
-// ahí salen writing.html, writing-*.html, i18n/writing.json (que build-i18n suma a
-// su diccionario) y el bloque de borradores de .gitignore. Nada de eso se edita a
-// mano.
+// ahí salen la carpeta writing/, i18n/writing.json (que build-i18n suma a su
+// diccionario), las redirecciones desde las direcciones antiguas y el bloque de
+// borradores de .gitignore. Nada de eso se edita a mano.
 //
 // La cabecera, la analítica y el pie se toman de un caso en cada build: si cambian
 // allí, cambian aquí, y no hay una segunda copia que mantener.
@@ -15,22 +15,24 @@
 // Va ANTES de build-wordmark, build-i18n y build-seo, que rellenan lo que esto
 // deja marcado.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ARTICLES, PUBLISHED } from './writing/index.mjs';
+import { ARTICLES, INDEX, PUBLISHED } from './writing/index.mjs';
 import { drawBoard, glyph } from './writing/board.mjs';
 import { ARTS } from './writing/art.mjs';
 import { t } from './writing/t.mjs';
 import { SAMPLES } from './writing/samples.mjs';
 import { stamp } from './version.mjs';
+import { ogImage, pageUrl, shortPath } from './site.config.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
 const SHELL = 'case-syx.html';
-const INDEX = 'writing.html';
+// Como se enlaza el índice: `writing/`.
+const HOME = shortPath(INDEX);
 
 const read = f => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
 const problems = [];
@@ -203,7 +205,7 @@ function pageOf({ file, title, search = title, description, main, current, js: o
   const headline = say(t(`${search.en} · José Luis Pizarro`, `${search.es} · José Luis Pizarro`));
   head = head.replace(TITLED, () => `<meta content="${attr(description)}" name="description"/><title>${headline}</title>`);
   for (const name of FILLED) head = emptied(head, name);
-  head = head.replace(`<a href="${INDEX}">`, `<a aria-current="${current}" href="${INDEX}">`);
+  head = head.replace(`<a href="${HOME}">`, `<a aria-current="${current}" href="${HOME}">`);
 
   let foot = shell.slice(shell.indexOf('</main>'));
   // Lo que solo hace falta en un caso: el índice, la entrada por scroll y LAIYA.
@@ -215,9 +217,12 @@ function pageOf({ file, title, search = title, description, main, current, js: o
   // La cabecera viene prestada de un caso. Si allí cambia de forma y aquí se
   // recorta mal, la página sale sin estilos y ninguna otra comprobación lo ve:
   // pasó el 26/12/2026, con todo en verde.
-  for (const piece of ['css/portfolio.css', 'googletagmanager.com', 'class="atom-skip-link"', 'class="mol-nav"', 'class="org-footer', 'js/lang-switch.js', `href="${INDEX}"`, ...FILLED.map(n => `<!-- ${n}:start -->`)]) {
+  for (const piece of ['css/portfolio.css', 'googletagmanager.com', 'class="atom-skip-link"', 'class="mol-nav"', 'class="org-footer', 'js/lang-switch.js', `href="${HOME}"`, ...FILLED.map(n => `<!-- ${n}:start -->`)]) {
     if (!html.includes(piece)) throw new Error(`build-writing: a ${file} le falta ${piece}. ¿Ha cambiado la cabecera de ${SHELL}?`);
   }
+  // Todo se escribe como si la página estuviera en la raíz y aquí se ancla al
+  // dominio: dentro de una carpeta, una ruta relativa apuntaría a otro sitio.
+  html = html.replace(/(\s(?:href|src)=")(?![a-z]+:|[/#])/gi, '$1/');
   // Lo que rellenan los otros generadores se conserva, para no darlo por cambiado.
   if (existsSync(join(ROOT, file))) {
     const now = read(file);
@@ -285,7 +290,7 @@ ${pills.join('\n')}
 <blockquote>${say(a.closing)}</blockquote>
 ${a.credit ? `<p class="org-article__credit">${say(a.credit)}</p>\n` : ''}</div>
 ${exits(t('Article navigation', 'Navegación del artículo'), [
-    [INDEX, t('Back', 'Volver'), t('All writing', 'Todas las notas')],
+    [HOME, t('Back', 'Volver'), t('All writing', 'Todas las notas')],
     [a.related.file, t('Related case study', 'Caso relacionado'), `${a.related.name} →`],
     CONTACT(t('Questions about this article?', '¿Preguntas sobre este artículo?')),
   ])}</article>`;
@@ -368,7 +373,7 @@ async function withLatest(html) {
 </div>
 <figure class="mol-case-figure">${cover}</figure>
 </div>
-<p class="org-latest-note__all"><a class="atom-text-link" href="${INDEX}">${say(t('All writing', 'Todas las notas'))} <span aria-hidden="true">→</span></a></p>
+<p class="org-latest-note__all"><a class="atom-text-link" href="${HOME}">${say(t('All writing', 'Todas las notas'))} <span aria-hidden="true">→</span></a></p>
 </section>
 ${html.slice(b)}`;
 }
@@ -400,9 +405,9 @@ for (const file of new Set(ARTICLES.map(a => a.related.file))) out.set(file, wit
 out.set('i18n/writing.json', `${JSON.stringify(Object.fromEntries(dict), null, 2)}\n`);
 // El muestrario: todo lo que sabe dibujar un tablero, en una página que solo existe en
 // local. Va en español y sin pasar por `say`: no se traduce ni se publica.
-const BOARDS = 'writing-boards.html';
+const BOARDS = 'writing/boards.html';
 // El índice como quedará cuando se publiquen los borradores. También solo en local.
-const PREVIEW = 'writing-preview.html';
+const PREVIEW = 'writing/preview.html';
 if (!check) {
   const pills = [];
   for (const [i, x] of SAMPLES.entries()) {
@@ -413,6 +418,36 @@ if (!check) {
   out.set(BOARDS, pageOf({ file: BOARDS, title: SECTION.title, description: SECTION.description, main, current: 'true', js: ['writing-figures'] }).replace(/<title>[^<]*/, '<meta content="noindex" name="robots"/><title>Muestrario de tableros'));
 }
 if (!check && drafts.length) out.set(PREVIEW, (await indexPage([...drafts, ...PUBLISHED])).replace(/<title>[^<]*/, '<meta content="noindex" name="robots"/><title>Vista previa del índice'));
+
+/* ----------------------------------------------------------- redirecciones */
+
+// Las notas estuvieron en la raíz hasta el 27/12/2026. GitHub Pages no hace un 301
+// propio, así que en cada dirección antigua queda una página que lleva a la nueva,
+// con su canónico. El guion conserva los parámetros y el ancla; sin él, `refresh`.
+const movedPage = ({ to, title, description }, lang) => {
+  const url = pageUrl(to, lang);
+  const path = new URL(url).pathname;
+  const text = s => escape(s[lang]).replace(/"/g, '&quot;');
+  return `<!DOCTYPE html>
+<html lang="${lang}"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>${text(title)} · José Luis Pizarro</title>
+<link href="${url}" rel="canonical"/>
+<script>location.replace(${JSON.stringify(path)} + location.search + location.hash)</script>
+<meta content="0; url=${path}" http-equiv="refresh"/>
+<meta content="${text(description)}" name="description"/>
+<meta content="${url}" property="og:url"/>
+<meta content="${text(title)}" property="og:title"/>
+<meta content="${text(description)}" property="og:description"/>
+<meta content="${new URL(`/${ogImage(to, lang)}`, url)}" property="og:image"/>
+</head><body><p><a href="${path}">${text(title)}</a></p></body></html>
+`;
+};
+const moved = PUBLISHED.filter(a => a.was).map(a => [a.was, { to: a.file, title: a.title, description: a.description }]);
+if (PUBLISHED.length) moved.push(['writing.html', { to: INDEX, title: SECTION.title, description: SECTION.description }]);
+for (const [from, page] of moved) {
+  out.set(from, movedPage(page, 'en'));
+  out.set(`es/${from}`, movedPage(page, 'es'));
+}
 
 const ignored = drafts.flatMap(a => [`/${a.file}`, `/es/${a.file}`, `/assets/og/${a.file.replace('.html', '.png')}`, `/assets/og/es/${a.file.replace('.html', '.png')}`]);
 const G = ['# writing:drafts:start — lo escribe build-writing.mjs', '# writing:drafts:end'];
@@ -426,6 +461,7 @@ out.set('.gitignore', `${gitignore.slice(0, ga + G[0].length)}\n${[...ignored, `
 const isDraft = f => drafts.some(a => a.file === f);
 const today = new Date().toISOString().slice(0, 10);
 
+for (const a of ARTICLES) if ([INDEX, BOARDS, PREVIEW].includes(a.file)) fail(`${a.slug}: ese nombre ya lo usa la sección`);
 for (const a of PUBLISHED) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date || '')) fail(`${a.slug}: está publicado y no tiene fecha`);
   else if (a.date > today) console.warn(`build-writing: ${a.slug} lleva fecha futura, ${a.date}. No lo lleves a main antes.`);
@@ -451,6 +487,7 @@ for (const [file, body] of out) {
     if (now === null && isDraft(file)) continue; // en una copia limpia no están, y está bien
     fail(`${file} está desfasado: npm run build:writing`);
   } else {
+    mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, body, 'utf8');
     console.log(`build-writing: ${file}${isDraft(file) ? ' (borrador)' : ''}`);
   }

@@ -1,11 +1,11 @@
 ---
 name: writing
-description: Artículos de «Writing» (en español, «Notas») — escribir, ilustrar y publicar uno. Cubre el fichero de cada artículo en scripts/writing/, el formato de cinco píldoras, los gráficos y tableros tipo Figma, los estados borrador y publicado, y la barrera de publicación. Esta skill es la fuente del dominio. Úsala cuando la petición sea «escribe un artículo», «dibuja esta idea», «pasa este tablero de Figma», «publica la nota» o al tocar writing.html o writing-*.html.
+description: Artículos de «Writing» (en español, «Notas») — escribir, ilustrar y publicar uno. Cubre el fichero de cada artículo en scripts/writing/, el formato de cinco píldoras, los gráficos y tableros tipo Figma, los estados borrador y publicado, y la barrera de publicación. Esta skill es la fuente del dominio. Úsala cuando la petición sea «escribe un artículo», «dibuja esta idea», «pasa este tablero de Figma», «publica la nota» o al tocar la carpeta writing/.
 ---
 
 # Writing
 
-**Esta skill es la fuente.** `writing.html`, `writing-*.html` y `i18n/writing.json`
+**Esta skill es la fuente.** La carpeta `writing/` y `i18n/writing.json`
 son salida generada: se edita el fichero del artículo y se ejecuta
 `npm run build:writing`. La voz la pone `brand`; `content` no entra, porque los dos
 idiomas se escriben juntos en el artículo.
@@ -48,7 +48,7 @@ cuatro piezas, con textos de hasta cuatro palabras. En el índice, el último ar
 enseña entera y los anteriores la llevan como firma, solo con los dibujos; por eso cada
 pieza lleva `art`, salvo un `diamond`. También sale, en
 vertical, en la banda azul del artículo desde 1002 px. El índice se ordena y se numera solo.
-`writing-preview.html` (solo en local) lo enseña con los borradores dentro.
+`writing/preview.html` (solo en local) lo enseña con los borradores dentro.
 
 **Para que se encuentre.** `search` es el título de Google: lo que alguien teclearía, en
 45 caracteres como mucho. `title` es el titular y sale al compartir. `description` dice qué
@@ -56,7 +56,9 @@ aprende el lector, en 160. `topic` es libre: la sección habla de diseño, IA, p
 toque. Si corriges el contenido después, añade `updated: 'AAAA-MM-DD'`; no por una errata.
 Las tarjetas de esta sección se rehacen con `node scripts/build-og.mjs writing`.
 
-**El `slug` es la dirección pública y no se cambia después de publicar.**
+**El `slug` es la dirección pública** (`writing/<slug>.html`) **y no se cambia después de
+publicar.** Si no queda otra, pon la antigua en `was: 'writing-….html'`: el generador deja
+ahí una redirección, en los dos idiomas. Los `writing*.html` de la raíz son eso y no se borran.
 
 ## Los gráficos
 
@@ -98,7 +100,7 @@ nuevo necesita su entrada en `TELL`, con tres condiciones:
 ### Tableros
 
 Funcionan como en FigJam: composición, forma, tono y contorno se eligen por separado.
-`npm run build:writing` deja en local **`writing-boards.html`, el muestrario**, con todo
+`npm run build:writing` deja en local **`writing/boards.html`, el muestrario**, con todo
 dibujado; sus datos (`scripts/writing/samples.mjs`) sirven para copiar.
 
 1. **Elige la composición** por cómo es el pensamiento:

@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ARTICLES, PUBLISHED } from './writing/index.mjs';
+import { ARTICLES, INDEX, PUBLISHED } from './writing/index.mjs';
 
 // El dominio propio, declarado en el CNAME de la raíz. El sitio se sirve en el
 // ápex, no bajo /portfolio/, así que aquí no va ninguna ruta.
@@ -144,7 +144,7 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 if (PUBLISHED.length) {
   PAGES.push({
-    file: 'writing.html',
+    file: INDEX,
     ogType: 'website',
     schema: 'Blog',
     priority: '0.8',
@@ -179,7 +179,7 @@ export const LAIYA_PAGES = PAGES.filter(p => !p.writing);
 // El menú, en orden. Lo escribe build-nav.mjs en todas las páginas.
 export const NAV = [
   { href: '/#work', label: 'Work' },
-  { href: 'writing.html', label: 'Writing' },
+  { href: 'writing/', label: 'Writing' },
   { href: '/#about', label: 'About' },
   { href: '/#contact', label: 'Contact' },
 ];
@@ -195,10 +195,9 @@ export const PAGE_BY_FILE = new Map(PAGES.map(p => [p.file, p]));
 // documento, así que son un duplicado; en un dominio propio lo que se enlaza y
 // se comparte es el dominio pelado, de modo que es esa la forma que recibe los
 // enlaces y la que debe llevarse la señal.
-export const pageUrl = (file, lang) => {
-  const base = lang === 'es' ? `${BASE}/es/` : `${BASE}/`;
-  return file === 'index.html' ? base : base + file;
-};
+// Lo mismo vale para el índice de una carpeta: `writing/`, no `writing/index.html`.
+export const shortPath = file => file.replace(/(^|\/)index\.html$/, '$1');
+export const pageUrl = (file, lang) => (lang === 'es' ? `${BASE}/es/` : `${BASE}/`) + shortPath(file);
 
 // The three self-directed registers on the home page.
 //
