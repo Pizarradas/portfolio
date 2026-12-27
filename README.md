@@ -57,5 +57,13 @@ accesibilidad → marca → contrato SCSS → proporciones → rendimiento → g
 
 ---
 
+## Derechos
+
+© 2026 José Luis Pizarro. Todos los derechos reservados. Este repositorio es público para poder consultarlo, pero no se concede licencia para copiar, modificar ni reutilizar su código, diseño, textos o imágenes.
+
+El material de terceros conserva su licencia: las librerías de `js/vendor/` y las fuentes de `assets/fonts/` llevan la suya al lado. Las marcas y los productos que aparecen en los casos pertenecen a sus titulares.
+
+---
+
 *Este README documenta el repositorio. El historial de versiones vive en el log
 de git, que es donde no se queda obsoleto.*
