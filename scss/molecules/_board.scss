@@ -392,27 +392,89 @@
     }
   }
 
+  // El tablero, escrito. Papel liso: con la cuadrícula detrás, cada línea de texto
+  // se cruzaba con una del plano.
   .mol-board__text {
-    padding: var(--semantic-space-component-sm) var(--semantic-space-component-lg);
+    background: var(--component-blueprint-paper);
     border-top: var(--semantic-border-width) solid var(--semantic-color-border);
     font-size: var(--semantic-font-size-ui);
     line-height: var(--semantic-line-height-ui);
   }
 
+  // Las escuadras siguen a la vista por encima de ese papel.
+  .mol-board::after {
+    z-index: 0;
+  }
+
+  // La misma franja que el nombre del tablero, y toda ella se pulsa.
   .mol-board__text summary {
-    min-height: var(--semantic-size-target-min);
+    padding: var(--semantic-space-component-sm) var(--semantic-space-component-lg);
     font-family: var(--semantic-font-family-label);
     font-size: var(--semantic-font-size-caption);
     cursor: pointer;
   }
 
-  .mol-board__text p {
-    margin: var(--semantic-space-component-md) 0 0;
+  .mol-board__text summary::marker {
+    color: var(--component-blueprint-line);
+  }
+
+  @include pointer {
+    .mol-board__text summary:hover {
+      color: var(--component-blueprint-line);
+    }
+  }
+
+  // Un grupo por columna, en el orden del dibujo. Se reparten el ancho entre los
+  // que haya; sin sitio para dos, van uno debajo de otro.
+  .mol-board__reading {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, #{$cq-sm}), 1fr));
+    gap: var(--semantic-space-component-lg);
+    padding: var(--semantic-space-component-sm) var(--semantic-space-component-lg) var(--semantic-space-component-xl);
+  }
+
+  .mol-board__group p {
+    max-width: none;
+    margin: 0 0 var(--semantic-space-component-sm);
+    padding-block-end: var(--semantic-space-component-2xs);
+    border-bottom: var(--semantic-border-width) solid var(--component-blueprint-outline);
     font-weight: var(--semantic-font-weight-medium);
   }
 
-  .mol-board__text ul {
-    margin: var(--semantic-space-component-xs) 0 0;
+  .mol-board__reading ul {
+    max-width: var(--semantic-measure-prose);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mol-board__reading li + li,
+  .mol-board__reading li > ul {
+    margin-block-start: var(--semantic-space-component-2xs);
+  }
+
+  // Dos caminos en el mismo grupo son dos listas.
+  .mol-board__group ul + ul {
+    margin-block-start: var(--semantic-space-component-md);
+  }
+
+  // La flecha cuelga: si el paso ocupa dos líneas, la segunda sigue bajo el texto.
+  // Lo que va dentro de otra cosa se sangra lo mismo.
+  .mol-board__reading li:has(> i),
+  .mol-board__reading li > ul:not(:has(> li > i)) {
     padding-inline-start: var(--semantic-space-component-lg);
+  }
+
+  .mol-board__reading i {
+    display: inline-block;
+    width: var(--semantic-space-component-lg);
+    margin-inline-start: calc(-1 * var(--semantic-space-component-lg));
+    font-style: normal;
+    color: var(--component-blueprint-line);
+  }
+
+  .mol-board__reading em {
+    font-style: normal;
+    font-weight: var(--semantic-font-weight-medium);
   }
 }

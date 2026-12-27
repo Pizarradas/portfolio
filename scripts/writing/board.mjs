@@ -565,18 +565,42 @@ function svg(b, g, name, v) {
     edges.join('') + labels.join('') + '<circle class="atom-board-pulse" r="4"></circle></svg>';
 }
 
-// El tablero, escrito. Cada relación reutiliza los textos del dibujo, así que no
-// hay ni una frase más que traducir.
+// El tablero, escrito. Cada texto es el mismo del dibujo, así que no hay ni una
+// frase más que traducir. El dibujo va con `aria-hidden`: aquí tienen que estar
+// todas las piezas, también las que no llevan flecha.
+//
+// Un camino se lee seguido, un paso por línea y sin repetir ninguno. Donde se
+// bifurca, cada salida va dentro de su pregunta. Lo que ya se ha contado —dos
+// caminos que se juntan, un ciclo que vuelve— se nombra y no se repite.
 function asText(b) {
   const text = Object.fromEntries(b.nodes.map(n => [n.id, n.text]));
-  const items = es => '<ul>' + es.map(([f, t, label, { ends }]) =>
-    `<li><span>${esc(text[f])}</span> ${{ both: '↔', none: '—' }[ends] || '→'} ${label ? `<em>${esc(label)}</em> → ` : ''}<span>${esc(text[t])}</span></li>`).join('') + '</ul>';
-  const list = ns => `<ul>${ns.map(n => `<li>${esc(n.text)}</li>`).join('')}</ul>`;
-  if (b.layout === 'nest') return b.nodes.reduceRight((within, n) => `<ul><li><span>${esc(n.text)}</span>${within}</li></ul>`, '');
+  // `list-style: none` le quita el papel de lista en Safari; se lo devuelve `role`.
+  const ul = items => `<ul role="list">${items}</ul>`;
+  const word = id => `<span>${esc(text[id])}</span>`;
+  const list = ns => ul(ns.map(n => `<li>${word(n.id)}</li>`).join(''));
+  const group = (title, body) => `<div class="mol-board__group"><p>${title}</p>${body}</div>`;
+
+  const paths = ids => {
+    const own = new Set(ids), told = new Set();
+    // Sin ninguna flecha no hay camino: son cosas del mismo grupo, y va una lista.
+    const plain = b.edges.every(([from, , label, { ends }]) => !own.has(from) || (ends === 'none' && !label));
+    const lead = (label, { ends }) => plain ? '' : `<i>${{ both: '↔', none: '—' }[ends] || '→'} </i>${label ? `<em>${esc(label)}</em>: ` : ''}`;
+    const step = (id, before, branch) => {
+      const next = own.has(id) && !told.has(id) ? b.edges.filter(([from]) => from === id) : [];
+      told.add(id);
+      const rest = next.map(([, to, label, how]) => step(to, lead(label, how), next.length > 1)).join('');
+      return branch || next.length > 1 ? `<li>${before}${word(id)}${rest && ul(rest)}</li>` : `<li>${before}${word(id)}</li>${rest}`;
+    };
+    const starts = ids.filter(id => !b.edges.some(([from, to]) => to === id && own.has(from)));
+    // Después de los comienzos, lo que quede sin contar: un ciclo no tiene comienzo.
+    return [...starts, ...ids].map(id => told.has(id) ? '' : ul(step(id, '', false))).join('');
+  };
+
+  if (b.layout === 'nest') return b.nodes.reduceRight((within, n) => ul(`<li>${word(n.id)}${within}</li>`), '');
   if (b.layout === 'matrix') return [[0, 1], [1, 1], [0, 0], [1, 0]].map(([x, y]) => [x, y, b.nodes.filter(n => n.at[0] === x && n.at[1] === y)]).filter(c => c[2].length)
-    .map(([x, y, ns]) => `<p><span>${esc(b.axes.y[y])}</span> · <span>${esc(b.axes.x[x])}</span></p>${list(ns)}`).join('');
-  if (!b.frames) return items(b.edges);
-  return b.frames.map(f => `<p>${esc(f.name)}</p>${items(b.edges.filter(([s]) => f.nodes.includes(s)))}`).join('');
+    .map(([x, y, ns]) => group(`<span>${esc(b.axes.y[y])}</span> · <span>${esc(b.axes.x[x])}</span>`, list(ns))).join('');
+  if (!b.frames) return paths(b.nodes.map(n => n.id));
+  return b.frames.map(f => group(esc(f.name), paths(f.nodes))).join('');
 }
 
 /* ------------------------------------------------------------------ salida */
@@ -606,7 +630,7 @@ export async function drawBoard(b, dict) {
 ${svg(b, wide, 'wide', WIDE)}
 ${svg(b, narrow, 'narrow', NARROW)}
 </div>
-<details class="mol-board__text"><summary>Read as text</summary>${asText(b)}</details>
+<details class="mol-board__text"><summary>Read as text</summary><div class="mol-board__reading">${asText(b)}</div></details>
 </div>`;
 }
 
