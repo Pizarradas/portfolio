@@ -26,7 +26,7 @@ import { ARTS } from './writing/art.mjs';
 import { t } from './writing/t.mjs';
 import { SAMPLES } from './writing/samples.mjs';
 import { stamp } from './version.mjs';
-import { ogImage, pageUrl, shortPath } from './site.config.mjs';
+import { PAGE_FILES, ogImage, pageUrl, shortPath } from './site.config.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -276,6 +276,13 @@ async function articlePage(a) {
 ${p.tryIt ? `<p class="mol-pill__try"><strong>${say(t('Try it', 'Pruébalo'))}</strong> ${say(p.tryIt)}</p>\n` : ''}</div>
 </section>`);
   }
+  // La siguiente nota, de la más nueva a la más antigua y vuelta a empezar: así todas
+  // reciben al menos un enlace de otra. Con una sola, se vuelve al índice.
+  const at = PUBLISHED.findIndex(x => x.slug === a.slug);
+  const next = PUBLISHED[(at + 1) % PUBLISHED.length];
+  const onward = next && next.slug !== a.slug
+    ? [next.file, t('Read next', 'Sigue leyendo'), t(`${next.title.en}\u00a0→`, `${next.title.es}\u00a0→`)]
+    : [HOME, t('Back', 'Volver'), t('All writing', 'Todas las notas')];
   const main = `<article class="org-case org-article">${opener({
     eyebrow: say(t(`Writing · ${a.topic.en}`, `Notas · ${a.topic.es}`)),
     title: a.title,
@@ -290,8 +297,8 @@ ${pills.join('\n')}
 <blockquote>${say(a.closing)}</blockquote>
 ${a.credit ? `<p class="org-article__credit">${say(a.credit)}</p>\n` : ''}</div>
 ${exits(t('Article navigation', 'Navegación del artículo'), [
-    [HOME, t('Back', 'Volver'), t('All writing', 'Todas las notas')],
-    [a.related.file, t('Related case study', 'Caso relacionado'), `${a.related.name} →`],
+    onward,
+    [a.related[0].file, t('Related case study', 'Caso relacionado'), `${a.related[0].name} →`],
     CONTACT(t('Questions about this article?', '¿Preguntas sobre este artículo?')),
   ])}</article>`;
   return pageOf({ file: a.file, title: a.title, search: a.search, description: a.description, main, current: 'true', js: ['writing-figures'] });
@@ -383,7 +390,7 @@ ${html.slice(b)}`;
 function withRelated(file, html) {
   const START = '<!-- writing:related:start -->', END = '<!-- writing:related:end -->';
   const a = html.indexOf(START), b = html.indexOf(END);
-  const mine = PUBLISHED.filter(x => x.related.file === file).slice(0, 3);
+  const mine = PUBLISHED.filter(x => x.related.some(r => r.file === file)).slice(0, 3);
   if (a < 0 || b < 0) {
     if (mine.length) throw new Error(`build-writing: a ${file} le faltan los marcadores writing:related`);
     return html;
@@ -400,7 +407,8 @@ for (const a of ARTICLES) if (!a.cover?.nodes?.length) throw new Error(`build-wr
 if (PUBLISHED.length) out.set(INDEX, await indexPage());
 for (const a of ARTICLES) out.set(a.file, await articlePage(a));
 out.set('index.html', await withLatest(read('index.html')));
-for (const file of new Set(ARTICLES.map(a => a.related.file))) out.set(file, withRelated(file, read(file)));
+// Todos los casos, no solo los que tienen nota: si una deja de serlo, su enlace se va.
+for (const file of PAGE_FILES.filter(f => f.startsWith('case-'))) out.set(file, withRelated(file, read(file)));
 // El diccionario se cierra aquí: lo que viene después es local y no se traduce.
 out.set('i18n/writing.json', `${JSON.stringify(Object.fromEntries(dict), null, 2)}\n`);
 // El muestrario: todo lo que sabe dibujar un tablero, en una página que solo existe en
@@ -471,7 +479,14 @@ for (const a of PUBLISHED) {
   if (!a.search) fail(`${a.slug}: le falta el título para buscadores (search)`);
   // Google corta hacia los 60 caracteres y « · José Luis Pizarro» ya ocupa 20.
   else if (Math.max(a.search.en.length, a.search.es.length) > 45) fail(`${a.slug}: el título para buscadores pasa de 45 caracteres`);
-  if (!existsSync(join(ROOT, a.related.file))) fail(`${a.slug}: el caso relacionado no existe, ${a.related.file}`);
+  for (const r of a.related) if (!existsSync(join(ROOT, r.file))) fail(`${a.slug}: el caso relacionado no existe, ${r.file}`);
+  // Un enlace propio dentro del texto: la página existe y el ancla también.
+  for (const [, href] of JSON.stringify(a).matchAll(/href=\\"((?:case-|writing\/)[^\\"]+)/g)) {
+    const [file, id] = href.split('#');
+    const html = out.get(file) ?? (existsSync(join(ROOT, file)) ? read(file) : null);
+    if (html === null) fail(`${a.slug}: enlaza a ${file}, que no existe`);
+    else if (id && !html.includes(`id="${id}"`)) fail(`${a.slug}: enlaza a ${href} y ese ancla no existe`);
+  }
   for (const d of drafts) if (out.get(a.file).includes(d.file)) fail(`${a.slug}: enlaza al borrador ${d.slug}`);
 }
 try {

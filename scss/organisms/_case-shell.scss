@@ -209,6 +209,8 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    // Con un titular largo no sobra alto que repartir y el rótulo se pegaba a él.
+    gap: var(--semantic-space-component-sm);
     text-decoration: none;
     color: inherit;
     border-right: 0;

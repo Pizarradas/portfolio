@@ -5,7 +5,7 @@ export default {
   status: 'draft',
   date: null,
   topic: t('Design systems and AI', 'Sistemas de diseño e IA'),
-  related: { file: 'case-syx.html', name: 'SYX' },
+  related: [{ file: 'case-syx.html', name: 'SYX' }],
   title: t('[Draft] Agents, documentation and entropy', '[Borrador] Agentes, documentación y entropía'),
   search: t('[FALTA: search title]', '[FALTA: título para buscadores]'),
   description: t('[FALTA: description] Provisional text for the article template.', '[FALTA: descripción] Texto provisional para la plantilla de artículo.'),

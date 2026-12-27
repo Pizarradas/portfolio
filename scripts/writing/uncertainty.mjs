@@ -3,6 +3,8 @@ import { t } from './t.mjs';
 const link = (href, name) => `<a class="atom-text-link" href="${href}" rel="noopener" target="_blank">${name}</a>`;
 const HELIO = link('https://pizarradas.github.io/helio/web/', 'Helio');
 const POETICA = link('https://pizarradas.github.io/poetica/', 'POETICA');
+const made = name => `<a class="atom-text-link" href="case-poetica.html">${name}</a>`;
+const MADE = { en: made('How I made POETICA'), es: made('Cómo hice POETICA') };
 const GUIDE = 'https://github.com/Pizarradas/character-build-stylized/blob/main/_modelado/sistema/ANIMACION.md';
 
 export default {
@@ -12,7 +14,7 @@ export default {
   status: 'published',
   date: '2026-12-27',
   topic: t('AI and 3D', 'IA y 3D'),
-  related: { file: 'case-syx.html', name: 'SYX' },
+  related: [{ file: 'case-poetica.html', name: 'POETICA' }, { file: 'case-syx.html', name: 'SYX' }],
   title: t('AI makes me uncertain, and it has taken me further', 'La IA me da incertidumbre y me ha llevado más lejos'),
   search: t('AI uncertainty: what I learned making 3D', 'IA e incertidumbre: lo que aprendí con el 3D'),
   description: t('AI makes my job more uncertain. It also makes me more productive and more creative. Five lessons from seven 3D projects made in 2026.', 'La IA hace más incierto mi trabajo. También me hace más productivo y más creativo. Cinco lecciones de siete proyectos de 3D hechos en 2026.'),
@@ -115,8 +117,8 @@ export default {
         ],
         edges: [['base', 'twelve'], ['cut', 'machine'], ['order', 'sun']],
       },
-      caption: t('Above, what I already knew. Below, what came out of it: my character system, POETICA and Helio.', 'Arriba, lo que ya sabía. Abajo, lo que salió de ahí: mi sistema de personajes, POETICA y Helio.'),
-      text: t('In my system a character is not modelled, it is described: a text file says how it differs from a shared head. It is the same idea as a theme in a design system, and I brought it from SYX. The idea was mine. With AI I could try it in a field I did not master.', 'En mi sistema, un personaje no se modela, se describe: un archivo de texto dice en qué se diferencia de una cabeza común. Es la misma idea que un tema en un sistema de diseño, y la traje de SYX. La idea era mía. Con la IA pude probarla en un terreno que no dominaba.'),
+      caption: t(`Above, what I already knew. Below, what came out of it: my character system, POETICA and Helio. ${MADE.en}.`, `Arriba, lo que ya sabía. Abajo, lo que salió de ahí: mi sistema de personajes, POETICA y Helio. ${MADE.es}.`),
+      text: t('In my system a character is not modelled, it is described: a text file says how it differs from a shared head. It is the same idea as a theme in a design system, and I brought it from <a href="case-syx.html">SYX</a>. The idea was mine. With AI I could try it in a field I did not master.', 'En mi sistema, un personaje no se modela, se describe: un archivo de texto dice en qué se diferencia de una cabeza común. Es la misma idea que un tema en un sistema de diseño, y la traje de <a href="case-syx.html">SYX</a>. La idea era mía. Con la IA pude probarla en un terreno que no dominaba.'),
       tryIt: t('Before you learn a new tool, write down three things you know how to do without it.', 'Antes de aprender una herramienta, apunta tres cosas que sabes hacer sin ella.'),
     },
     {
@@ -167,7 +169,7 @@ export default {
       },
       caption: t('The review of my animations. The twelve principles are the classic ones of animation; the machine measures them on the movement curves.', 'La revisión de mis animaciones. Los doce principios son los clásicos de la animación; la máquina los mide en las curvas de movimiento.'),
       text: t('My guide says it: a clean result means there are no known mistakes, not that the acting is good. That is decided by looking. It is the part of my work I recognise as mine, and my best answer to uncertainty.', 'Mi guía lo dice así: un resultado limpio significa que no hay errores conocidos, no que la actuación sea buena. Eso se decide mirando. Es la parte del trabajo que reconozco como mía, y hoy es mi mejor respuesta a la incertidumbre.'),
-      tryIt: t('Separate your reviews in two: what a machine can check and what someone has to look at.', 'Separa tus revisiones en dos: lo que puede comprobar una máquina y lo que tiene que mirar alguien.'),
+      tryIt: t('Separate your reviews in two: <a href="writing/rules.html">what a machine can check</a> and what someone has to look at.', 'Separa tus revisiones en dos: <a href="writing/rules.html">lo que puede comprobar una máquina</a> y lo que tiene que mirar alguien.'),
     },
   ],
   closing: t('I have got further than ever and I still do not know what comes next. I am still human.', 'He llegado más lejos que nunca y sigo sin saber qué viene después. No dejo de ser humano.'),

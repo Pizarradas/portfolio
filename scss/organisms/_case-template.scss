@@ -179,6 +179,11 @@
     max-width: none;
   }
 
+  // Detrás de la cita, el mismo aire que la cita tiene encima.
+  .org-case__act blockquote + .mol-case-exits {
+    margin-block-start: var(--semantic-space-block);
+  }
+
   // La cita de cierre.
   //
   // Es lo último que se lee de un caso, así que tiene voz propia, pero por

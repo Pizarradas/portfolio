@@ -60,6 +60,12 @@ Las tarjetas de esta sección se rehacen con `node scripts/build-og.mjs writing`
 publicar.** Si no queda otra, pon la antigua en `was: 'writing-….html'`: el generador deja
 ahí una redirección, en los dos idiomas. Los `writing*.html` de la raíz son eso y no se borran.
 
+**Los enlaces.** `related` es una lista de casos: el primero sale al final de la nota y
+todos la enlazan de vuelta, si llevan los marcadores `writing:related`. «Sigue leyendo» sale
+solo. Dentro del texto, enlaza la frase que habla de un caso o de otra nota
+(`href="case-syx.html#correction-title"`, `href="writing/rules.html"`) en los dos idiomas; el
+generador comprueba que la página y el ancla existen. Sin relación real, no se enlaza.
+
 ## Los gráficos
 
 El juego es cerrado. Si una idea pide otro, se añade a `FIGURES` en

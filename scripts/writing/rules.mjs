@@ -1,12 +1,17 @@
 import { t } from './t.mjs';
 
+const link = (href, name) => `<a class="atom-text-link" href="${href}">${name}</a>`;
+const WORLDCUP = { en: link('case-worldcup.html', 'World Cup 2026'), es: link('case-worldcup.html', 'Mundial 2026') };
+const ATLAS = link('case-atlas.html', 'ATLAS');
+const POETICA = link('case-poetica.html', 'POETICA');
+
 export default {
   slug: 'rules',
   was: 'writing-rules.html',
   status: 'published',
   date: '2026-12-26',
   topic: t('Design systems and AI', 'Sistemas de diseño e IA'),
-  related: { file: 'case-syx.html', name: 'SYX' },
+  related: [{ file: 'case-syx.html', name: 'SYX' }, { file: 'case-atlas.html', name: 'ATLAS × SYX' }, { file: 'case-42ds.html', name: '42DS' }],
   title: t('A rule that cannot fail is only advice', 'Una regla que no puede fallar es solo un consejo'),
   // Lo que sale en Google y en la pestaña: lo que alguien buscaría.
   search: t('Building a design system with AI: 5 lessons', 'Sistema de diseño con IA: 5 lecciones'),
@@ -44,7 +49,7 @@ export default {
         alt: t('99 empty labels, one for each class name that did not exist', '99 etiquetas vacías, una por cada nombre de clase que no existía'),
       },
       caption: t('One label per name. The second time they are empty, because there was no CSS behind them. Counted on 3 October 2026.', 'Una etiqueta por nombre. La segunda vez salen vacías, porque no había CSS detrás. Contadas el 3 de octubre de 2026.'),
-      text: t('My documentation cited 99 classes that did not exist in the CSS. An automatic check found them, not a careful reader.', 'Mi documentación citaba 99 clases que no existían en el CSS. Las encontró una comprobación automática, no una lectura atenta.'),
+      text: t('My documentation cited <a href="case-syx.html#correction-title">99 classes that did not exist</a> in the CSS. An automatic check found them, not a careful reader.', 'Mi documentación citaba <a href="case-syx.html#correction-title">99 clases que no existían</a> en el CSS. Las encontró una comprobación automática, no una lectura atenta.'),
       tryIt: t('Pick three names from your guide and look for them in the code.', 'Elige tres nombres de tu guía y búscalos en el código.'),
     },
     {
@@ -102,8 +107,8 @@ export default {
           [null, t('on record', 'registrada'), t('Atelier and Obsidiana', 'Atelier y Obsidiana'), t('La Divisa and Bodega', 'La Divisa y Bodega'), t('Conversational newspaper', 'Diario conversacional'), t('Modes test', 'Prueba de modos')],
         ],
       },
-      caption: t('One card per project, by the version of SYX it used. In blue, the three with a case on this site. Dashed, the four with no version on record. Counted on 26 December 2026.', 'Una ficha por proyecto, según la versión de SYX que usó. En azul, los tres con un caso en esta web. En discontinuo, los cuatro sin versión registrada. Contados el 26 de diciembre de 2026.'),
-      text: t('There are newspapers, a shop and a 3D journey to the Sun. They are my own projects, and not all of them are finished pieces.', 'Hay periódicos, una tienda y un viaje en 3D al Sol. Son proyectos propios, y no todos son piezas terminadas.'),
+      caption: t(`One card per project, by the version of SYX it used. In blue, the three with a case on this site: ${WORLDCUP.en}, ${ATLAS} and ${POETICA}. Dashed, the four with no version on record. Counted on 26 December 2026.`, `Una ficha por proyecto, según la versión de SYX que usó. En azul, los tres con un caso en esta web: ${WORLDCUP.es}, ${ATLAS} y ${POETICA}. En discontinuo, los cuatro sin versión registrada. Contados el 26 de diciembre de 2026.`),
+      text: t('There are newspapers, a shop and a <a href="writing/uncertainty.html">3D journey to the Sun</a>. They are my own projects, and not all of them are finished pieces.', 'Hay periódicos, una tienda y un <a href="writing/uncertainty.html">viaje en 3D al Sol</a>. Son proyectos propios, y no todos son piezas terminadas.'),
       tryIt: t('Before you add another piece to your system, use it for something you did not design it for.', 'Antes de añadir otra pieza a tu sistema, úsalo en algo para lo que no lo pensaste.'),
     },
     {
