@@ -1,0 +1,261 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// LAIYA — la hoja: su versión para el teléfono (js/laiya-sheet.js).
+//
+// La barra, el subtítulo, los mandos y las sugerencias en una sola superficie
+// pegada al pie. La clase la pone el script al abrir y la quita al cerrar:
+// cerrada, la píldora es la misma en todas partes.
+//
+// Va después de `organisms/laiya`: a igual especificidad manda el orden.
+
+@layer syx.organisms {
+  .org-laiya-dock.org-laiya-sheet {
+    @include fixed($right: 0, $bottom: 0, $left: 0);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-items: stretch;
+    gap: var(--semantic-space-component-xs);
+    inline-size: auto;
+    max-inline-size: none;
+    // Nunca más de 1/φ de la pantalla; señalando algo, la mitad.
+    max-block-size: var(--component-laiya-caption-height);
+    padding: var(--semantic-space-component-2xs) var(--semantic-space-page-inline) var(--semantic-space-component-sm);
+    border-block-start: var(--semantic-border-width) solid var(--semantic-color-text);
+    border-radius: var(--semantic-radius-surface) var(--semantic-radius-surface) 0 0;
+    background: var(--semantic-color-surface);
+    transform: none;
+    animation: laiya-in var(--component-laiya-dur-moderate) var(--component-laiya-ease-enter) both;
+
+    @include reduced-motion {
+      animation: none;
+    }
+  }
+
+  .org-laiya-sheet[data-alone="false"] {
+    max-block-size: var(--component-laiya-sheet-height-pointing);
+  }
+
+  .org-laiya-sheet > * {
+    flex: none;
+  }
+
+  /* ------------------------------------------------------------- cabecera */
+
+  .org-laiya-sheet__head {
+    display: flex;
+    align-items: center;
+    gap: var(--semantic-space-component-2xs);
+    // El orbe y la equis se alinean con el texto por su dibujo, no por su
+    // objetivo táctil, que es mayor.
+    margin-inline: calc(var(--semantic-space-component-xs) * -1);
+  }
+
+  .org-laiya-sheet__grip {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--semantic-space-component-xs);
+    min-inline-size: 0;
+    min-block-size: var(--semantic-size-target-comfortable);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--semantic-color-text);
+    font-family: var(--semantic-font-family-ui);
+    font-size: var(--semantic-font-size-ui);
+    font-weight: var(--semantic-font-weight-strong);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .org-laiya-sheet__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .org-laiya-sheet__count {
+    flex: none;
+    color: var(--semantic-color-text-muted);
+    font-size: var(--semantic-font-size-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .org-laiya-sheet__grip svg {
+    flex: none;
+    inline-size: 1.174em;
+    block-size: 1.174em;
+    margin-inline-start: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    @include transition(rotate var(--component-laiya-dur-moderate) var(--component-laiya-ease-standard));
+  }
+
+  .org-laiya-sheet__grip[aria-expanded="false"] svg {
+    rotate: 180deg;
+  }
+
+  /* ----------------------------------------------------------------- texto */
+
+  .org-laiya-sheet > .org-laiya-sheet__body {
+    display: grid;
+    flex: 0 1 auto;
+    align-content: start;
+    gap: var(--semantic-space-component-sm);
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  // Una hoja no lleva tarjetas dentro: la ficha pierde su marco y las
+  // secciones del caso, que ya están en las sugerencias.
+  .org-laiya-sheet__body :is(.mol-laiya-case, .mol-laiya-excerpt, .mol-laiya-facts) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .org-laiya-sheet__body .mol-laiya-case > .mol-laiya-chips {
+    display: none;
+  }
+
+  .org-laiya-sheet__body .mol-laiya-excerpt__go {
+    min-block-size: var(--semantic-size-target-comfortable);
+  }
+
+  /* ---------------------------------------------------------------- mandos */
+
+  // Lo que se puede hacer ahora, en una fila: los pasos fijos a la izquierda
+  // y las preguntas, que se arrastran.
+  .org-laiya-sheet__actions {
+    display: flex;
+    gap: var(--semantic-space-component-2xs);
+    min-inline-size: 0;
+  }
+
+  .org-laiya-sheet__steps {
+    display: flex;
+    flex: none;
+    gap: var(--semantic-space-component-2xs);
+  }
+
+  .org-laiya-sheet :is(.org-laiya-sheet__steps, .org-laiya-sheet__body)[hidden] {
+    display: none;
+  }
+
+  .org-laiya-sheet .mol-laiya-suggest {
+    flex: 1;
+    flex-wrap: nowrap;
+    justify-content: start;
+    min-inline-size: 0;
+    margin-inline-end: calc(var(--semantic-space-page-inline) * -1);
+    padding-inline-end: var(--semantic-space-page-inline);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+
+  .org-laiya-sheet .mol-laiya-suggest > * {
+    flex: none;
+  }
+
+  // Sin nada que señalar hay sitio: se ven todas, sin arrastrar.
+  .org-laiya-sheet[data-alone="true"] .mol-laiya-suggest {
+    flex-wrap: wrap;
+    margin-inline-end: 0;
+    padding-inline-end: 0;
+  }
+
+  .org-laiya-sheet__actions .atom-laiya-chip {
+    min-block-size: var(--semantic-size-target-comfortable);
+  }
+
+  // En tinta y no en azul: el acento es de Enviar.
+  .org-laiya-sheet__actions .org-laiya-sheet__next {
+    border-color: var(--semantic-color-text);
+    background: var(--semantic-color-text);
+    color: var(--semantic-color-surface);
+  }
+
+  /* ----------------------------------------------------------------- campo */
+
+  .org-laiya-sheet .org-laiya-dock__bar {
+    border-color: var(--semantic-color-border-strong);
+  }
+
+  // Un solo botón a la derecha: el micrófono mientras el campo está vacío y
+  // Enviar en cuanto hay algo escrito.
+  .org-laiya-sheet .mol-laiya-composer:has(:placeholder-shown):has([data-laiya="mic"]:not([hidden])) .atom-laiya-tool--send,
+  .org-laiya-sheet .mol-laiya-composer:not(:has(:placeholder-shown)) [data-laiya="mic"]:not([aria-pressed="true"]) {
+    display: none;
+  }
+
+  /* -------------------------------------------------- plegada y escribiendo */
+
+  .org-laiya-sheet[data-fold="true"] {
+    padding-block-end: var(--semantic-space-component-2xs);
+  }
+
+  .org-laiya-sheet[data-fold="true"] > :is(.org-laiya-sheet__body, .org-laiya-sheet__actions, .org-laiya-dock__bar) {
+    display: none;
+  }
+
+  // Con el teclado fuera queda media pantalla: el texto espera.
+  @media (hover: none) {
+    .org-laiya-sheet:has(.mol-laiya-composer__input:focus) > .org-laiya-sheet__body {
+      display: none;
+    }
+  }
+
+  // Tumbado sobra ancho y falta alto: el texto a la izquierda y los mandos a
+  // la derecha.
+  @media (width >= #{$bp-sm}) and (height < 30rem) {
+    .org-laiya-sheet[data-fold="false"] {
+      display: grid;
+      grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--semantic-space-component-lg);
+      row-gap: var(--semantic-space-component-2xs);
+    }
+
+    .org-laiya-sheet > .org-laiya-sheet__head {
+      grid-column: 1 / -1;
+    }
+
+    .org-laiya-sheet > .org-laiya-sheet__body {
+      grid-row: 2 / -1;
+      grid-column: 1;
+      max-block-size: 100%;
+    }
+
+    .org-laiya-sheet > :is(.org-laiya-sheet__actions, .org-laiya-dock__bar) {
+      grid-column: 2;
+      align-self: start;
+    }
+
+    .org-laiya-sheet[data-alone] .mol-laiya-suggest {
+      flex-wrap: nowrap;
+    }
+  }
+}
+
+@layer syx.utilities {
+  // El final de la página, por encima de la hoja.
+  .syx-laiya-sheeted body {
+    padding-block-end: var(--laiya-sheet, 0px);
+  }
+
+  // Lo que LAIYA está contando: un filete que vive en la página y se desplaza
+  // con ella.
+  .syx-laiya-here {
+    outline: var(--semantic-border-width-strong) solid var(--component-laiya-orb-core);
+    outline-offset: var(--semantic-space-component-xs);
+    border-radius: var(--semantic-radius-surface);
+  }
+}

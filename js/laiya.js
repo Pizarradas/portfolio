@@ -29,6 +29,9 @@
   // Se maneja con el dedo: el teclado tapa media pantalla, y solo sale si se
   // toca el campo.
   const TOUCH = matchMedia('(hover: none) and (pointer: coarse)');
+  // Un teléfono, de pie o tumbado: LAIYA es una hoja al pie de la pantalla
+  // (js/laiya-sheet.js) y no el escenario de js/laiya-stage.js.
+  const PHONE = matchMedia('(width < 48rem), (width < 62.625rem) and (height < 30rem)');
   const KEY = 'laiya:' + LANG;
 
   const store = {
@@ -153,6 +156,12 @@
       document.head.appendChild(s);
     });
 
+  // Los efectos sobre la página, con GSAP, que ya está en la home y en algunos
+  // casos. El teléfono solo los pide si alguien le dice «rompe la página».
+  const loadFx = () => Promise.all([loadScript('js/laiya-fx.js', () => window.LaiyaFx), loadScript('js/vendor/gsap.min.js', () => window.gsap)]);
+  const loadStage = () =>
+    PHONE.matches ? loadScript('js/laiya-sheet.js', () => window.LaiyaSheet) : Promise.all([loadScript('js/laiya-stage.js', () => window.LaiyaStage), loadFx()]);
+
   function load() {
     if (!loading) {
       const ctrl = new AbortController();
@@ -180,10 +189,7 @@
           .catch(() => null),
         loadScript('js/laiya-engine.js', () => window.LaiyaEngine),
         loadScript('js/laiya-guide.js', () => window.LaiyaGuide),
-        loadScript('js/laiya-stage.js', () => window.LaiyaStage),
-        loadScript('js/laiya-fx.js', () => window.LaiyaFx),
-        // GSAP ya está en la home y en algunos casos; si no, se pide aquí.
-        loadScript('js/vendor/gsap.min.js', () => window.gsap),
+        loadStage(),
         ]),
       ])
         .then(([k, tour]) => {
@@ -238,13 +244,45 @@
     el.close.title = U.close;
     syncVoice();
 
-    dock.dataset.stage = 'on';
-    stage = window.LaiyaStage.create({
+    useStage();
+  }
+
+  // El escenario y la hoja se crean una vez cada uno, cuando hacen falta. Al
+  // cambiar de uno a otro el cuerpo que vuela se retira: en el teléfono el
+  // orbe es el de la ranura.
+  let desk = null;
+  let sheet = null;
+  function useStage() {
+    const phone = PHONE.matches;
+    if (phone) sheet = sheet || window.LaiyaSheet.create(stageOptions());
+    else desk = desk || window.LaiyaStage.create(stageOptions());
+    if (desk) desk.body.hidden = phone;
+    if (phone) delete dock.dataset.stage;
+    else dock.dataset.stage = 'on';
+    stage = phone ? sheet : desk;
+  }
+  // La ventana ha pasado de una medida a la otra: LAIYA se recoge y, la
+  // próxima vez que se abra, lo hace en la forma que toca.
+  PHONE.addEventListener?.('change', () => {
+    if (!stage) return;
+    closeDock({ focus: false });
+    stage.reset();
+    loadStage()
+      .then(() => {
+        useStage();
+        stage.settle();
+      })
+      .catch(() => {});
+  });
+
+  function stageOptions() {
+    return {
       gsap: window.gsap,
       reduced: REDUCED,
       file: FILE,
-      ui: U,
+      ui: K.ui,
       dock,
+      loadFx,
       renderBlocks: blocks => blocks.map(renderBlock).join(''),
       onGoto: goTo,
       onState: setState,
@@ -256,7 +294,7 @@
         closeDock({ focus: false });
         openDock({ greet: false }).then(() => note(K.voice.stuck));
       },
-    });
+    };
   }
 
   // La escena se ha cortado —un scroll, un toque fuera, el botón de salir— y
@@ -349,30 +387,30 @@
   };
 
   function loadOrb() {
-    if (orb || dock.dataset.orb) return;
+    if (PHONE.matches || orb || dock.dataset.orb) return;
     if (!hasWebGL()) {
       dock.dataset.orb = 'css';
-      if (stage) stage.body.dataset.orb = 'css';
+      desk.body.dataset.orb = 'css';
       return;
     }
     dock.dataset.orb = 'loading';
     import(asset('js/laiya-avatar.js'))
       .then(m => {
-        orb = m.createOrb(stage.canvas, {
+        orb = m.createOrb(desk.canvas, {
           tokensFrom: dock,
           reducedMotion: REDUCED.matches,
           base: ROOT.href,
           // Sin contexto, el orbe de CSS; al volver, otra vez el de WebGL.
-          onContext: s => stage && (stage.body.dataset.orb = s === 'lost' ? 'css' : 'webgl'),
+          onContext: s => (desk.body.dataset.orb = s === 'lost' ? 'css' : 'webgl'),
         });
         if (!orb) throw new Error('webgl');
-        stage.attachOrb(orb);
-        stage.body.dataset.orb = 'webgl';
+        desk.attachOrb(orb);
+        desk.body.dataset.orb = 'webgl';
         orb.setState(state);
       })
       .catch(() => {
         // Sin WebGL o sin módulos: se queda el orbe de CSS, que ya estaba.
-        if (stage) stage.body.dataset.orb = 'css';
+        desk.body.dataset.orb = 'css';
       });
   }
 
@@ -427,6 +465,7 @@
     el.mic.hidden = !(window.SpeechRecognition || window.webkitSpeechRecognition);
     el.suggest.hidden = false;
     document.documentElement.classList.add('syx-laiya-open');
+    if (stage.mount) stage.mount();
     loadOrb();
     restore();
     requestAnimationFrame(() => {
@@ -605,8 +644,10 @@
   document.addEventListener('keydown', e => {
     if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
     e.preventDefault();
-    if (open) el.input.focus({ preventScroll: true });
-    else openDock();
+    if (open) {
+      if (stage.unfold) stage.unfold();
+      el.input.focus({ preventScroll: true });
+    } else openDock();
   });
 
   document.addEventListener('keydown', e => {
@@ -638,7 +679,7 @@
       // Con la barra cerrada el orbe descansa en su ranura y no sigue al
       // puntero: cada mirada despertaba el bucle de WebGL mientras se lee la
       // página, sin que nadie hubiera abierto LAIYA.
-      if (!orb || !stage || !open) return;
+      if (!orb || !stage || !open || PHONE.matches) return;
       const r = stage.body.getBoundingClientRect();
       orb.look((e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2), -(e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2));
       if (open && orb.react && performance.now() - lastNear > 1500 && nearOrb(e, 0.45)) {
@@ -654,7 +695,7 @@
     state = next;
     dock.dataset.state = next;
     if (stage) stage.body.dataset.state = next;
-    if (orb) orb.setState(next);
+    if (orb && !PHONE.matches) orb.setState(next);
   }
 
   /* -------------------------------------------------------- conversación */
@@ -667,7 +708,10 @@
     const e = guide.entry(step.anchor);
     if (!e) return;
     const list = guide.next(e, null).map(guide.label);
-    if (i < total - 1) list.push(guide.label('next'));
+    // En el teléfono «Siguiente» ya está al lado; al acabar, la vuelta.
+    if (i < total - 1) {
+      if (!PHONE.matches) list.push(guide.label('next'));
+    } else if (PHONE.matches && total > 1) list.push({ act: 'origin', label: K.ui.origin });
     if (list.length) renderSuggestions(list);
   }
 
@@ -799,7 +843,7 @@
     history.push({ role: 'ai', text: [g.text, ...(g.quote || [])].join(' ') });
     history = history.slice(-12);
     const chips = (g.ask || []).map(guide.label);
-    if (here.index < here.total - 1) chips.push(guide.label('next'));
+    if (here.index < here.total - 1 && !PHONE.matches) chips.push(guide.label('next'));
     renderSuggestions(chips);
     // La cita vive fuera de lo que se ve (otra sección, o más abajo): allí.
     const where = g.quote && nodeForQuote(g.anchor || here.anchor, g.quote[0]);
@@ -1032,7 +1076,9 @@
     if (a.kind === 'intent' && TOUR_OF[a.intent]) {
       const first = { text: a.text, shape: base };
       if (a.intent === 'person') first.blocks = (a.blocks || []).filter(b => b.type === 'quote');
-      steps.push(...tourSteps(TOUR_OF[a.intent], first));
+      // En el teléfono, a los enlaces directamente: se tocan en la página.
+      if (PHONE.matches && TOUR_OF[a.intent] === 'contact') add(fromAnchor('contact.links', { text: a.text }));
+      if (!steps.length) steps.push(...tourSteps(TOUR_OF[a.intent], first));
     } else if (a.kind === 'intent') {
       if (a.intent === 'writing' && FILE === 'index.html') add({ node: frame(a.focus.id), text: a.text, blocks: a.blocks, shape: 'page', fx: ['marks'] });
       else if (a.intent === 'cv') add(fromAnchor('contact.links', { text: a.text }));
@@ -1321,7 +1367,8 @@
   if (resume) {
     // La pantalla llega tapada —el portal sigue cerrado— hasta que el orbe
     // está listo para abrirlo; sin esto se ve un instante la página desnuda.
-    document.documentElement.classList.add('syx-laiya-arriving');
+    // En el teléfono no hay portal: la página se ve desde el primer momento.
+    if (!PHONE.matches) document.documentElement.classList.add('syx-laiya-arriving');
     store.drop('sessionStorage', KEY + ':resume');
     // Con mala cobertura LAIYA puede tardar, o no llegar: la página que se
     // pidió ya está debajo, y a los 4 s se enseña sin esperarla.
@@ -1330,6 +1377,7 @@
       late = true;
       document.documentElement.classList.remove('syx-laiya-arriving');
     }, 4000);
+    if (PHONE.matches) addEventListener('touchmove', () => (late = true), { once: true, passive: true });
     load()
       .then(async () => {
         clearTimeout(uncover);

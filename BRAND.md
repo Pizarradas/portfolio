@@ -231,6 +231,10 @@ edición revista (papel kinari, numerales de cartel, etiquetas en vertical).
 - **Hecho — LAIYA en la portada:** la barra ya no se sienta sobre los datos.
   Sube si arriba hay sitio libre; si no (móvil), se esconde bajo el borde
   hasta que los datos han pasado.
+- **Hecho — LAIYA en el teléfono (28/12/2026):** tiene su propia versión, una
+  hoja al pie (`js/laiya-sheet.js`). La página no se encoge ni se desenfoca, y
+  el recorrido avanza cuando lo pide quien lee. Escritorio y tableta siguen con
+  el escenario (`js/laiya-stage.js`).
 - **Pendiente:** las etiquetas en vertical de los encabezados de sección de
   los casos (`scss/utilities/_revista.scss`).
 
