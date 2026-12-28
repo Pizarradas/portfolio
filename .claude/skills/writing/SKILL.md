@@ -1,6 +1,6 @@
 ---
 name: writing
-description: Artículos de «Writing» (en español, «Notas») — escribir, ilustrar y publicar uno. Cubre el fichero de cada artículo en scripts/writing/, el formato de cinco píldoras, los gráficos y tableros tipo Figma, los estados borrador y publicado, y la barrera de publicación. Esta skill es la fuente del dominio. Úsala cuando la petición sea «escribe un artículo», «dibuja esta idea», «pasa este tablero de Figma», «publica la nota» o al tocar la carpeta writing/.
+description: Artículos de «Writing» (en español, «Notas») — conversar el tema, escribir, ilustrar y publicar uno. Cubre la conversación de la que sale (tesis, objeciones, síntesis), el fichero de cada artículo en scripts/writing/, el formato de cinco píldoras, los gráficos y tableros tipo Figma, los estados borrador y publicado, y la barrera de publicación. Esta skill es la fuente del dominio. Úsala cuando la petición sea «quiero hablar de un tema», «rebáteme esto», «escribe un artículo», «dibuja esta idea», «pasa este tablero de Figma», «publica la nota» o al tocar la carpeta writing/.
 ---
 
 # Writing
@@ -29,9 +29,42 @@ prueba.** Cinco píldoras, y cada una lleva:
 
 Entre 300 y 400 palabras sin contar los pies. Lo que hizo la IA se dice en `credit`.
 
+Desde el 28/12/2026, una nota nueva sale de una conversación (abajo). Las anteriores,
+con forma de lección, se quedan como están.
+
+## La conversación
+
+José Luis plantea un tema, la IA le lleva la contraria y de ahí sale una síntesis. Se
+hace **antes de escribir nada**. El ejemplo es `scripts/writing/room.mjs`.
+
+1. **Del tema a la tesis.** Un tema no se puede rebatir. Si no trae postura, ofrécele dos
+   o tres y di por dónde atacarías cada una. Devuélvele la suya en una frase.
+2. **Objeciones de una en una,** dos o tres rondas. La más fuerte contra lo que ha dicho,
+   con sus propios datos si los hay, y una pregunta al final. En cada ronda, reescribe la
+   tesis como ha quedado y di qué sigue sin contestar.
+3. **La síntesis la propones tú y la corrige él.** Tiene que decir algo que la tesis no
+   decía; si es un punto medio, no hay nota.
+4. **Un ejemplo vivido** que la pruebe. Si no lo da, `[FALTA: …]`.
+
+| Píldora | Cuenta | Tablero |
+|---|---|---|
+| Tesis | lo que pensaba al empezar | la idea, con sus piezas |
+| Antítesis | la mejor objeción | el mismo, con lo que falla en discontinuo |
+| Respuesta | qué concede, qué defiende y con qué prueba | datos o un caso real |
+| Síntesis | lo que piensa ahora, con el ejemplo | el primero, transformado, con su `key` |
+| Abierto | lo que sigue sin resolver | una pregunta o una bifurcación |
+
+- **No se publica la transcripción.** La conversación es el material.
+- **Suena a él hablando, desde el primer borrador:** escenas y palabras corrientes
+  («tiene la casa ordenada»), no sentencias ni definiciones.
+- **Lo que no haya dicho se le consulta.** Si al redactar añades un motivo, una duda o una
+  costumbre suya, enséñale la lista antes de publicar.
+- **Algo personal necesita su permiso,** y antes del commit: el texto del borrador va en Git.
+- **`credit` dice el reparto real:** quién puso la tesis, las objeciones y la síntesis.
+
 ## Procedimiento
 
-1. **La idea en una frase.** Es el título o el `closing`. Si no sale, no hay artículo.
+1. **La conversación,** si la nota es nueva. Después, **la idea en una frase.** Es el título o el `closing`. Si no sale, no hay artículo.
 2. **Los datos, de su fuente.** El historial de un repositorio manda sobre lo que
    dice un caso: en el primer artículo eran ocho reglas y no cuatro.
 3. **Copia un fichero** de `scripts/writing/`, con `status: 'draft'` y `date: null`,
@@ -183,5 +216,6 @@ lo calcula `scripts/writing/board.mjs`, para el ancho y para el móvil.
 
 - [ ] `npm run check` en verde
 - [ ] Visto en el navegador, a 360 px y en escritorio, en los dos idiomas
+- [ ] La síntesis dice algo que la tesis no decía, y él ha confirmado lo que añadiste
 - [ ] Cada cifra tiene fecha y fuente (`BRAND.md` §7)
 - [ ] Sigue la skill `verify`

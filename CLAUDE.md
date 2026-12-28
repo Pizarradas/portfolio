@@ -58,7 +58,7 @@ vive el código, content propaga al español, verify demuestra que sigue en pie.
 | «a este caso le falta estructura» | `story` → `brand` → `case` → `content` → `verify` |
 | «migra / reorganiza estilos» | `scss` → `verify` (comparación declaración a declaración) |
 | «aplica la escala nueva» | `proportions` → `scss` → `verify` (**por bandas, con renders**) |
-| «escribe un artículo» | `writing` → `brand` → `verify` |
+| «escribe un artículo», «quiero hablar de un tema» | `writing` (primero la conversación) → `brand` → `verify` |
 | «¿esto está bien?» | solo `verify`, y contar lo que se ha comprobado |
 | «¿esto convence a quien contrata?» | `recruiter` → `brand` → `content` → `verify` |
 
