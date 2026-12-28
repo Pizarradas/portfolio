@@ -17,7 +17,7 @@ export default {
   search: t('Building a design system with AI: 5 lessons', 'Sistema de diseño con IA: 5 lecciones'),
   description: t('What I learned in 2026 building a design system with AI: five lessons, the evidence for each one and something to try with your team.', 'Lo que aprendí en 2026 construyendo un sistema de diseño con IA: cinco lecciones, la prueba de cada una y algo para probar con tu equipo.'),
   lede: t('If you work on a design system, you have a guide. When AI comes in, it matters what happens if that guide is wrong. This is what I learned in 2026 building SYX, a system of my own.', 'Si trabajas en un sistema de diseño, tienes una guía. Cuando entra la IA, importa saber qué pasa si esa guía se equivoca. Esto es lo que aprendí en 2026 construyendo SYX, mi sistema propio.'),
-  summary: t('Five lessons from building a design system with AI, and one small test for each.', 'Cinco lecciones de construir un sistema de diseño con IA, y una prueba pequeña para cada una.'),
+  summary: t('Five lessons from building a design system with AI, and one small test for each.', 'Cinco lecciones que me dejó construir un sistema de diseño con IA, y una prueba pequeña para cada una.'),
   // La idea del artículo en un tablero: su portada en el índice.
   cover: {
     nodes: [
@@ -83,7 +83,7 @@ export default {
         ],
       },
       caption: t('The rules of SYX from March to December 2026. The dashed bar ends on 30 September: that day R08 got its check.', 'Las reglas de SYX de marzo a diciembre de 2026. La barra discontinua acaba el 30 de septiembre: ese día la R08 tuvo su comprobación.'),
-      text: t('R08 was in the document and no code looked at it. Two more were listed as errors and only gave a warning. Today there are eleven, and a machine checks them all.', 'La R08 estaba en el documento y ningún código la miraba. Otras dos constaban como error y solo daban un aviso. Hoy son once, y una máquina las comprueba todas.'),
+      text: t('R08 was in the document and no code looked at it. Two more were listed as errors and only gave a warning. Today there are eleven, and a machine checks them all.', 'La R08 estaba en el documento, pero nada la comprobaba. Otras dos figuraban como error y solo daban un aviso. Hoy son once, y una máquina las comprueba todas.'),
       tryIt: t('Choose the correction you repeat most in your reviews and make a script detect it.', 'Elige la corrección que más repites en tus revisiones y haz que la detecte un script.'),
     },
     {
@@ -139,8 +139,8 @@ export default {
         ],
       },
       caption: t('One mark per task, two for each working mode of SYX. Run on 1 October 2026.', 'Una marca por tarea, dos por cada modo de trabajo de SYX. Prueba del 1 de octubre de 2026.'),
-      text: t('The bar was strict: one invented token failed the task. Even so, I would not have known without measuring.', 'El listón era estricto: un token inventado suspendía la tarea. Aun así, sin medirlo no lo habría sabido.'),
-      tryIt: t('Write five tasks with a clear pass mark before you trust an agent.', 'Escribe cinco tareas con un criterio claro de aprobado antes de confiar en un agente.'),
+      text: t('The bar was strict: one invented token failed the task. Even so, I would not have known without measuring.', 'La corrección era estricta: un token inventado suspendía la tarea. Aun así, si no lo mido, no me entero.'),
+      tryIt: t('Write five tasks with a clear pass mark before you trust an agent.', 'Antes de confiar en un agente, escribe cinco tareas y decide qué sería aprobar.'),
     },
     {
       id: 'decide',

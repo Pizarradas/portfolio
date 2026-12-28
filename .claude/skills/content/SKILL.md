@@ -50,6 +50,21 @@ salen del mismo sitio y no divergen.
 - Anglicismos de industria intactos: design system, front-end, tokens, motion,
   benchmark, paywall.
 - Cargos en inglés: son los títulos reales del CV.
+- **Que no se note el inglés de debajo.** Se traduce la idea, no la frase: si al leerla
+  en voz alta nadie la diría así, se rehace. Calcos que ya hubo que quitar:
+
+  | Calco | Mejor |
+  |---|---|
+  | evidencia (*evidence*) | datos, pruebas, o lo que sea en concreto |
+  | el listón (*the bar*) | el criterio, el objetivo |
+  | medir contra (*against*) | medir con, frente a |
+  | «No era X. Era Y.» en serie | «No era X, sino Y», o decir Y |
+  | media (*media*) | imagen y vídeo; «de media» es un promedio |
+  | se sienten, habla de (*feel*, *speaks to*) | parecen, trata de |
+  | la restricción, el entregable | el límite, lo que se entrega |
+
+- **Al soltar la frase no se cambia lo que afirma.** Ni una cifra, ni un «cualquiera»
+  donde ponía «se puede».
 - **Cifras sin tocar**: `86 %`, `40.86 %`. Los datos no se localizan.
 
 ## El selector de idioma
