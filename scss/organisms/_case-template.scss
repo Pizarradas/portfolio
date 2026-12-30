@@ -227,12 +227,12 @@
   }
 
   // Salvo cuando lo que hay encima ya cierra con su propio borde. El universo
-  // de puntos lleva marco y la plancha de ilustraciones y el mapa de
-  // fundamentos son retículas de celdas que acaban en filete: con el del pie
+  // de puntos lleva marco y la plancha de ilustraciones
+  // es una retícula de celdas que acaba en filete: con el del pie
   // quedaban dos líneas paralelas a 16px con nada entre ellas. BRAND.md §4,
   // regla 3 de los separadores.
   .mol-case-figure
-    > :is(.mol-dot-universe, .mol-ill-sheet, .mol-foundation-map, .mol-code-block, .mol-board, .mol-blueprint)
+    > :is(.mol-dot-universe, .mol-ill-sheet, .mol-code-block, .mol-board, .mol-blueprint)
     + figcaption {
     border-top: 0;
   }

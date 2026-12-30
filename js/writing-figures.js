@@ -1,4 +1,4 @@
-/* Los gráficos de un artículo de «Writing», contados una vez.
+/* Los gráficos de un artículo de «Writing», y los tableros de un caso, contados una vez.
  *
  * Cada gráfico llega dibujado en su estado final: es lo que se ve sin JS, con
  * «reducir movimiento», con ahorro de datos o al imprimir. Aquí solo se vuelve a
@@ -18,7 +18,7 @@
 (() => {
   'use strict';
 
-  const figures = [...document.querySelectorAll('.org-article .mol-case-figure')];
+  const figures = [...document.querySelectorAll('.org-article .mol-case-figure, [class^="org-case"] .mol-case-figure:has(.mol-board)')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   if (!figures.length || calm.matches || navigator.connection?.saveData || !('IntersectionObserver' in window)) return;
 

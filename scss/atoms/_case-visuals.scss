@@ -40,7 +40,6 @@
     background: var(--semantic-color-primary);
     border-radius: .15rem;
   }
-
 }
 @layer syx.organisms {
   .atom-chart {
@@ -50,7 +49,6 @@
   .atom-chart--compact {
     height: 14rem;
   }
-
 }
 @layer syx.atoms {
   .atom-echart {
@@ -79,85 +77,4 @@
     width: var(--value);
     background: var(--semantic-color-primary);
   }
-
-  // Los nodos y las aristas del diagrama de arquitectura, dibujados en SVG por
-  // `scripts/build-architecture.mjs`.
-  //
-  // Aquí solo hay color, familia y peso. La geometría —posición, tamaño de caja,
-  // cuerpo de letra— la calcula el generador y viaja en atributos del SVG: dentro
-  // de un `viewBox` una longitud es una unidad del dibujo, no de la página, así
-  // que un token en `rem` se resolvería contra la raíz y rompería el escalado.
-  // Y el ancho de cada caja sale del cuerpo de su texto, de modo que pisarlo
-  // desde CSS sacaría el texto del rectángulo.
-  //
-  // Ningún hex: es el mismo criterio de `js/hero-field.js`, que lee el contexto
-  // en el que está y no lleva un solo color literal.
-  .atom-arch-node__box {
-    fill: var(--semantic-color-surface);
-    stroke: var(--semantic-color-border);
-    stroke-width: 1;
-  }
-
-  .atom-arch-node__index {
-    font-family: var(--semantic-font-family-label);
-    font-weight: var(--semantic-font-weight-emphasis);
-    letter-spacing: var(--semantic-letter-spacing-eyebrow);
-    text-transform: uppercase;
-    fill: var(--semantic-color-text-muted);
-  }
-
-  .atom-arch-node__label {
-    font-family: var(--semantic-font-family-display);
-    font-weight: var(--semantic-font-weight-emphasis);
-    letter-spacing: var(--semantic-letter-spacing-display);
-    fill: var(--semantic-color-text);
-  }
-
-  .atom-arch-node__detail {
-    font-family: var(--semantic-font-family-ui);
-    fill: var(--semantic-color-text-secondary);
-  }
-
-  // El núcleo. Es el único nodo del que cuelga todo lo demás, así que es el
-  // único que va en el color de marca.
-  .atom-arch-node--primary .atom-arch-node__box {
-    fill: var(--semantic-color-primary);
-    stroke: var(--semantic-color-primary);
-  }
-
-  .atom-arch-node--primary .atom-arch-node__label {
-    fill: var(--semantic-color-on-primary);
-  }
-
-  // El índice y el detalle bajan de intensidad sobre el azul, pero no tanto como
-  // para dejar de leerse. A .72 el contraste calculado contra el azul de marca
-  // era 4,17:1 y a este cuerpo —unos 13 y 15px renderizados— no califica como
-  // texto grande, así que fallaba el 4,5:1 de AA. A .78 son 4,65:1.
-  //
-  // Aquí la opacidad sí es calculable, a diferencia del caso que hizo retirarla
-  // de `.mol-case-facts dt`: lo que hay detrás no es «lo que toque», es siempre
-  // el relleno de este mismo nodo.
-  .atom-arch-node--primary .atom-arch-node__index,
-  .atom-arch-node--primary .atom-arch-node__detail {
-    fill: var(--semantic-color-on-primary);
-    fill-opacity: .78;
-  }
-
-  // Los destinos de producción son consumidores, no capas del sistema: se
-  // diferencian por superficie, no por color.
-  .atom-arch-node--target .atom-arch-node__box {
-    fill: var(--semantic-color-surface-alt);
-  }
-
-  .atom-arch-edge {
-    fill: none;
-    stroke: var(--semantic-color-border-strong);
-    stroke-width: 1.5;
-  }
 }
-
-// `.atom-orbit-node` y `.atom-orbit-core` vivían aquí: una órbita en
-// posiciones absolutas con las cinco coordenadas en porcentajes escritos a
-// mano. Los sustituye `.atom-arch-node`, el mismo nodo que usa el diagrama
-// de capas, colocado por el algoritmo `radial` de elk en
-// `scripts/build-architecture.mjs`.

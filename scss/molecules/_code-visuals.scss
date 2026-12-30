@@ -1,96 +1,6 @@
 @use "../abstracts/breakpoints" as *;
 @use "../abstracts/mixins" as *;
 
-@layer syx.atoms {
-  .mol-token-flow>div span i {
-    display: inline-block;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 50%;
-    background: var(--c);
-    border: var(--semantic-border-width) solid rgba(0,0,0,.08);
-    flex: 0 0 auto;
-  }
-
-}
-@layer syx.molecules {
-  .mol-token-flow {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr auto 1fr;
-    gap: 1rem;
-    align-items: center;
-    margin: auto 0;
-  }
-
-  .mol-token-flow>div {
-    display: grid;
-    gap: .55rem;
-  }
-
-  .mol-token-flow>div>small {
-    font: 700 .6rem/1 var(--semantic-font-family-ui);
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--semantic-color-text-muted);
-    margin-bottom: .35rem;
-  }
-
-  .mol-token-flow>div span {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    padding: .55rem .65rem;
-    border: var(--semantic-border-width) solid var(--semantic-color-border);
-    font-size: .65rem;
-  }
-
-  .mol-token-flow b {
-    font-weight: 600;
-  }
-
-  .mol-token-flow em {
-    margin-left: auto;
-    font-style: normal;
-    color: var(--semantic-color-text-muted);
-  }
-
-  .mol-token-flow>i {
-    font-style: normal;
-    color: var(--semantic-color-primary);
-  }
-
-}
-@layer syx.utilities {
-  @include until($bp-lg) {
-    .mol-token-flow {
-      grid-template-columns: 1fr;
-    }
-
-    .mol-token-flow>i {
-      transform: rotate(90deg);
-      justify-self: center;
-    }
-
-  }
-  @include until($bp-md) {
-    .mol-token-flow {
-      font-size: .6rem;
-    }
-
-  }
-}
-// Aquí vivía una copia literal del bloque `max-width:850` de arriba, sin la
-// media query y en la capa de organismos —que gana a la de moléculas—, así que
-// el flujo de tokens se dibujaba **apilado a cualquier ancho**. En una pantalla
-// de 3440px, «Primitive → Semantic → Component» —que es una tubería, y el
-// argumento entero de esa sección— se veía como tres listas una debajo de otra
-// con flechas girando 90°, y el panel se estiraba a mil y pico píxeles de alto
-// dejando el de al lado vacío.
-//
-// Es el mismo mecanismo que las parejas rotas de la entrada: una regla en una
-// capa posterior mata en silencio a la que se escribió para desktop. Borrar la
-// copia devuelve la tubería horizontal por encima de 850px; el apilado sigue
-// donde tiene que estar, en su media query.
 @layer syx.molecules {
   .mol-code-visual {
     background: #fff;
@@ -111,6 +21,7 @@
   }
 
   .mol-code-visual__head span {
+    white-space: nowrap;
     font: 700 .57rem/1 var(--semantic-font-family-ui);
     letter-spacing: .11em;
     color: var(--semantic-color-primary);
@@ -120,14 +31,12 @@
     font: 600 1rem/1.1 var(--semantic-font-family-display);
     letter-spacing: -.03em;
   }
-
 }
 @layer syx.utilities {
   @include reduced-motion {
     .mol-code-visual {
       animation: none;
     }
-
   }
 }
 @layer syx.utilities {
@@ -149,7 +58,6 @@
       display: grid;
       gap: .5rem;
     }
-
   }
 }
 @layer syx.molecules {
@@ -251,14 +159,12 @@
     font: 600 .8rem/1 var(--semantic-font-family-ui);
     justify-self: start;
   }
-
 }
 @layer syx.utilities {
   @include until($bp-lg) {
     .mol-form-system {
       grid-template-columns: 1fr;
     }
-
   }
 }
 // Otra copia del bloque `max-width:850` de arriba, sin media query: el
@@ -312,7 +218,6 @@
     height: 1px;
     background: var(--semantic-color-text);
   }
-
 }
 @layer syx.utilities {
   @include until($bp-lg) {
@@ -323,7 +228,6 @@
     .mol-nav-system__mobile {
       display: flex;
     }
-
   }
 }
 // La copia más cara de todas. Ocultaba los enlaces del nav y encendía la barra
@@ -381,7 +285,6 @@
     max-width: 35ch;
     color: var(--semantic-color-text-secondary);
   }
-
 }
 @layer syx.utilities {
   @include until($bp-md) {
@@ -394,13 +297,11 @@
       border-right: 0;
       border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
     }
-
   }
   @include reduced-motion {
     .mol-anatomy-card {
       animation: none;
     }
-
   }
 }
 @layer syx.utilities {
@@ -414,7 +315,6 @@
     .mol-anatomy-card__content {
       padding: 1.2rem;
     }
-
   }
 }
 @layer syx.molecules {
@@ -448,7 +348,6 @@
     right: 2%;
     top: 3%;
   }
-
 }
 @layer syx.utilities {
   // Los pines dejaban de ser pines a cualquier ancho: `position: static` los
@@ -463,45 +362,9 @@
       margin: .2rem;
       width: max-content;
     }
-
   }
 }
-@layer syx.atoms {
-  .mol-token-lab__switcher button {
-    appearance: none;
-    border: var(--semantic-border-width) solid var(--semantic-color-border);
-    background: #fff;
-    color: var(--semantic-color-text-secondary);
-    padding: .55rem .7rem;
-    font: 600 .63rem/1 var(--semantic-font-family-ui);
-    cursor: pointer;
-  }
 
-  // El botón activo lleva la marca que selecciona, no el azul del portfolio.
-  //
-  // El control estaba a dos centímetros de un panel rojo que decía
-  // `--color-primary: #f53036`, y se pintaba de azul: el selector quedaba fuera
-  // de la demostración que encabeza. El color lo pone el JS en `--brand-ink`
-  // desde el mismo mapa que alimenta el panel, así que no hay cuatro hex
-  // repetidos aquí.
-  //
-  // Va como regla superior y borde, no como relleno, y el rótulo se queda en
-  // tinta. Con relleno habría que poner el texto en blanco, y dos de las cuatro
-  // marcas son rojos que a 10px se quedan en 3.9:1 —por debajo del 4.5 de AA—.
-  // Además es la misma firma que llevan las cuatro cabeceras de marca de la
-  // sección siguiente: una regla de color arriba sobre fondo blanco.
-  .mol-token-lab__switcher button.is-active {
-    border-color: var(--brand-ink, var(--semantic-color-primary));
-    border-top-width: var(--semantic-border-width-heavy);
-    background: color-mix(
-      in srgb,
-      var(--brand-ink, var(--semantic-color-primary)) 8%,
-      #fff
-    );
-    color: var(--semantic-color-text);
-  }
-
-}
 @layer syx.molecules {
   .mol-token-lab {
     border: var(--semantic-border-width) solid var(--semantic-color-border);
@@ -513,7 +376,7 @@
     justify-content: space-between;
     gap: 2rem;
     align-items: end;
-    padding: 1.25rem;
+    padding: var(--semantic-space-component-lg);
     border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
@@ -528,21 +391,6 @@
     letter-spacing: var(--semantic-letter-spacing-display);
     margin: .45rem 0 0;
   }
-
-  .mol-token-lab__switcher {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem;
-  }
-
-  .mol-token-lab__stage {
-    --active-brand: var(--demo-brand);
-    --active-brand-on: var(--demo-brand-on);
-    display: grid;
-    grid-template-columns: .65fr 1.35fr;
-    background: var(--semantic-color-surface-alt);
-  }
-
 }
 @layer syx.utilities {
   @include until($bp-lg) {
@@ -550,73 +398,16 @@
       align-items: flex-start;
       flex-direction: column;
     }
-
-    .mol-token-lab__stage {
-      grid-template-columns: 1fr;
-    }
-
   }
-  @include until($bp-md) {
-    .mol-token-lab__switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      width: 100%;
-    }
 
-    .mol-token-lab__switcher button {
-      width: 100%;
-    }
-
-  }
   @include reduced-motion {
     .mol-token-lab {
       @include transition-off;
       animation: none;
     }
-
   }
 }
-// Aquí había una copia sin guarda de los dos bloques de arriba —el de 900 y el
-// de 600— en la capa de organismos. El `stage` volvía a dos columnas gracias al
-// `min-width` de abajo, pero la cabecera y el selector no: se quedaban con su
-// composición de móvil a cualquier ancho. Por eso las cuatro marcas se veían
-// como un bloque de 2×2 al 40 % del ancho y colgando debajo del titular, en vez
-// de como una fila de cuatro botones a la derecha, alineados con su línea base.
-@layer syx.utilities {
-  @include between($bp-md, $bp-xl) {
-    .mol-token-lab__stage {
-      grid-template-columns: .65fr 1.35fr;
-    }
 
-  }
-  @include from($bp-xl) {
-    .mol-token-lab__stage {
-      grid-template-columns: .65fr 1.35fr;
-    }
-
-    // La tarjeta, debajo del token que la pinta.
-    //
-    // Con las tres piezas colocándose solas, la tarjeta caía en una fila propia
-    // a todo lo ancho: 640px de tarjeta y 1.200 de blanco al lado, que era el
-    // hueco más grande de la página. Y colocada así tampoco decía nada: la
-    // demostración es que **este** token produce **esta** tarjeta, y estaban en
-    // filas distintas.
-    //
-    // La tabla de tokens pasa a ocupar las dos filas y la tarjeta se mete
-    // debajo del panel del token, en su misma columna. La lectura queda en dos
-    // columnas: a la izquierda el token y lo que produce, a la derecha la API
-    // entera. El hueco desaparece sin inventar contenido: lo que se estira es
-    // el panel gris de la tabla, que ya es el fondo del propio `stage`.
-    .mol-token-groups {
-      grid-row: 1/3;
-    }
-
-    .mol-token-application {
-      grid-column: 1;
-    }
-
-  }
-}
 @layer syx.atoms {
   .mol-grid-lab__switcher button {
     appearance: none;
@@ -640,7 +431,6 @@
     font-size: .5rem;
     opacity: .7;
   }
-
 }
 @layer syx.molecules {
   .mol-grid-lab {
@@ -788,7 +578,6 @@
     right: 25%;
     width: calc(25% - 1.4rem);
   }
-
 }
 @layer syx.utilities {
   @include until($bp-lg) {
@@ -800,7 +589,6 @@
     .mol-grid-lab__metrics {
       grid-template-columns: 1fr 1fr;
     }
-
   }
   @include until($bp-md) {
     .mol-grid-lab__switcher {
@@ -816,14 +604,12 @@
     .mol-grid-lab__metrics {
       grid-template-columns: 1fr;
     }
-
   }
   @include reduced-motion {
     .mol-grid-lab {
       @include transition-off;
       animation: none;
     }
-
   }
 }
 // El gemelo exacto del laboratorio de tokens, con el mismo defecto: cabecera y
@@ -834,233 +620,14 @@
     .mol-grid-lab__metrics {
       grid-template-columns: repeat(4,1fr);
     }
-
   }
   @include from($bp-xl) {
     .mol-grid-lab__metrics {
       grid-template-columns: repeat(4,1fr);
     }
-
   }
 }
-@layer syx.molecules {
-  .mol-token-hero {
-    @include relative();
-    min-height: 24rem;
-    padding: 1.5rem;
-    overflow: hidden;
-    background: var(--active-brand);
-    // No blanco fijo: la tinta que pasa AA sobre la marca activa. Ver
-    // `--demo-brand-on` en `tokens/components/_case-and-evidence.scss`.
-    color: var(--active-brand-on);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    @include transition(background .35s ease, color .35s ease);
-  }
 
-  .mol-token-hero small {
-    font: var(--semantic-font-weight-body) .58rem/1 var(--semantic-font-family-label);
-    letter-spacing: var(--semantic-letter-spacing-eyebrow);
-    text-transform: uppercase;
-    // Sin el `opacity: .7` que llevaba: a 9px sobre el color de marca dejaba
-    // la etiqueta en 2,53:1. La jerarquía ya la dan el tamaño y las versales.
-  }
-
-  .mol-token-hero code {
-    font: 600 clamp(1.3rem,2.5vw,2.2rem)/1 var(--semantic-font-family-mono);
-    margin: .7rem 0;
-  }
-
-  .mol-token-hero strong {
-    font: var(--semantic-font-weight-display) clamp(3rem,6vw,6rem)/.8 var(--semantic-font-family-display);
-    letter-spacing: var(--semantic-letter-spacing-hero);
-  }
-
-  .mol-token-hero i {
-    @include absolute($top: -4rem, $right: -4rem);
-    width: 15rem;
-    height: 15rem;
-    border-radius: 50%;
-    background: rgba(255,255,255,.13);
-    box-shadow: 0 0 0 3rem rgba(255,255,255,.05);
-  }
-
-}
-@layer syx.utilities {
-  @include reduced-motion {
-    .mol-token-hero {
-      @include transition-off;
-      animation: none;
-    }
-
-  }
-}
-@layer syx.organisms {
-  .mol-token-hero {
-    min-height: 15rem;
-  }
-
-}
-@layer syx.molecules {
-  .mol-token-groups {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    padding: 1.2rem;
-    gap: 1rem;
-    align-content: start;
-  }
-
-  .mol-token-groups section {
-    border-top: var(--semantic-border-width-strong) solid var(--active-brand);
-    @include transition(border-color .35s ease);
-  }
-
-  .mol-token-groups section>small {
-    display: block;
-    padding: .65rem 0;
-    font: var(--semantic-font-weight-body) .58rem/1 var(--semantic-font-family-label);
-    letter-spacing: var(--semantic-letter-spacing-eyebrow);
-    text-transform: uppercase;
-    color: var(--semantic-color-text-muted);
-  }
-
-}
-@layer syx.utilities {
-  @include until($bp-lg) {
-    .mol-token-groups {
-      grid-template-columns: 1fr 1fr;
-    }
-
-  }
-  @include until($bp-md) {
-    .mol-token-groups {
-      grid-template-columns: 1fr;
-    }
-
-  }
-}
-@layer syx.organisms {
-  .mol-token-groups {
-    grid-template-columns: 1fr;
-  }
-
-}
-@layer syx.utilities {
-  @include between($bp-md, $bp-xl) {
-    .mol-token-groups {
-      grid-template-columns: repeat(3,1fr);
-    }
-
-  }
-  @include from($bp-xl) {
-    .mol-token-groups {
-      grid-template-columns: repeat(3,1fr);
-    }
-
-  }
-}
-@layer syx.molecules {
-  .mol-token-row {
-    display: flex;
-    justify-content: space-between;
-    gap: .7rem;
-    padding: .62rem 0;
-    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
-    font-size: .65rem;
-  }
-
-  .mol-token-row code {
-    font-family: var(--semantic-font-family-mono);
-    color: var(--semantic-color-text);
-  }
-
-  .mol-token-row span {
-    color: var(--semantic-color-text-muted);
-    text-align: right;
-  }
-
-  .mol-token-application {
-    grid-column: 1/-1;
-    padding: 1.2rem;
-    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
-    background: #fff;
-  }
-
-  .mol-token-application>small {
-    font: var(--semantic-font-weight-body) .56rem/1 var(--semantic-font-family-label);
-    letter-spacing: var(--semantic-letter-spacing-eyebrow);
-    text-transform: uppercase;
-    color: var(--semantic-color-text-muted);
-  }
-
-  .mol-token-demo-card {
-    max-width: 40rem;
-    margin: 1rem 0 0;
-    border: var(--semantic-border-width) solid var(--semantic-color-border);
-    border-top: 5px solid var(--active-brand);
-    padding: 1rem 1.2rem;
-    @include transition(border-color .35s ease);
-  }
-
-  // El nombre de la marca iba escrito EN el color de la marca, a 9px: el rojo
-  // de El Periódico sobre el papel se quedaba en 3,92:1 y ningún rojo de la
-  // demo llega a 4,5:1 sobre kinari. El texto pasa a tinta y el color lo lleva
-  // una marca cuadrada delante, que como gráfico solo necesita 3:1 (SC 1.4.11)
-  // y sigue cambiando con el selector.
-  .mol-token-demo-card>span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--semantic-space-component-2xs);
-    font: 700 .58rem/1 var(--semantic-font-family-ui);
-    letter-spacing: .1em;
-    color: var(--semantic-color-text);
-  }
-
-  .mol-token-demo-card>span::before {
-    content: "";
-    inline-size: var(--semantic-space-component-xs);
-    block-size: var(--semantic-space-component-xs);
-    background: var(--active-brand);
-    @include transition(background .35s ease);
-  }
-
-  // 18ch era una medida por debajo de cualquier escalón del sistema: partía el
-  // titular de la tarjeta en tres líneas dentro de una columna que da para dos.
-  // `title` —26ch, §6.2— es el escalón que existe justo para esto: una frase
-  // que tiene que seguir leyéndose como titular.
-  .mol-token-demo-card h4 {
-    font: 600 clamp(1.5rem,2.6vw,2.5rem)/1 var(--semantic-font-family-display);
-    letter-spacing: -.04em;
-    max-width: var(--semantic-measure-title);
-    margin: .6rem 0;
-  }
-
-  .mol-token-demo-card p {
-    font-size: .78rem;
-    color: var(--semantic-color-text-secondary);
-  }
-
-  .mol-token-demo-card button {
-    appearance: none;
-    border: 0;
-    background: var(--active-brand);
-    color: var(--active-brand-on);
-    padding: .65rem .8rem;
-    font: 600 .7rem/1 var(--semantic-font-family-ui);
-    @include transition(background .35s ease);
-  }
-
-}
-@layer syx.utilities {
-  @include reduced-motion {
-    .mol-token-demo-card {
-      @include transition-off;
-      animation: none;
-    }
-
-  }
-}
 @layer syx.molecules {
   .mol-grid-ruler {
     display: flex;
@@ -1093,21 +660,18 @@
   .mol-grid-columns>i:last-of-type {
     border-right: var(--semantic-border-width) solid var(--grid-line);
   }
-
 }
 @layer syx.utilities {
   @include until($bp-md) {
     .mol-grid-columns {
       min-height: 31rem;
     }
-
   }
 }
 @layer syx.organisms {
   .mol-grid-columns {
     min-height: 30rem;
   }
-
 }
 @layer syx.molecules {
   .mol-grid-content {
@@ -1176,7 +740,6 @@
     height: 7rem;
     background: #080f1a;
   }
-
 }
 @layer syx.utilities {
   @include reduced-motion {
@@ -1184,6 +747,5 @@
       @include transition-off;
       animation: none;
     }
-
   }
 }

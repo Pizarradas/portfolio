@@ -359,10 +359,6 @@
     .mol-case-signature__display {
       font-size: clamp(6rem,34vw,9rem);
     }
-
-    .mol-case-signature--flow > strong {
-      font-size: var(--semantic-font-size-title);
-    }
   }
 
   // Los dos `.org-work { padding-block: case-block }` que vivían aquí (768–1199

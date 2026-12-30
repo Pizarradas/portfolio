@@ -921,57 +921,6 @@
     font-weight: var(--semantic-font-weight-emphasis);
   }
 
-  // Variante de flujo: ATLAS → dos registros → ejecución gobernada. Centrada,
-  // porque lo que se lee es una cadena y no una jerarquia.
-  //
-  // El `#0b0b0d` propio se va: dos negros distintos para dos paneles que hacen
-  // el mismo papel eran justo la clase de decision que esta consolidacion viene
-  // a deshacer. El lila del rotulo tambien: dentro de la firma, el color de
-  // acento es el del contexto.
-  .mol-case-signature--flow {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: var(--semantic-space-component-lg);
-  }
-
-  .mol-case-signature--flow > span {
-    font-family: var(--semantic-font-family-ui);
-    font-size: var(--semantic-font-size-ui);
-    font-weight: var(--semantic-font-weight-display);
-    letter-spacing: var(--semantic-letter-spacing-eyebrow);
-  }
-
-  .mol-case-signature--flow > strong {
-    font-family: var(--semantic-font-family-display);
-    font-size: clamp(2.8rem, 6vw, 6rem);
-    letter-spacing: var(--semantic-letter-spacing-hero);
-    font-weight: var(--semantic-font-weight-display);
-  }
-
-  .mol-case-signature--flow > i {
-    font-style: normal;
-    font-size: var(--semantic-font-size-lede);
-    color: var(--semantic-color-text-muted);
-  }
-
-  .mol-case-signature--flow > div {
-    display: flex;
-    gap: var(--semantic-space-component-sm);
-  }
-
-  .mol-case-signature--flow > div b {
-    border: var(--semantic-border-width) solid var(--semantic-color-border-strong);
-    padding: var(--semantic-space-component-sm) var(--semantic-space-component-md);
-    letter-spacing: var(--semantic-letter-spacing-eyebrow);
-  }
-
-  .mol-case-signature--flow > small {
-    color: var(--semantic-color-text-muted);
-  }
-
   // map-live-v30.css
   .mol-map-browser {
     border: var(--semantic-border-width) solid var(--semantic-color-border);

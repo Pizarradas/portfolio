@@ -3,7 +3,7 @@
 // Lo llama build-writing.mjs con la figura `board` de un artículo. Cómo se escribe
 // uno: .claude/skills/writing/SKILL.md.
 //
-// Mismo principio que build-architecture.mjs: elkjs corre aquí, en build, y la
+// elkjs corre aquí, en build, y la
 // página recibe SVG plano. Dos cosas cambian respecto a aquel:
 //
 //   · El texto va en `<foreignObject>`, no en `<text>`. Una idea es una frase y

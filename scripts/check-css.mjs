@@ -69,7 +69,8 @@ for (const file of sheets) {
   // style="--value:86%" o element.style.setProperty('--delay', …).
   const inline = new Set();
   const harvestVars = src => {
-    for (const m of src.matchAll(/style="[^"]*?(--[\w-]+)\s*:/g)) inline.add(m[1]);
+    for (const [, style] of src.matchAll(/style="([^"]*)"/g))
+      for (const m of style.matchAll(/(?:^|;)\s*(--[\w-]+)\s*:/g)) inline.add(m[1]);
     for (const m of src.matchAll(/setProperty\(\s*['"`](--[\w-]+)/g)) inline.add(m[1]);
     for (const m of src.matchAll(/(--[\w-]+)\s*:\s*\$\{/g)) inline.add(m[1]);
   };
@@ -139,13 +140,13 @@ function stripScss(src) {
 //     background: #fff; // syx-allow-literal: cromo de la maqueta
 const LITERAL_BUDGET = {
   'atoms/_data-table.scss': 0,
-  'molecules/_case-diagrams.scss': 1,
-  'molecules/_code-visuals.scss': 24,
-  'molecules/_header-system.scss': 10,
+  'molecules/_case-diagrams.scss': 0,
+  'molecules/_code-visuals.scss': 18,
+  'molecules/_header-system.scss': 0,
   'molecules/_live-preview.scss': 7,
   'molecules/_portfolio.scss': 4,
   'molecules/_research.scss': 5,
-  'organisms/_case-42ds.scss': 1,
+  'organisms/_case-42ds.scss': 0,
   'organisms/_case-shell.scss': 1,
   'organisms/_home-sections.scss': 1,
 };

@@ -76,6 +76,9 @@ es la fuente de qué hueco narrativo llena cada una. No las inventes desde aquí
    para uno, mírala para el otro.
 6. **Todo diagrama es una figura y toda figura lleva pie.** El pie dice qué se
    mira y de dónde sale.
+   Si es de cajas y flechas, se dibuja con el tablero de «Writing»: una entrada en
+   `scripts/build-case-boards.mjs`, sus marcadores en la página y `npm run
+   build:boards`. Nunca a mano ni con CSS propio.
 7. **Si el proyecto tiene repositorio público, se enlaza —y se enlaza en la
    portada.** Es información de ficha, como el rol o el sistema: quien la busca
    la busca antes de leer, no al final. Va en `.org-case-opener__repo`, justo
