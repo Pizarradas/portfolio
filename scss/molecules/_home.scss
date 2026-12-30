@@ -110,33 +110,25 @@
     font-weight: var(--semantic-font-weight-strong);
   }
 
-  // Las cuatro cabeceras reales, apiladas. Cada captura mide 1440×225 y la
-  // cabecera ocupa sus 76 primeras filas: de ahí la proporción del recorte,
-  // que deja fuera la publicidad de debajo. La de La Nueva España empieza más
-  // abajo en su captura, y se desplaza lo que le falta.
+  // Ocho cabeceras públicas del grupo: el mismo componente con ocho marcas.
+  // Se componen en Penpot (página «Portfolio, miniaturas») a 1200×168, sin
+  // publicidad. Una columna en móvil, para que se lean los logotipos.
   .mol-mastheads {
     display: grid;
     gap: var(--semantic-border-width);
     overflow: hidden;
     border: var(--semantic-border-width) solid var(--semantic-color-border);
     background: var(--semantic-color-border);
+
+    @include from($bp-md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .mol-mastheads img {
-    // En móvil la tira entera es ilegible: se amplía al doble y se centra en
-    // la zona de los logotipos, que en las cuatro capturas cae en el primer
-    // 60 % del ancho.
-    width: 206%;
-    max-width: none;
-    margin-inline-start: -22%;
-    aspect-ratio: 1440 / 76;
-    object-fit: cover;
-    object-position: top;
+    width: 100%;
+    height: auto;
     @include transition(transform var(--semantic-duration-reveal) var(--semantic-ease));
-  }
-
-  .mol-mastheads img:nth-child(3) {
-    object-position: 0 19%;
   }
 
   .mol-proof {
@@ -334,11 +326,6 @@
 
     .mol-fact-strip li:nth-child(n + 3) {
       border-block-start: 0;
-    }
-
-    .mol-mastheads img {
-      width: 100%;
-      margin-inline-start: 0;
     }
 
     .mol-ill-grid {
