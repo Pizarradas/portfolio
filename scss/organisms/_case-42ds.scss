@@ -188,22 +188,20 @@
   // los pone el contexto. Pintarlo aquí con `text-inverse` lo dejaba en tinta
   // sobre navy: dentro del contexto oscuro el «inverso» es el oscuro.
 
-  .org-foundation-showcase>.mol-token-lab {
-    margin-bottom: 1rem;
+  .org-foundation-showcase > .mol-lab {
     color: var(--semantic-color-text);
   }
 
-  .org-foundation-showcase>.mol-grid-lab {
-    color: var(--semantic-color-text);
+  .org-foundation-showcase > .mol-lab + .mol-lab {
+    margin-top: var(--semantic-space-component-lg);
   }
 }
 @layer syx.utilities {
-  .org-foundation-showcase.is-visible .mol-token-lab {
+  .org-foundation-showcase.is-visible .mol-lab {
     animation: foundation-lab-in .65s both;
   }
 
-  .org-foundation-showcase.is-visible .mol-grid-lab {
-    animation: foundation-lab-in .65s both;
+  .org-foundation-showcase.is-visible .mol-lab + .mol-lab {
     animation-delay: .12s;
   }
 }

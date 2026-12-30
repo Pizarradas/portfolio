@@ -1,0 +1,241 @@
+@use "../abstracts/breakpoints" as *;
+@use "../abstracts/mixins" as *;
+
+// Las dos fichas de fundamentos del caso 42DS: tokens de marca y retícula.
+//
+// Hasta el 30/12/2026 cada una llevaba un selector: se veía un caso y había que
+// recordar el anterior para compararlo. Lo que afirman los titulares —una API,
+// varias marcas; doce columnas, cuatro contextos— es una comparación, así que
+// ahora se ve de una vez y no necesita JavaScript. Arriba, lo que cambia; debajo,
+// en `__shared`, lo que no.
+//
+// Los valores de cada marca van en el marcado: `--brand`, `--brand-on` y el cuerpo y
+// la interlínea reales de sus tokens, que son los que usa la pieza de muestra.
+// En la retícula, `--w` es el ancho del contexto en px y da la escala del dibujo;
+// `--span`, las columnas de cada pieza, y `--from`, dónde empieza si va desplazada.
+@layer syx.molecules {
+  .mol-lab {
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+    background: var(--semantic-color-sheet);
+  }
+
+  .mol-lab__header {
+    padding: var(--semantic-space-component-lg);
+    border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  .mol-lab__header span {
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+    letter-spacing: var(--semantic-letter-spacing-eyebrow);
+    color: var(--semantic-color-primary);
+  }
+
+  .mol-lab__header h3 {
+    margin: var(--semantic-space-component-xs) 0 0;
+    font-family: var(--semantic-font-family-display);
+    font-size: var(--semantic-font-size-title-lg);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-display);
+    letter-spacing: var(--semantic-letter-spacing-display);
+  }
+
+  .mol-lab__body {
+    padding: var(--semantic-space-component-lg);
+    background: var(--semantic-color-surface-alt);
+  }
+
+  .mol-lab__label {
+    max-width: none;
+    margin: 0 0 var(--semantic-space-component-md);
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+    letter-spacing: var(--semantic-letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--semantic-color-text-secondary);
+  }
+
+  .mol-lab__brands {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--semantic-space-component-md);
+    margin-bottom: var(--semantic-space-component-xl);
+  }
+
+  // Cuatro filas compartidas: nombre, pieza y valores empiezan a la misma altura
+  // en las cuatro marcas aunque un nombre ocupe dos líneas.
+  .mol-lab__brand {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+    background: var(--semantic-color-sheet);
+  }
+
+  .mol-lab__brand h4 {
+    display: flex;
+    align-items: end;
+    min-height: 8rem;
+    margin: 0;
+    padding: var(--semantic-space-component-md);
+    background: var(--brand);
+    color: var(--brand-on);
+    font-family: var(--semantic-font-family-display);
+    font-size: var(--semantic-font-size-lede);
+    font-weight: var(--semantic-font-weight-display);
+    line-height: var(--semantic-line-height-title);
+    letter-spacing: var(--semantic-letter-spacing-display);
+  }
+
+  .mol-lab__piece {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--semantic-space-component-md);
+    padding: var(--semantic-space-component-md);
+    font-size: var(--brand-size);
+    line-height: var(--brand-line);
+  }
+
+  .mol-lab__piece b {
+    padding: var(--semantic-space-component-xs) var(--semantic-space-component-sm);
+    background: var(--brand);
+    color: var(--brand-on);
+    font-weight: var(--semantic-font-weight-emphasis);
+  }
+
+  .mol-lab dl {
+    margin: 0;
+  }
+
+  .mol-lab__brand dl {
+    padding: 0 var(--semantic-space-component-md) var(--semantic-space-component-xs);
+  }
+
+  .mol-lab dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--semantic-space-component-sm);
+    padding-block: var(--semantic-space-component-sm);
+    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
+    font-size: var(--semantic-font-size-ui);
+  }
+
+  .mol-lab dt {
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  .mol-lab dd {
+    margin: 0;
+    text-align: right;
+    font-weight: var(--semantic-font-weight-emphasis);
+  }
+
+  .mol-lab__shared {
+    display: grid;
+    grid-template-columns: 1fr;
+    column-gap: var(--semantic-space-component-xl);
+  }
+
+  // Los cuatro contextos, a escala. Apilados, cada uno ocupa la parte del ancho
+  // que le toca frente al mayor; en fila, se reparten el ancho en esa misma
+  // proporción.
+  .mol-lab__contexts {
+    display: grid;
+    gap: var(--semantic-space-component-lg);
+    margin-bottom: var(--semantic-space-component-xl);
+  }
+
+  .mol-lab__context {
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--w) / 1280 * 100%);
+  }
+
+  .mol-lab__context h4 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0 0 var(--semantic-space-component-xs);
+    font-family: var(--semantic-font-family-ui);
+    font-size: var(--semantic-font-size-ui);
+    font-weight: var(--semantic-font-weight-emphasis);
+  }
+
+  .mol-lab__context small {
+    font-family: var(--semantic-font-family-label);
+    font-size: var(--semantic-font-size-caption);
+    color: var(--semantic-color-text-secondary);
+  }
+
+  // Las doce columnas son el fondo y las pistas a la vez: el degradado usa el
+  // mismo hueco que la retícula, así que una pieza no puede caer fuera de ellas.
+  .mol-lab__grid {
+    --gap: var(--semantic-space-component-2xs);
+
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: var(--semantic-space-component-md) var(--gap);
+    min-height: 20rem;
+    padding-block: var(--semantic-space-component-md);
+    border: var(--semantic-border-width) solid var(--semantic-color-border);
+    background:
+      repeating-linear-gradient(
+        90deg,
+        var(--grid-fill) 0 calc((100% - 11 * var(--gap)) / 12),
+        transparent 0 calc((100% + var(--gap)) / 12)
+      ),
+      var(--semantic-color-sheet);
+  }
+
+  .mol-lab__cell {
+    grid-column: var(--from, auto) / span var(--span);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: start;
+    column-gap: var(--semantic-space-component-2xs);
+    padding: var(--semantic-space-component-xs) var(--semantic-space-component-2xs);
+    border: var(--semantic-border-width) solid var(--semantic-color-border-strong);
+    background: var(--semantic-color-sheet);
+    font-size: var(--semantic-font-size-caption);
+    line-height: var(--semantic-line-height-title);
+  }
+
+  .mol-lab__cell--hero {
+    border-color: var(--semantic-color-primary);
+    background: var(--semantic-color-primary);
+    color: var(--semantic-color-on-primary);
+  }
+}
+@layer syx.utilities {
+  @include from($bp-md) {
+    .mol-lab__brands,
+    .mol-lab__shared {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @include from($bp-xl) {
+    .mol-lab__brands {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .mol-lab__shared {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .mol-lab__contexts {
+      grid-template-columns: 390fr 768fr 1002fr 1280fr;
+    }
+
+    .mol-lab__context {
+      width: auto;
+    }
+  }
+}

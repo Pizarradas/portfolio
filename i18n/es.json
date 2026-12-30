@@ -1,5 +1,6 @@
 {
   "__same": [
+    "0–11",
     "El Periódico de España",
     "#000",
     "#fff",
@@ -1480,6 +1481,12 @@
   "Three values change with the brand": "Tres valores cambian con la marca",
   "The rest is the same for all of them": "El resto es igual para todas",
   "The same component, set at this brand's base size.": "El mismo componente, al tamaño base de esta marca.",
+  "How many columns each piece takes, drawn to scale": "Cuántas columnas ocupa cada pieza, a escala",
+  "The grid underneath is always the same": "La retícula de debajo es siempre la misma",
+  "Offset, as in LG": "Desplazamiento, como en LG",
+  "Maximum width": "Ancho máximo",
+  "Gutter below 768": "Margen por debajo de 768",
+  "Gutter from 768": "Margen desde 768",
   "What is shared, and what is not": "Lo que se comparte y lo que no",
   "Abstracts: variables, mixins, maps, functions": "Abstracts: variables, mixins, mapas, funciones",
   "Base: reset, helpers, dark": "Base: reset, ayudas, modo oscuro",

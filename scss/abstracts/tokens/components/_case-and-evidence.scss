@@ -192,7 +192,6 @@
     // no con el tema de la página, y no deben seguir a un contexto.
     --demo-on-ink: var(--primitive-color-ink-1000);
     --demo-on-paper: var(--primitive-color-white);
-    --grid-line: rgba(30,58,255,.16);
     --grid-fill: rgba(30,58,255,.08);
     // La base del armazón se declara una sola vez, arriba. Aquí estaba
     // repetida porque venía de mobile-first-v19.css; --mf-gap no lo usaba nadie.
