@@ -2,7 +2,7 @@
 //
 //   node scripts/build-previews.mjs           capture into assets/previews/
 //   node scripts/build-previews.mjs --check   capture nothing, exit 1 if one is missing
-//   node scripts/build-previews.mjs syx       only the files whose name starts with «syx»
+//   node scripts/build-previews.mjs poetica   only the files whose name starts with «poetica»
 //
 // Chrome's --screenshot flag only writes PNG, and a PNG of a photographic hero
 // at 720×450 is several hundred KB — which would trade 2 MB of JavaScript for
@@ -26,7 +26,7 @@ const TMP = join(ROOT, '.tmp-previews');
 const PORT = 9333;
 const check = process.argv.includes('--check');
 const only = process.argv.slice(2).filter(a => !a.startsWith('--'));
-const wanted = PREVIEWS.filter(p => !only.length || only.some(o => p.file.startsWith(o)));
+const wanted = PREVIEWS.filter(p => !p.penpot && (!only.length || only.some(o => p.file.startsWith(o))));
 
 // These are motion-heavy pages: GSAP intros, scroll-driven reveals, webfonts.
 // The load event fires long before any of that has settled, so the shot waits
@@ -54,6 +54,12 @@ if (check) {
     process.exit(1);
   }
   console.log('build-previews: every preview present.');
+  process.exit(0);
+}
+
+// The rest are drawn in Penpot (see PREVIEWS): there is nothing to capture.
+if (!wanted.length) {
+  console.log('build-previews: nothing to capture; those previews are exported from Penpot.');
   process.exit(0);
 }
 
