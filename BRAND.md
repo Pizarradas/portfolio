@@ -443,7 +443,7 @@ rellenarlos inventando:
   cifras salen de `src/idiomas/es.json` de su repositorio. Él
   confirmó ese día la lista de lo que se quitó, el reparto con la IA y el aprendizaje
   («dirigir es decidir qué se queda fuera»).
-- El índice de proyectos de `case-syx.html` (28: 27 comprobados el 23/12/2026 y POETICA el 26) se
+- El índice de proyectos de `case-syx.html` (29: 27 comprobados el 23/12/2026, POETICA el 26 y el zorro de Body Spheres el 30) se
   escribe a mano. Al publicar un repositorio nuevo hecho con SYX: añadir la fila
   en su versión y cambiar el recuento en esa versión, en el titular, en la portada y en la fecha
   del pie. Los proyectos de ámbito personal quedan fuera a propósito.
