@@ -217,6 +217,8 @@ export const pageUrl = (file, lang) => (lang === 'es' ? `${BASE}/es/` : `${BASE}
 export const PREVIEWS = [
   ...[
     'mundial-2026', 'atlas-atelier', 'atlas-obsidiana', 'interactive-media-map',
+    // Aperturas de caso. La del Mundial es «mundial-2026».
+    'hero-42ds', 'hero-map', 'hero-atlas', 'hero-illustrations',
     // «syx»: la misma frase de su portada, capturada en los siete temas.
     'syx', 'syx-redito', 'syx-rotativa', 'syx-pliego', 'syx-strata', 'syx-helio',
     'syx-cast', 'syx-lacre', 'syx-castlevania', 'syx-frame-v',
