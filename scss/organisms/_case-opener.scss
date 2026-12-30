@@ -56,6 +56,13 @@
     border: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
+  // Una pieza recortada, con transparencia: va directa sobre la banda y no lleva
+  // marco. Si tiene trazos finos o del color contrario al fondo, necesita su
+  // propio contorno claro en la imagen, o se pierden sobre el azul.
+  .org-case-opener__visual--cutout {
+    border: 0;
+  }
+
   @include from($bp-lg) {
     .org-case-opener__band {
       grid-template-columns: #{grid-span(7)} minmax(0, 1fr);
