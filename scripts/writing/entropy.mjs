@@ -135,7 +135,7 @@ export default {
         ],
       },
       caption: t('One square per task, two for each working mode of SYX. Filled: passed. Run on 1 October 2026.', 'Un cuadrado por tarea, dos por cada modo de trabajo de SYX. Relleno: superada. Prueba del 1 de octubre de 2026.'),
-      text: t('The bar is strict: one invented token fails the task. Four of the thirteen failures had at least one. The run came two days before the corrections above, so it does not say whether they work. I have not repeated it yet.', 'El listón es estricto: un token inventado suspende la tarea. Cuatro de los trece suspensos tenían al menos uno. La prueba es dos días anterior a las correcciones de arriba, así que no dice si funcionan. Aún no la he repetido.'),
+      text: t('The marking is strict: one invented token fails the task. Four of the thirteen failures had at least one. The run came two days before the corrections above, so it does not say whether they work. I have not repeated it yet.', 'La corrección es estricta: un token inventado suspende la tarea. Cuatro de los trece suspensos tenían al menos uno. La prueba es dos días anterior a las correcciones de arriba, así que no dice si funcionan. Aún no la he repetido.'),
     },
   ],
   closing: t('An agent amplifies the disorder that your documentation already had.', 'Un agente amplifica el desorden que ya había en tu documentación.'),

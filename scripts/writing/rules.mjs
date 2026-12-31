@@ -15,8 +15,8 @@ export default {
   title: t('A rule that cannot fail is only advice', 'Una regla que no puede fallar es solo un consejo'),
   // Lo que sale en Google y en la pestaña: lo que alguien buscaría.
   search: t('A design system built with AI: 5 lessons', 'Sistema de diseño con IA: 5 lecciones'),
-  description: t('What I learned in 2026 building a design system with AI: five lessons, the evidence for each one and something to try with your team.', 'Lo que aprendí en 2026 construyendo un sistema de diseño con IA: cinco lecciones, la prueba de cada una y algo para probar con tu equipo.'),
-  lede: t('If you work on a design system, you have a guide. When AI comes in, it matters what happens if that guide is wrong. This is what I learned in 2026 building SYX, a system of my own.', 'Si trabajas en un sistema de diseño, tienes una guía. Cuando entra la IA, importa saber qué pasa si esa guía se equivoca. Esto es lo que aprendí en 2026 construyendo SYX, mi sistema propio.'),
+  description: t('What I learned in 2026 building a design system with AI: five lessons, the evidence for each one and something to try with your team.', 'Lo que aprendí en 2026 construyendo un sistema de diseño con IA: cinco lecciones, los datos de cada una y algo para probar con tu equipo.'),
+  lede: t('If you work on a design system, you have a guide. Once an AI starts following it, it is worth knowing what happens if the guide is wrong. This is what I learned in 2026 building SYX, a system of my own.', 'Si trabajas en un sistema de diseño, tienes una guía. Cuando una IA empieza a seguirla, conviene saber qué pasa si la guía se equivoca. Esto es lo que aprendí en 2026 construyendo SYX, mi sistema propio.'),
   summary: t('Five lessons from building a design system with AI, and one small test for each.', 'Cinco lecciones que me dejó construir un sistema de diseño con IA, y una prueba pequeña para cada una.'),
   // La idea del artículo en un tablero: su portada en el índice.
   cover: {
@@ -49,7 +49,7 @@ export default {
         alt: t('99 empty labels, one for each class name that did not exist', '99 etiquetas vacías, una por cada nombre de clase que no existía'),
       },
       caption: t('One label per name. The second time they are empty, because there was no CSS behind them. Counted on 3 October 2026.', 'Una etiqueta por nombre. La segunda vez salen vacías, porque no había CSS detrás. Contadas el 3 de octubre de 2026.'),
-      text: t('My documentation cited <a href="case-syx.html#correction-title">99 classes that did not exist</a> in the CSS. An automatic check found them, not a careful reader.', 'Mi documentación citaba <a href="case-syx.html#correction-title">99 clases que no existían</a> en el CSS. Las encontró una comprobación automática, no una lectura atenta.'),
+      text: t('My documentation cited <a href="case-syx.html#correction-title">99 classes that did not exist</a> in the CSS. An automatic check found them.', 'Mi documentación citaba <a href="case-syx.html#correction-title">99 clases que no existían</a> en el CSS. Las encontró una comprobación automática.'),
       tryIt: t('Pick three names from your guide and look for them in the code.', 'Elige tres nombres de tu guía y búscalos en el código.'),
     },
     {
@@ -58,7 +58,7 @@ export default {
       lines: [
         t('Eight rules in March.', 'Ocho reglas en marzo.'),
         t('One of them, unchecked.', 'Una, sin comprobar.'),
-        t('For almost seven months.', 'Así, casi siete meses.'),
+        t('It stayed that way for almost seven months.', 'Estuvo así casi siete meses.'),
       ],
       figure: {
         type: 'lanes',
@@ -108,7 +108,7 @@ export default {
         ],
       },
       caption: t(`One card per project, by the version of SYX it used. In blue, the three with a case on this site: ${WORLDCUP.en}, ${ATLAS} and ${POETICA}. Dashed, the four with no version on record. Counted on 26 December 2026.`, `Una ficha por proyecto, según la versión de SYX que usó. En azul, los tres con un caso en esta web: ${WORLDCUP.es}, ${ATLAS} y ${POETICA}. En discontinuo, los cuatro sin versión registrada. Contados el 26 de diciembre de 2026.`),
-      text: t('There are newspapers, a shop and a <a href="writing/uncertainty.html">3D journey to the Sun</a>. They are my own projects, and not all of them are finished pieces.', 'Hay periódicos, una tienda y un <a href="writing/uncertainty.html">viaje en 3D al Sol</a>. Son proyectos propios, y no todos son piezas terminadas.'),
+      text: t('There are newspapers, a shop and a <a href="writing/uncertainty.html">3D journey to the Sun</a>. They are my own projects, and not all of them are finished.', 'Hay periódicos, una tienda y un <a href="writing/uncertainty.html">viaje en 3D al Sol</a>. Son proyectos propios, y no todos están terminados.'),
       tryIt: t('Before you add another piece to your system, use it for something you did not design it for.', 'Antes de añadir otra pieza a tu sistema, úsalo en algo para lo que no lo pensaste.'),
     },
     {
@@ -139,16 +139,16 @@ export default {
         ],
       },
       caption: t('One mark per task, two for each working mode of SYX. Run on 1 October 2026.', 'Una marca por tarea, dos por cada modo de trabajo de SYX. Prueba del 1 de octubre de 2026.'),
-      text: t('The bar was strict: one invented token failed the task. Even so, I would not have known without measuring.', 'La corrección era estricta: un token inventado suspendía la tarea. Aun así, si no lo mido, no me entero.'),
-      tryIt: t('Write five tasks with a clear pass mark before you trust an agent.', 'Antes de confiar en un agente, escribe cinco tareas y decide qué sería aprobar.'),
+      text: t('The marking was strict: one invented token failed the task. Even so, I would not have known without measuring.', 'La corrección era estricta: un token inventado suspendía la tarea. Aun así, si no lo mido, no me entero.'),
+      tryIt: t('Write five tasks with a clear pass mark before you trust an agent.', 'Antes de confiar en un agente, escribe cinco tareas y di qué tiene que cumplir para aprobarlas.'),
     },
     {
       id: 'decide',
       kicker: t('Decide', 'Decidir'),
       lines: [
-        t('Some things it does alone.', 'Hay cosas que hace solo.'),
-        t('Some things it proposes.', 'Hay cosas que propone.'),
-        t('Some things it does not touch.', 'Hay cosas que no toca.'),
+        t('Some things it does by itself.', 'Unas cosas las hace solo.'),
+        t('Others it proposes.', 'Otras las propone.'),
+        t('And others it does not touch.', 'Y otras no las toca.'),
       ],
       figure: {
         type: 'board',

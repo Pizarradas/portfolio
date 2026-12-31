@@ -309,8 +309,8 @@ ${exits(t('Article navigation', 'Navegación del artículo'), [
 export const SECTION = {
   title: t('Short notes on design, AI and how things get made', 'Notas breves sobre diseño, IA y cómo se hacen las cosas'),
   search: t('Notes on design, AI and process', 'Notas sobre diseño, IA y procesos'),
-  description: t('Short notes by José Luis Pizarro on design, AI, process and how things get made. One idea each, with its evidence and something to try.', 'Notas breves de José Luis Pizarro sobre diseño, IA, procesos y cómo se hacen las cosas. Una idea en cada una, con su prueba y algo para probar.'),
-  lede: t('One idea in each, with the evidence next to it and something you can try with your team.', 'Una idea en cada una, con la prueba al lado y algo que puedes probar con tu equipo.'),
+  description: t('Short notes by José Luis Pizarro on design, AI, process and how things get made. One idea each, with its evidence and something to try.', 'Notas breves de José Luis Pizarro sobre diseño, IA, procesos y cómo se hacen las cosas. Cada una cuenta una idea, en qué se apoya y algo para probar.'),
+  lede: t('One idea in each, with the evidence next to it and something you can try with your team.', 'Cada una cuenta una idea, en qué se apoya y algo que puedes probar con tu equipo.'),
 };
 
 // El último va destacado, con su portada; los demás, en filas. Con uno solo no hay

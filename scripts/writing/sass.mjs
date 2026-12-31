@@ -14,7 +14,7 @@ export default {
   search: t('Do you still need Sass with modern CSS?', '¿Hace falta Sass con el CSS actual?'),
   description: t('CSS now does much of what I used Sass for. I went through the code of SYX, my design system, to see what I still use it for.', 'CSS ya hace buena parte de lo que yo le pedía a Sass. Repasé el código de SYX, mi design system, para ver para qué lo sigo usando.'),
   lede: t('CSS has variables, nesting and, in some browsers, its own functions. I was wondering whether Sass would end up deprecated, and whether I would choose it again for SYX, my design system. To answer, I had to remember why I chose it.', 'CSS ya tiene variables, anidado y, en algunos navegadores, funciones propias. Me preguntaba si Sass acabaría obsoleto y si volvería a elegirlo para SYX, mi design system. Para contestar tuve que acordarme de por qué lo elegí.'),
-  summary: t('A doubt about the future of Sass that ended up being about the tools I keep out of habit.', 'Una duda sobre el futuro de Sass que acabó siendo sobre las herramientas que conservo por costumbre.'),
+  summary: t('A doubt about the future of Sass that ended up being about the tools I keep out of habit.', 'Una duda sobre el futuro de Sass que acabó en las herramientas que conservo por costumbre.'),
   cover: {
     nodes: [
       { id: 'brands', art: 'layers', text: t('Many brands', 'Muchas marcas') },
@@ -101,7 +101,7 @@ export default {
       lines: [
         t('I asked if Sass would die.', 'Preguntaba si Sass iba a morir.'),
         t('I was looking at the wrong thing.', 'Miraba donde no era.'),
-        t('The problem had already gone.', 'El problema ya se había ido.'),
+        t('The problem was already gone.', 'El problema ya no estaba.'),
       ],
       figure: {
         type: 'board', id: 'sass-synthesis', direction: 'down',
@@ -144,7 +144,7 @@ export default {
         edges: [['themes', 'colour', null, { ends: 'none' }], ['colour', 'nesting', null, { ends: 'none' }], ['mixins', 'media', null, { ends: 'none' }], ['media', 'errors', null, { ends: 'none' }]],
       },
       caption: t('No browser has mixins or named breakpoints on by default. MDN compatibility data, 17 December 2026.', 'Ningún navegador trae activados los mixins ni los breakpoints con nombre. Datos de compatibilidad de MDN, 17 de diciembre de 2026.'),
-      text: t('Today Sass is no longer needed for themes, colours or nesting. It does make sense for the 188 mixins of SYX, for its breakpoints and for stopping the build when a name is wrong. Functions are halfway: they work in Chrome and Safari, but not in Firefox. I would not rewrite what works. If I started from scratch, I am not sure that I would begin with Sass.', 'Hoy Sass ya no hace falta para los temas, los colores o el anidado. Sí tiene sentido para los 188 mixins de SYX, para sus breakpoints y para parar la compilación cuando un nombre está mal. Las funciones van a medias: funcionan en Chrome y Safari, pero no en Firefox. No reescribiría lo que funciona. Si empezara de cero, no tengo claro que lo hiciera con Sass.'),
+      text: t('Today Sass is no longer needed for themes, colours or nesting. It does make sense for the 188 mixins of SYX, for its breakpoints and for stopping the build when a name is wrong. Functions are halfway: they work in Chrome and Safari, but not in Firefox. I would not rewrite what works. If I started from scratch, I am not sure that I would begin with Sass.', 'Hoy Sass ya no hace falta para los temas, los colores o el anidado. Sí tiene sentido para los 188 mixins de SYX, para sus breakpoints y para detener la compilación cuando un nombre está mal. Las funciones van a medias: funcionan en Chrome y Safari, pero no en Firefox. No reescribiría lo que funciona. Si empezara de cero, no tengo claro que lo hiciera con Sass.'),
       tryIt: t('Make those two lists for a tool of yours: what it still gives you and what you already have without it.', 'Haz esas dos listas con una herramienta tuya: lo que aún te da y lo que ya tienes sin ella.'),
     },
   ],

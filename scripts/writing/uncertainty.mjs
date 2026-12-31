@@ -56,7 +56,7 @@ export default {
         edges: [['job', 'pay'], ['same', 'value'], ['self', 'craft']],
       },
       caption: t('What I did not know in December 2026.', 'Lo que no sabía en diciembre de 2026.'),
-      text: t('AI makes all three bigger and I have solved none. But in the same year I produced more and built ideas that had been out of my reach.', 'La IA aumenta las tres y no he resuelto ninguna. Pero el mismo año produje más y construí ideas que no estaban a mi alcance.'),
+      text: t('AI makes all three bigger and I have solved none. But in the same year I produced more and built ideas that had been out of my reach.', 'Con la IA crecen las tres, y no he resuelto ninguna. Pero ese mismo año produje más y construí ideas que antes no estaban a mi alcance.'),
       tryIt: t('Write down in one sentence what you do not know, without the word AI.', 'Escribe en una frase qué es lo que no sabes, sin usar la palabra IA.'),
     },
     {
@@ -88,7 +88,7 @@ export default {
         edges: [['strata', 'iso'], ['iso', 'helio'], ['heads', 'cast'], ['cast', 'poem']].map(e => [...e, null, { ends: 'none' }]),
       },
       caption: t(`Personal projects, by the date of each public repository. Two you can open: ${HELIO} and ${POETICA}.`, `Proyectos propios, por la fecha de cada repositorio público. Dos que puedes abrir: ${HELIO} y ${POETICA}.`),
-      text: t('AI wrote code that I could not have written alone: shaders, physics, characters that move. It also brought a new doubt: whether what it wrote was true. So the first of the seven was a set of rules to stop an agent inventing Blender commands.', 'La IA escribió código que yo solo no habría podido escribir: shaders, físicas, personajes que se mueven. También trajo una duda nueva: si lo que escribía era verdad. Por eso el primero de los siete fueron unas reglas para que un agente no se inventara comandos de Blender.'),
+      text: t('AI wrote code that I could not have written alone: shaders, physics, characters that move. It also brought a new doubt: whether what it wrote was true. So the first of the seven was a set of rules to stop an agent inventing Blender commands.', 'La IA escribió código que yo solo no habría podido escribir: shaders, físicas, personajes que se mueven. También trajo una duda nueva: si lo que escribía era verdad. Por eso el primero de los siete proyectos son unas reglas para que un agente no se invente comandos de Blender.'),
       tryIt: t('Take out that idea you filed away because you did not know how to build it.', 'Recupera esa idea que guardaste porque no sabías cómo construirla.'),
     },
     {
@@ -118,15 +118,15 @@ export default {
         edges: [['base', 'twelve'], ['cut', 'machine'], ['order', 'sun']],
       },
       caption: t(`Above, what I already knew. Below, what came out of it: my character system, POETICA and Helio. ${MADE.en}.`, `Arriba, lo que ya sabía. Abajo, lo que salió de ahí: mi sistema de personajes, POETICA y Helio. ${MADE.es}.`),
-      text: t('In my system a character is not modelled, it is described: a text file says how it differs from a shared head. It is the same idea as a theme in a design system, and I brought it from <a href="case-syx.html">SYX</a>. The idea was mine. With AI I could try it in a field I did not master.', 'En mi sistema, un personaje no se modela, se describe: un archivo de texto dice en qué se diferencia de una cabeza común. Es la misma idea que un tema en un sistema de diseño, y la traje de <a href="case-syx.html">SYX</a>. La idea era mía. Con la IA pude probarla en un terreno que no dominaba.'),
+      text: t('In my system I describe characters instead of modelling them: a text file says how each one differs from a shared head. It is the same idea as a theme in a design system, and I brought it from <a href="case-syx.html">SYX</a>. The idea was mine. With AI I could try it in a field I did not know well.', 'En mi sistema describo los personajes en vez de modelarlos: un archivo de texto dice en qué se diferencia cada uno de una cabeza común. Es la misma idea que un tema en un sistema de diseño, y la traje de <a href="case-syx.html">SYX</a>. La idea era mía. Con la IA pude probarla en un terreno que no dominaba.'),
       tryIt: t('Before you learn a new tool, write down three things you know how to do without it.', 'Antes de aprender una herramienta, apunta tres cosas que sabes hacer sin ella.'),
     },
     {
       id: 'direct',
       kicker: t('Direct', 'Dirigir'),
       lines: [
-        t('«Turn your head» is an order.', '«Gira la cabeza» es una orden.'),
-        t('«Distrust» is an intention.', '«Desconfianza» es una intención.'),
+        t('“Turn your head” is an order.', '«Gira la cabeza» es una orden.'),
+        t('“Distrust” is an intention.', '«Desconfianza» es una intención.'),
         t('The second leaves less to chance.', 'La segunda deja menos al azar.'),
       ],
       figure: {
@@ -145,8 +145,8 @@ export default {
         edges: [['turn', 'empty', null, 'weak'], ['feel', 'eyes']],
       },
       caption: t(`The example comes from my ${link(GUIDE, 'animation guide')} for these characters, in Spanish.`, `El ejemplo sale de mi ${link(GUIDE, 'guía de animación')} para estos personajes.`),
-      text: t('I never know exactly what AI will give me back, but I decide what I ask for. In my characters, every beat has to say what they feel before saying how they move. If it is missing, the system warns me. Directing is being clear about what it means when the how is uncertain.', 'Nunca sé exactamente qué me va a devolver la IA, pero decido qué le pido. En mis personajes, cada compás tiene que decir qué sienten antes que cómo se mueven. Si falta, el sistema me avisa. Dirigir es eso: tener claro qué significa cuando el cómo es incierto.'),
-      tryIt: t('In your next request to an AI, write what the person should feel before what you want to see.', 'En tu próximo encargo a una IA, escribe qué debe sentir la persona antes que lo que quieres ver.'),
+      text: t('I never know exactly what AI will give me back, but I decide what I ask for. In my characters, every beat has to say what they feel before saying how they move. If it is missing, the system warns me. That is directing: being clear about what I want to say even when I do not know how it will turn out.', 'Nunca sé exactamente qué me va a devolver la IA, pero decido qué le pido. En mis personajes, cada momento tiene que decir qué sienten antes que cómo se mueven. Si falta, el sistema me avisa. Dirigir es eso: tener claro qué quiero contar aunque no sepa cómo va a salir.'),
+      tryIt: t('In your next request to an AI, write first what the person should feel, and then what you want to see.', 'En tu próximo encargo a una IA, escribe primero qué debe sentir la persona y después qué quieres ver.'),
     },
     {
       id: 'look',
@@ -168,7 +168,7 @@ export default {
         edges: [['shot', 'pass'], ['pass', 'fix', t('yes', 'sí')], ['pass', 'eye', t('no', 'no')]],
       },
       caption: t('The review of my animations. The twelve principles are the classic ones of animation; the machine measures them on the movement curves.', 'La revisión de mis animaciones. Los doce principios son los clásicos de la animación; la máquina los mide en las curvas de movimiento.'),
-      text: t('My guide says it: a clean result means there are no known mistakes, not that the acting is good. That is decided by looking. It is the part of my work I recognise as mine, and my best answer to uncertainty.', 'Mi guía lo dice así: un resultado limpio significa que no hay errores conocidos, no que la actuación sea buena. Eso se decide mirando. Es la parte del trabajo que reconozco como mía, y hoy es mi mejor respuesta a la incertidumbre.'),
+      text: t('My guide puts it this way: a clean result means there are no known mistakes, not that the acting is good. To know that, someone has to look. It is the part of my work I recognise as mine, and my best answer to uncertainty.', 'Mi guía lo explica así: un resultado limpio significa que no hay errores conocidos, no que la actuación sea buena. Para saber eso hay que mirar. Es la parte del trabajo que reconozco como mía, y hoy es mi mejor respuesta a la incertidumbre.'),
       tryIt: t('Separate your reviews in two: <a href="writing/rules.html">what a machine can check</a> and what someone has to look at.', 'Separa tus revisiones en dos: <a href="writing/rules.html">lo que puede comprobar una máquina</a> y lo que tiene que mirar alguien.'),
     },
   ],

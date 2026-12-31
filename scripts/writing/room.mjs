@@ -63,7 +63,7 @@ export default {
         edges: [['ai', 'order', t('with order', 'con orden'), 'weak'], ['ai', 'mess', t('without it', 'sin él'), 'weak']],
       },
       caption: t('Eighteen tasks given to AI agents in <a href="case-syx.html">SYX</a>, my design system, on 1 October 2026. Four of the thirteen failures had an invented token.', 'Dieciocho tareas encargadas a agentes de IA en <a href="case-syx.html">SYX</a>, mi design system, el 1 de octubre de 2026. Cuatro de los trece suspensos tenían un token inventado.'),
-      text: t('SYX had its house in order and the agents still failed. The other half was about me. For a long time I kept documentation at a distance: I looked after the creative and visual part, which is why I chose this job, and left the rest for later. I knew it was there.', 'SYX tenía la casa ordenada y los agentes fallaron igual. La otra mitad iba conmigo. Durante mucho tiempo mantuve la documentación a distancia: cuidaba la parte creativa y visual, que es por la que elegí este oficio, y dejaba lo demás para luego. Sabía que estaba ahí.'),
+      text: t('SYX had its house in order and the agents still failed. The other half was about me. For a long time I kept documentation at a distance: I looked after the creative and visual part, which is why I chose this job, and left the rest for later. I knew it was there.', 'SYX tenía la casa ordenada y los agentes fallaron igual. La otra mitad iba por mí. Durante mucho tiempo mantuve la documentación a distancia: cuidaba la parte creativa y visual, que es por la que elegí este oficio, y dejaba lo demás para luego. Sabía que estaba ahí.'),
       tryIt: t('Ask an AI for the best objection to your idea, not for its opinion.', 'Pide a una IA la mejor objeción a tu idea, no su opinión.'),
     },
     {
@@ -108,17 +108,17 @@ export default {
         ],
         edges: [['ai', 'volume'], ['volume', 'write'], ['write', 'room']],
       },
-      caption: t('The first drawing had two exits. This one has a path.', 'El primer dibujo tenía dos salidas. Este tiene un camino.'),
-      text: t('I notice it in <a href="case-42ds.html#ai-operable-title">42DS</a>, the design system I work on with a small team. It has its documentation, its automations and its prompts written down. When an idea comes up, I can turn it into a proof of concept much sooner, and on solid ground. I try more ideas, and trying ideas is the part I was protecting.', 'Lo noto en <a href="case-42ds.html#ai-operable-title">42DS</a>, el design system en el que trabajo con un equipo pequeño. Tiene escritas su documentación, sus automatizaciones y sus prompts. Cuando surge una idea, puedo convertirla en una prueba de concepto mucho antes y sobre una base sólida. Pruebo más ideas, y probar ideas es justo la parte que yo quería proteger.'),
-      tryIt: t('Look at the task you always put off and write down what it would free you from.', 'Mira la tarea que siempre aplazas y apunta de qué te liberaría.'),
+      caption: t('The first drawing had two exits. This one has a path.', 'El primer dibujo tenía dos salidas. Este, un solo camino.'),
+      text: t('I notice it in <a href="case-42ds.html#ai-operable-title">42DS</a>, the design system I work on with a small team. It has its documentation, its automations and its prompts written down. When an idea comes up, I can turn it into a proof of concept much sooner, and a more solid one. I try more ideas, and trying ideas is the part I was protecting.', 'Lo noto en <a href="case-42ds.html#ai-operable-title">42DS</a>, el design system en el que trabajo con un equipo pequeño. Tiene escritas su documentación, sus automatizaciones y sus prompts. Cuando surge una idea, puedo convertirla en una prueba de concepto mucho antes, y más sólida. Pruebo más ideas, y probar ideas es justo la parte que yo quería proteger.'),
+      tryIt: t('Look at the task you always put off and write down what it would free you from.', 'Mira la tarea que siempre aplazas y apunta qué te quitarías de encima.'),
     },
     {
       id: 'open',
       kicker: t('Open', 'Abierto'),
       lines: [
         t('The room is there.', 'El sitio está ahí.'),
-        t('More work also wants it.', 'También lo quiere el trabajo.'),
-        t('Filling it is a decision.', 'Llenarlo es una decisión.'),
+        t('Work wants it too.', 'El trabajo también lo quiere.'),
+        t('Someone has to decide what fills it.', 'Hay que decidir con qué se llena.'),
       ],
       figure: {
         type: 'board', id: 'room-open', direction: 'down',
