@@ -172,6 +172,6 @@ export default {
       tryIt: t('Separate your reviews in two: <a href="writing/rules.html">what a machine can check</a> and what someone has to look at.', 'Separa tus revisiones en dos: <a href="writing/rules.html">lo que puede comprobar una máquina</a> y lo que tiene que mirar alguien.'),
     },
   ],
-  closing: t('I have got further than ever and I still do not know what comes next. I am still human.', 'He llegado más lejos que nunca y sigo sin saber qué viene después. No dejo de ser humano.'),
+  closing: t('I have got further than ever and I still do not know what comes next.', 'He llegado más lejos que nunca y sigo sin saber qué viene después.'),
   credit: t('This article was written with the help of an AI, Claude, from my public repositories. The doubts are mine.', 'Este artículo se ha escrito con ayuda de una IA, Claude, a partir de mis repositorios públicos. Las dudas son mías.'),
 };
