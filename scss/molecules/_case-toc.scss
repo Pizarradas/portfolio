@@ -22,6 +22,41 @@
 // `overflow-x: auto` sin barra visible: en un teléfono los nueve actos de
 // SPORT no caben, y el gesto natural es arrastrar la fila. El índice activo se
 // trae a la vista con `scrollIntoView` desde el script.
+//
+// En tres casos la fila tampoco cabe a 1440, y sin barra visible nada decía que
+// seguía. El borde por el que queda índice se desvanece: lo mueve la posición
+// del propio desplazamiento, así que una fila que cabe no lleva máscara. Donde
+// no hay `scroll()` se queda como estaba.
+@property --toc-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --toc-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes toc-fade {
+  0% {
+    --toc-fade-start: 0px;
+    --toc-fade-end: 4rem;
+  }
+
+  10%,
+  90% {
+    --toc-fade-start: 4rem;
+    --toc-fade-end: 4rem;
+  }
+
+  100% {
+    --toc-fade-start: 4rem;
+    --toc-fade-end: 0px;
+  }
+}
+
 @layer syx.molecules {
   // La barra es a sangre —es cristal y se pega bajo la cabecera—, pero la fila
   // de enlaces se alinea con el contenido de la portada, no con los actos: la
@@ -72,6 +107,20 @@
     // navegador.
     overscroll-behavior-x: contain;
     scrollbar-width: none;
+  }
+
+  @supports (animation-timeline: scroll(self inline)) {
+    .mol-case-toc ol {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--toc-fade-start), // syx-allow-literal: opacidad de la máscara
+        #000 calc(100% - var(--toc-fade-end)), // syx-allow-literal: opacidad de la máscara
+        transparent
+      );
+      animation: toc-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
   }
 
   .mol-case-toc ol::-webkit-scrollbar {

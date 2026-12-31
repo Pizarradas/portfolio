@@ -85,7 +85,9 @@
           members: [act],
           id: ensureId(act, eyebrow.textContent),
           index: null,
-          label: eyebrow.textContent.trim(),
+          // «Decision · Technology» → «Technology»: en la barra, el prefijo se
+          // repetía tres veces y empujaba fuera el principio del índice.
+          label: eyebrow.textContent.split(' · ').pop().trim(),
         };
       })
       .filter(Boolean);

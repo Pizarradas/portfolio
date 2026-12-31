@@ -48,8 +48,6 @@
 
   .mol-case-thesis li {
     counter-increment: thesis;
-    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
-    padding-top: var(--semantic-space-component-md);
   }
 
   // El ordinal lo pone el contador, no el marcado: si mañana hay un cuarto paso
@@ -92,8 +90,6 @@
   .mol-case-metrics > div {
     display: flex;
     flex-direction: column-reverse;
-    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
-    padding-top: var(--semantic-space-component-md);
   }
 
   .mol-case-metrics dt {

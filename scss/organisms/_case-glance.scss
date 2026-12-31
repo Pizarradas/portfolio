@@ -29,8 +29,9 @@
     margin-inline: auto;
   }
 
+  // Menos que el padding de la franja: tesis y cifras son una sola pieza.
   .org-case-glance > * + * {
-    margin-top: var(--semantic-space-section-compact);
+    margin-top: var(--semantic-space-block);
   }
 }
 

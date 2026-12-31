@@ -170,6 +170,10 @@
     // declaraciones de esta molécula usaban 2–7rem, 3.5rem y 4rem, cada una con
     // su propia vertical. Ahora hay una sola.
     --component-heading-label-track: 2.618rem;
+    // Lo que el titular está metido respecto al registro: la pista y su hueco.
+    --component-heading-inset: calc(
+      var(--component-heading-label-track) + var(--semantic-grid-gap)
+    );
 
     // Tema «ma», edición revista: la pista de la etiqueta de sección pasa a ser
     // el raíl vertical, E(4) = φ² en la escala de espaciado. La pista de 10rem

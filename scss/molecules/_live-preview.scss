@@ -13,15 +13,20 @@
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    padding: .75rem .9rem;
-    font: 600 .58rem/1 var(--semantic-font-family-label);
+    padding: 0 .9rem;
+    font: 600 var(--semantic-font-size-caption)/1 var(--semantic-font-family-label);
     letter-spacing: var(--semantic-letter-spacing-eyebrow);
     text-transform: uppercase;
     background: var(--semantic-color-sheet);
     border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
+  // La barra mide lo que su enlace: la altura la pone el objetivo cómodo y no
+  // el padding, así que se puede pulsar en todo el alto.
   .mol-browser-preview>header a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--semantic-size-target-comfortable);
     color: var(--semantic-color-primary);
     text-decoration: none;
   }
@@ -32,7 +37,7 @@
     align-items: center;
     gap: 1rem;
     padding: .75rem .9rem;
-    font: 600 .58rem/1 var(--semantic-font-family-label);
+    font: 600 var(--semantic-font-size-caption)/1 var(--semantic-font-family-label);
     letter-spacing: var(--semantic-letter-spacing-eyebrow);
     text-transform: uppercase;
     border-top: var(--semantic-border-width) solid var(--semantic-color-border);

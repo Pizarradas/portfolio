@@ -5,7 +5,7 @@
   .atom-data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: .72rem;
+    font-size: var(--semantic-font-size-ui);
   }
 
   .atom-data-table thead {
@@ -43,7 +43,7 @@
 
   .atom-data-table td::before {
     content: attr(data-label);
-    font: 700 .54rem/1.2 var(--semantic-font-family-label);
+    font: 700 var(--semantic-font-size-caption)/1.2 var(--semantic-font-family-label);
     text-transform: uppercase;
     letter-spacing: var(--semantic-letter-spacing-eyebrow);
     color: var(--semantic-color-text-muted);
@@ -70,6 +70,12 @@
       margin: 0;
       border: 0;
       padding: 0;
+    }
+
+    // El navegador centra los `th`; el dato va a la izquierda y su cabecera con él.
+    .atom-data-table th {
+      padding: .7rem .6rem;
+      text-align: start;
     }
 
     .atom-data-table td {

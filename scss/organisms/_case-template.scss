@@ -89,7 +89,9 @@
   // Regla 2 otra vez: cuando el capítulo arranca justo donde termina una
   // banda, el cambio de fondo ya es el corte y los 3 px de tinta quedaban
   // pegados al navy, sin aire entre los dos.
-  .org-case__band + .org-case__chapter {
+  // Y contra el índice manda el cromo, que está un nivel por encima (regla 3).
+  .org-case__band + .org-case__chapter,
+  .mol-case-toc + .org-case__chapter {
     border-top-color: transparent;
   }
 
@@ -149,17 +151,12 @@
   // inversión que describe `PROPORTIONS.md` §5.2 —el hueco de dentro tiene que
   // ser menor que el que separa del bloque siguiente—.
   //
-  // Ahora: `stack` entre la banda y su párrafo, `section-compact` entre ese
-  // párrafo y lo que venga detrás. Razón φ entre los dos, que es lo que pide la
-  // regla.
-  .org-case__act > .mol-section-heading:has(+ p),
-  .org-case__band > .mol-section-heading:has(+ p) {
-    margin-bottom: var(--semantic-space-stack);
-  }
-
+  // Ahora: `stack` entre la banda y su párrafo —la regla va en utilidades, más
+  // abajo, porque compite con la de la home— y `block` entre ese párrafo y lo
+  // que venga detrás. Era `section-compact`, lo mismo que separa dos actos.
   .org-case__act > p + *,
   .org-case__band > p + * {
-    margin-block-start: var(--semantic-space-section-compact);
+    margin-block-start: var(--semantic-space-block);
   }
 
   // Las dos salidas de un caso: el producto en marcha y su código.
@@ -237,14 +234,42 @@
     border-top: 0;
   }
 
+  // En un caso el pie nunca lleva filete: la figura ya tiene su propio borde y
+  // el pie se le arrima por distancia. Writing conserva el suyo.
+  .org-case:not(.org-article) .mol-case-figure > figcaption,
+  .org-case42 .mol-case-figure > figcaption {
+    padding-top: 0;
+    border-top: 0;
+  }
+
   // --------------------------------------------------------------------banda
   //
   // Los cortes de ritmo. `BRAND.md` §4: dos, no cinco. El fondo sangra hasta el
   // borde de la ventana y el contenido se queda en su registro, que es el mismo
   // mecanismo que la tira de capacidades de la home.
+  //
+  // El mismo `section-compact` que un acto. Con `section`, el paso a una banda
+  // medía 210px a 1440 y el de un capítulo 186: el corte menor separaba más que
+  // el mayor. El fondo ya hace su parte.
   .org-case__band {
-    padding-block: var(--semantic-space-section);
+    padding-block: var(--semantic-space-section-compact);
     border-top: 0;
+  }
+
+  // El capítulo presenta a la banda que lo sigue, y su título tiene que quedar
+  // más cerca de ella que de lo anterior (PROPORTIONS §5.1).
+  .org-case__chapter + .org-case__band {
+    padding-block-start: var(--semantic-space-block);
+  }
+
+  // Dos piezas de una misma sección se separan un `block`; la nota de un
+  // gráfico se le arrima como un pie de figura.
+  .org-case__act > .mol-quote {
+    margin-block-start: var(--semantic-space-block);
+  }
+
+  .org-case__act > .mol-chart-card + .atom-data-note {
+    margin-block-start: var(--semantic-space-component-md);
   }
 }
 
@@ -258,6 +283,60 @@
   // Así que el override se retira y la molécula usa su propia banda, la misma
   // que usa en la home.
   //
+  // El hueco entre el encabezado y su contenido, en un caso, es `block`.
+  //
+  // La home lo sube a `section-compact` desde `xl` (`_portfolio.scss`), que allí
+  // es menor que el `section` de sus secciones. En un caso el acto ya corre en
+  // `section-compact`, así que dentro y fuera medían lo mismo —90px a 1440— y
+  // el titular quedaba tan lejos de su figura como del acto anterior
+  // (PROPORTIONS §5.2 y §5.3).
+  .org-case__act > .mol-section-heading,
+  .org-case__band > .mol-section-heading {
+    margin-bottom: var(--semantic-space-block);
+  }
+
+  // Con prosa detrás manda `stack`. Vivía en la capa de organismos y perdía
+  // contra la de la home.
+  .org-case__act > .mol-section-heading:has(+ p),
+  .org-case__band > .mol-section-heading:has(+ p) {
+    margin-bottom: var(--semantic-space-stack);
+  }
+
+  // La línea, solo entre dos secciones de papel seguidas (BRAND §4).
+  //
+  // Es el único corte que nada más señala. Bajo el índice, bajo un capítulo y
+  // contra un cambio de fondo ya hay corte, y ahí el filete era una segunda
+  // horizontal con aire en medio (reglas 2 y 3).
+  .org-case__act > .mol-section-heading,
+  .org-case__band > .mol-section-heading {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .org-case__act + .org-case__act > .mol-section-heading {
+    padding-top: var(--semantic-space-component-md);
+    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
+  }
+
+  // Un acto de solo texto acaba en su entradilla. El margen que separa de la
+  // figura se sumaba al pie de la sección sin que hubiera figura.
+  .org-case__act > .mol-section-heading:last-child,
+  .org-case__band > .mol-section-heading:last-child {
+    margin-bottom: 0;
+  }
+
+  // La junta entre dos actos de papel mide una sección, no dos (PROPORTIONS
+  // §5.4): el intervalo lo pone la cabeza del que empieza. Contra una banda o
+  // un capítulo el pie se queda, porque allí hay un corte que necesita aire.
+  .org-case__act:has(+ .org-case__act) {
+    padding-block-end: 0;
+  }
+
+  // El capítulo presenta al acto que le sigue y ya trae su hueco debajo.
+  .org-case__chapter + .org-case__act {
+    padding-block-start: 0;
+  }
+
   // El tamaño baja un escalón porque un caso tiene un nivel de jerarquía más que
   // la home. Allí una sección cuelga del hero y no hay nada en medio: 144 → 64,
   // razón 2,25. En un caso hay un escalón intermedio —el capítulo, que agrupa
@@ -297,7 +376,10 @@
   // izquierdo exacto de la columna del titular. No hace falta convertir el acto
   // en retícula para eso, y así no se tocan los cinco actos con figura: una
   // retícula cambiaría el colapso de márgenes entre la banda y el diagrama.
-  @include from($bp-md) {
+  //
+  // Desde `lg`, que es donde el encabezado reparte en pistas. Con `md`, entre
+  // 768 y 1002 el titular iba al borde y la prosa seguía metida.
+  @include from($bp-lg) {
     // La columna de contenido de un acto: donde empieza el titular.
     //
     // La pista de la izquierda es margen de etiquetas. Todo lo que no sea una
@@ -311,16 +393,32 @@
     .org-case__act > p,
     .org-case__act > blockquote,
     .org-case__act > .syx-inset,
+    .org-case__act > .mol-quote,
     .org-case__band > p,
     .org-case__band > blockquote,
     .org-case__band > .syx-inset {
-      margin-inline-start: calc(
-        var(--component-heading-label-track) + var(--semantic-space-block)
-      );
+      margin-inline-start: var(--component-heading-inset);
+    }
+
+    // Las cifras y el índice de proyectos son texto sin caja, aunque vayan en un
+    // `figure`: también cuelgan del titular, con su pie. Lo que tiene borde
+    // propio —capturas, diagramas, tablas, gráficos— sigue a ancho de registro.
+    :is(.org-case__act, .org-case__band)
+      > .mol-case-figure:has(> :is(.mol-case-metrics, .mol-project-index)) {
+      margin-inline-start: var(--component-heading-inset);
+    }
+
+    :is(.org-case__act, .org-case__band) .mol-case-metrics {
+      @include heading-tracks(3);
+    }
+
+    // La nota es el pie de su gráfico y se alinea con él.
+    .org-case__act > .mol-chart-card + .atom-data-note {
+      margin-inline-start: 0;
     }
   }
 
-  @include from($bp-md) {
+  @include from($bp-lg) {
     // El capítulo toma la misma retícula que esa molécula: el índice en la
     // pista de etiqueta y el titular en la columna principal. Con eso los tres
     // elementos que se ven seguidos en pantalla —«Act 01», «How the system is
@@ -328,6 +426,7 @@
     // verticales distintas y arrancan en dos: la de la etiqueta y la del
     // titular. Es la misma pista, `--component-heading-label-track`, así que no
     // hay un número nuevo que mantener.
+    // Y al mismo ancho que ella: por debajo los dos títulos van al borde.
     .org-case__chapter {
       display: grid;
       grid-template-columns: var(--component-heading-label-track) minmax(0, 1fr);
@@ -346,7 +445,7 @@
 // corrido: la entradilla de la portada, el párrafo de cada encabezado y los de
 // cada apartado. Titulares, etiquetas, cifras y demos siguen en sus familias.
 @layer syx.organisms {
-  :is(.org-case, .org-case42) :is(.org-case-opener__lede, .mol-section-heading > p:not(.atom-index, .atom-eyebrow), .org-case__act > p) {
+  :is(.org-case, .org-case42) :is(.org-case-opener__lede, .mol-section-heading > p:not(.atom-index, .atom-eyebrow), .org-case__act > p, .org-case__band > p) {
     font-family: var(--semantic-font-family-prose);
   }
 }

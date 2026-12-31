@@ -30,3 +30,24 @@
       var(--semantic-grid-gap) - #{$inset}
   );
 }
+
+// Las verticales del encabezado de sección, para lo que va debajo de él.
+//
+// El titular arranca en la primera pista y la entradilla en la columna 8. Un
+// listado a tres parte en dos el lado del titular y deja la tercera columna
+// bajo la entradilla; a cuatro, parte los dos lados. Así solo se añade un eje
+// por lado. El contenedor tiene que estar metido `--component-heading-inset`.
+@mixin heading-tracks($n: 3) {
+  $gap: var(--semantic-grid-gap);
+  $half: calc((#{grid-span(7, var(--component-heading-inset))} - #{$gap}) / 2);
+
+  @if $n == 2 {
+    grid-template-columns: grid-span(7, var(--component-heading-inset)) minmax(0, 1fr);
+  } @else if $n == 3 {
+    grid-template-columns: repeat(2, #{$half}) minmax(0, 1fr);
+  } @else {
+    grid-template-columns: repeat(2, #{$half}) repeat(2, minmax(0, 1fr));
+  }
+
+  column-gap: $gap;
+}

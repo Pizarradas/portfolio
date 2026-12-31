@@ -5,7 +5,7 @@
   .mol-header-rule-strip {
     display: grid;
     grid-template-columns: repeat(4,1fr);
-    margin-top: 1rem;
+    margin-top: var(--semantic-space-block);
     border-top: var(--semantic-border-width) solid var(--semantic-color-border);
     border-left: var(--semantic-border-width) solid var(--semantic-color-border);
   }
@@ -27,7 +27,7 @@
   }
 
   .mol-header-rule-strip small {
-    font-size: .65rem;
+    font-size: var(--semantic-font-size-caption);
     color: var(--semantic-color-text-muted);
   }
 

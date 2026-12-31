@@ -26,7 +26,7 @@
 
 @layer syx.utilities {
   // 2. Etiquetas en vertical ------------------------------------------------
-  @include from($bp-md) {
+  @include from($bp-lg) {
     .org-case__chapter > .atom-index {
       @include rail;
     }

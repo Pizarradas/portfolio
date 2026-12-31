@@ -31,8 +31,8 @@
   //
   // La separación entre los dos lados no la pone el color. `BRAND.md` §4 gasta
   // el acento una vez por región y en un acto ya está gastado en el eyebrow, así
-  // que el instrumento es la retícula: regla arriba en los dos lados, regla
-  // vertical entre ellos. Es el mismo criterio con el que el capítulo se
+  // que el instrumento es la retícula: los dos lados caen en las verticales
+  // del encabezado y el rótulo abre cada uno, sin filete propio. Es el mismo criterio con el que el capítulo se
   // distingue de la sección en la plantilla —estructura, no tinta— y además es
   // el argumento del sitio: si va de sistemas, la estructura se enseña.
   .mol-case-ledger {
@@ -40,11 +40,6 @@
     grid-template-columns: 1fr;
     gap: var(--semantic-space-block);
     margin: var(--semantic-space-block) 0 0;
-  }
-
-  .mol-case-ledger > div {
-    padding-top: var(--semantic-space-component-md);
-    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
   .mol-case-ledger dt {
@@ -72,13 +67,19 @@
       grid-template-columns: 1fr 1fr;
       gap: var(--semantic-space-block);
     }
+  }
 
-    // La regla vertical solo existe cuando hay dos columnas. Apilados, un borde
-    // izquierdo colgando del segundo lado no separa nada: subraya un margen.
-    .mol-case-ledger > div + div {
-      padding-left: var(--semantic-space-block);
-      border-left: var(--semantic-border-width) solid
-        var(--semantic-color-border);
+  // Los dos lados caen en las dos verticales del encabezado que tienen encima:
+  // el primero donde el titular y el segundo en la columna 8, donde la
+  // entradilla (PROPORTIONS §6.4). Partido por la mitad del registro arrancaba
+  // en otras dos, y el filete vertical con su sangrado añadía una tercera.
+  @include from($bp-lg) {
+    .mol-case-ledger {
+      --ledger-inset: calc(var(--component-heading-label-track) + var(--semantic-grid-gap));
+
+      margin-inline-start: var(--ledger-inset);
+      grid-template-columns: grid-span(7, var(--ledger-inset)) minmax(0, 1fr);
+      column-gap: var(--semantic-grid-gap);
     }
   }
 
@@ -112,8 +113,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--semantic-space-component-xs);
-    padding-top: var(--semantic-space-component-sm);
-    border-top: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
   // Monoespaciada porque son identificadores, no prosa: así se leen como lo que
@@ -137,7 +136,7 @@
   // El mismo conjunto, pero de personas. Es un modificador y no una molécula
   // nueva porque lo único que cambia es la voz del primer elemento: un nombre
   // propio no es un nombre de carpeta, así que sale de la monoespaciada. La
-  // retícula, la regla superior y la cadencia son las del roster, que es lo que
+  // retícula, y la cadencia son las del roster, que es lo que
   // hace que un caso enseñe a su equipo con el mismo gesto con el que enseña
   // sus dominios o sus patrones.
   //
@@ -162,35 +161,31 @@
     }
   }
 
-  @include from($bp-md) {
+  // El listado cuelga del encabezado que lo presenta: arranca con el titular y
+  // su última columna, o la tercera, cae bajo la entradilla (PROPORTIONS §6.5).
+  // A tercios o a cuartos del registro abría tres verticales que nadie más usa.
+  @include from($bp-lg) {
     .mol-case-roster {
-      grid-template-columns: repeat(4, 1fr);
-      gap: var(--semantic-space-block) var(--semantic-space-stack);
+      @include heading-tracks(3);
+
+      margin-inline-start: var(--component-heading-inset);
     }
 
-    // La retícula se ajusta al tamaño del equipo.
-    //
-    // Un conjunto de dominios o de patrones tiene siempre bastantes elementos
-    // para llenar cuatro columnas. Un equipo, no: con dos personas quedan dos
-    // celdas vacías con su regla superior dibujada, y eso no se lee como una
-    // composición, se lee como algo que no ha terminado de cargar.
-    //
-    // La consulta de cantidad lo resuelve sin inventar ninguna longitud: dos
-    // columnas por defecto, y las cuatro solo cuando hay cuarta persona. Una
-    // entrada de persona además es más ancha que un identificador —nombre,
-    // papel y enlace—, así que en equipos pequeños dos columnas es también la
-    // medida correcta, no solo la que evita el hueco.
-    // Tres escalones, en orden de cantidad: el último que se cumple gana.
-    .mol-case-roster--people {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .mol-case-roster--people:has(> li:nth-child(3)) {
-      grid-template-columns: repeat(3, 1fr);
+    // Una o dos personas: las dos columnas del encabezado, sin celda vacía.
+    .mol-case-roster--people:not(:has(> li:nth-child(3))) {
+      @include heading-tracks(2);
     }
 
     .mol-case-roster--people:has(> li:nth-child(4)) {
-      grid-template-columns: repeat(4, 1fr);
+      @include heading-tracks(4);
+    }
+  }
+
+  // Cuatro columnas solo si llenan más de una fila y no son múltiplo de tres.
+  // Hasta `xl` el lado de la entradilla no da para dos identificadores.
+  @include from($bp-xl) {
+    .mol-case-roster:has(> li:nth-child(7)):not(:has(> li:nth-child(3n):last-child)) {
+      @include heading-tracks(4);
     }
   }
 }

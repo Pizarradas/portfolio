@@ -19,19 +19,17 @@
 //
 // Registro: el mismo par etiqueta/valor que `.mol-case-facts` y
 // `.mol-case-ledger`, con el mismo `dt` en versalita apagada, para que las
-// tres se lean como una familia. Lo único propio es el filete fuerte de
-// arriba, que separa el resumen del argumento que acaba de terminar.
+// tres se lean como una familia. Sin filete arriba: entra justo debajo de la
+// banda azul, y ese cambio de fondo ya es el corte (BRAND §4, regla 2).
 @layer syx.molecules {
   .mol-case-brief {
     margin: 0 0 var(--semantic-space-block);
-    padding-top: var(--semantic-space-component-md);
-    border-top: var(--semantic-border-width-strong) solid var(--semantic-color-text);
   }
 
   // Etiqueta apagada, no azul: el acento de la portada ya está gastado en el
   // eyebrow del caso (`BRAND.md` §4).
   .mol-case-brief > .atom-eyebrow {
-    margin: 0 0 var(--semantic-space-component-md);
+    margin: 0 0 var(--semantic-space-component-lg);
     color: var(--semantic-color-text-muted);
   }
 

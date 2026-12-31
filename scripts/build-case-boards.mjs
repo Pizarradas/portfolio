@@ -59,7 +59,7 @@ const BOARDS = {
     // los tokens tal cual; el hexadecimal es el valor que lleva el primitivo. Un
     // marco por cadena, no por nivel: así cada cadena se lee entera en móvil.
     {
-      id: 'tokens', name: 'From value to component',
+      id: 'tokens', name: 'From value to component', full: false,
       frames: [
         { name: 'Action', nodes: ['brand', 'primary', 'button'] },
         { name: 'Text', nodes: ['ink', 'text', 'heading'] },
@@ -112,6 +112,16 @@ const BOARDS = {
       ],
       edges: [['knowledge', 'modes'], ['modes', 'governance'], ['governance', 'reuse']],
     },
+    // Reutilizar es la salida corta; crear, la última.
+    {
+      id: 'reuse', name: 'Before creating a component',
+      nodes: [
+        { id: 'reuse', art: 'components', kind: 'go', text: 'Reuse: a component already solves it' },
+        { id: 'extend', art: 'merge', text: 'Extend: its structure still fits' },
+        { id: 'create', art: 'new', kind: 'key', text: 'Create: nothing else fits' },
+      ],
+      edges: [['reuse', 'extend', 'if not'], ['extend', 'create', 'if not']],
+    },
   ],
   'case-atlas.html': [
     {
@@ -123,6 +133,204 @@ const BOARDS = {
         { id: 'syx', art: 'layers', kind: 'key', text: 'SYX: governed execution' },
       ],
       edges: [['atlas', 'atelier'], ['atlas', 'obsidiana'], ['atelier', 'syx'], ['obsidiana', 'syx']],
+    },
+    {
+      id: 'domains', name: 'What a task has to read',
+      nodes: [
+        { id: 'task', art: 'agent', shape: 'pill', text: 'A task arrives' },
+        { id: 'how', shape: 'diamond', text: 'How much does it load?' },
+        { id: 'all', art: 'guide', kind: 'ghost', text: 'Every rule, every time' },
+        { id: 'one', art: 'file', kind: 'go', text: 'Only the domain it needs' },
+        { id: 'cheap', art: 'loop', kind: 'key', text: 'Cheap enough to consult always' },
+      ],
+      edges: [['task', 'how'], ['how', 'all', 'discarded', 'weak'], ['how', 'one', 'chosen'], ['one', 'cheap']],
+    },
+    {
+      id: 'shape', name: 'One shape, three uses', direction: 'down',
+      frames: [
+        { name: 'ATLAS', nodes: ['media', 'syx'] },
+        { name: 'SYX-mail', nodes: ['mail', 'clients'] },
+        { name: 'This portfolio', nodes: ['skills', 'site'] },
+      ],
+      nodes: [
+        { id: 'media', art: 'guide', text: 'Domains of digital media' },
+        { id: 'syx', art: 'layers', text: 'SYX builds the page' },
+        { id: 'mail', art: 'guide', text: 'Domains of HTML email' },
+        { id: 'clients', art: 'layers', text: 'Outlook and Gmail set the limits' },
+        { id: 'skills', art: 'guide', text: 'Skills for each domain' },
+        { id: 'site', art: 'branch', text: 'A router loads the right ones' },
+      ],
+      edges: [['media', 'syx'], ['mail', 'clients'], ['skills', 'site', null, { ends: 'none' }]],
+    },
+  ],
+  'case-sport.html': [
+    {
+      id: 'measure-first', name: 'Two ways to answer Product',
+      nodes: [
+        { id: 'claim', art: 'person', shape: 'pill', text: 'Product: “the cards are too tall”' },
+        { id: 'start', shape: 'diamond', text: 'Where do I start?' },
+        { id: 'redesign', art: 'button', kind: 'ghost', text: 'A shorter card: opinion decides' },
+        { id: 'measure', art: 'gauge', kind: 'go', text: 'Three criteria: evidence decides' },
+        { id: 'argue', art: 'merge', kind: 'key', text: 'An argument anyone can test' },
+      ],
+      edges: [['claim', 'start'], ['start', 'redesign', 'discarded', 'weak'], ['start', 'measure', 'chosen'], ['measure', 'argue']],
+    },
+    {
+      id: 'criteria', name: 'From one study to the whole group',
+      nodes: [
+        { id: 'study', art: 'gauge', text: 'Study: 279 cards, then 51' },
+        { id: 'criteria', art: 'guide', shape: 'data', text: 'Criteria: height, text density, framing' },
+        { id: 'card', art: 'components', text: 'The news card in 42DS' },
+        { id: 'group', art: 'layers', shape: 'stack', kind: 'key', text: 'The same change across the group' },
+      ],
+      edges: [['study', 'criteria'], ['criteria', 'card'], ['card', 'group']],
+    },
+  ],
+  'case-map.html': [
+    {
+      id: 'brief', name: 'The brief, and the problem under it',
+      nodes: [
+        { id: 'ask', art: 'person', shape: 'pill', text: 'The brief: redraw the map' },
+        { id: 'fixes', shape: 'diamond', text: 'Does that fix it?' },
+        { id: 'redraw', art: 'file', kind: 'ghost', text: 'Another image: same two failures' },
+        { id: 'replace', art: 'layers', kind: 'go', text: 'Replace what sits underneath' },
+        { id: 'data', art: 'guide', kind: 'key', text: 'A map that reads data' },
+      ],
+      edges: [['ask', 'fixes'], ['fixes', 'redraw', 'no', 'weak'], ['fixes', 'replace', 'instead'], ['replace', 'data']],
+    },
+    {
+      id: 'maintenance', name: 'Moving one location',
+      frames: [
+        { name: 'With the image', nodes: ['designer', 'artwork', 'export'], line: 'dashed' },
+        { name: 'With the data', nodes: ['product', 'row', 'live'] },
+      ],
+      nodes: [
+        { id: 'designer', art: 'person', text: 'It needs a designer' },
+        { id: 'artwork', art: 'file', text: 'Reopen the artwork' },
+        { id: 'export', art: 'button', text: 'Export the image again' },
+        { id: 'product', art: 'person', text: 'Product opens the sheet' },
+        { id: 'row', art: 'guide', text: 'Edit one row' },
+        { id: 'live', art: 'loop', kind: 'key', text: 'The map reads the new data' },
+      ],
+      edges: [['designer', 'artwork'], ['artwork', 'export'], ['product', 'row'], ['row', 'live']],
+    },
+  ],
+  'case-syx.html': [
+    {
+      id: 'token-path', name: 'How a value reaches a component',
+      nodes: [
+        { id: 'themes', art: 'file', shape: 'stack', text: 'Seven themes: each brings its values' },
+        { id: 'semantic', art: 'guide', text: 'Semantic token: what it is for' },
+        { id: 'component', art: 'components', text: 'Component token: where it goes' },
+        { id: 'css', art: 'lock', kind: 'key', text: 'Component: the same CSS in all seven' },
+      ],
+      edges: [['themes', 'semantic'], ['semantic', 'component'], ['component', 'css']],
+    },
+    {
+      id: 'governance', name: 'Who can make a change',
+      direction: 'down',
+      frames: [
+        { name: 'Reaches little', nodes: ['generated', 'writes'] },
+        { name: 'Reaches more', nodes: ['components', 'merges'] },
+        { name: 'Reaches everything', nodes: ['rules', 'person'] },
+      ],
+      nodes: [
+        { id: 'generated', art: 'file', text: 'Compiled CSS and reports' },
+        { id: 'writes', art: 'agent', kind: 'go', text: 'The agent writes them' },
+        { id: 'components', art: 'components', text: 'Components' },
+        { id: 'merges', art: 'merge', text: 'The agent prepares, a person merges' },
+        { id: 'rules', art: 'layers', text: 'Tokens, themes and rules' },
+        { id: 'person', art: 'lock', kind: 'key', text: 'Only a person writes them' },
+      ],
+      edges: [['generated', 'writes'], ['components', 'merges'], ['rules', 'person']],
+    },
+    {
+      id: 'correction', name: 'From an invented name to a check',
+      nodes: [
+        { id: 'invented', art: 'agent', text: 'An agent invents class names' },
+        { id: 'compare', art: 'search', text: 'A check compares docs and CSS' },
+        { id: 'found', art: 'missing', text: '99 false names in my docs' },
+        { id: 'closed', art: 'lock', kind: 'key', text: 'A closed vocabulary, and a scanner' },
+      ],
+      edges: [['invented', 'compare'], ['compare', 'found'], ['found', 'closed']],
+    },
+  ],
+  'case-worldcup.html': [
+    {
+      id: 'one-language', name: 'Three libraries, one set of rules',
+      frames: [
+        { name: 'Three libraries', nodes: ['gsap', 'leaflet', 'three'] },
+        { name: 'One set of rules', nodes: ['syx', 'screens'] },
+      ],
+      nodes: [
+        { id: 'gsap', art: 'loop', text: 'GSAP: motion' },
+        { id: 'leaflet', art: 'scan', text: 'Leaflet: the map' },
+        { id: 'three', art: 'layers', text: 'Three.js: accents' },
+        { id: 'syx', art: 'lock', text: 'SYX: token and component rules' },
+        { id: 'screens', art: 'components', shape: 'stack', kind: 'key', text: 'Eight screens, one interaction language' },
+      ],
+      edges: [['gsap', 'leaflet', null, { ends: 'none' }], ['leaflet', 'three', null, { ends: 'none' }], ['syx', 'screens']],
+    },
+    {
+      id: 'checklist', name: 'Where the checklist worked',
+      nodes: [
+        { id: 'brief', art: 'guide', shape: 'doc', text: 'Brief: 28 criteria written' },
+        { id: 'build', art: 'components', kind: 'go', text: 'Build: they set the limits' },
+        { id: 'review', art: 'missing', kind: 'ghost', text: 'Closing review: never scheduled' },
+      ],
+      edges: [['brief', 'build'], ['build', 'review', null, 'weak']],
+    },
+  ],
+  'case-poetica.html': [
+    {
+      id: 'filter', name: 'The question every version had to pass',
+      nodes: [
+        { id: 'version', art: 'file', shape: 'stack', text: 'A finished version' },
+        { id: 'helps', shape: 'diamond', text: 'Does it explain the process?' },
+        { id: 'stays', art: 'layers', kind: 'key', text: 'It stays in the machine' },
+        { id: 'out', art: 'stop', kind: 'ghost', text: 'It goes, even if it is finished' },
+      ],
+      edges: [['version', 'helps'], ['helps', 'stays', 'yes'], ['helps', 'out', 'no', 'weak']],
+    },
+    {
+      id: 'fallbacks', name: 'What each reader gets',
+      frames: [
+        { name: 'The machine adapts', nodes: ['full', 'still', 'flat'] },
+        { name: 'The poem stays', nodes: ['poem', 'language'] },
+      ],
+      nodes: [
+        { id: 'full', art: 'layers', text: '3D and motion: the whole journey' },
+        { id: 'still', art: 'stop', text: 'Reduced motion: six still plates' },
+        { id: 'flat', art: 'missing', text: 'No WebGL: the scene in 2D' },
+        { id: 'poem', art: 'file', kind: 'key', text: 'The poem, always as text' },
+        { id: 'language', art: 'guide', text: 'Its language and reading direction' },
+      ],
+      edges: [['full', 'still', null, { ends: 'none' }], ['still', 'flat', null, { ends: 'none' }], ['poem', 'language', null, { ends: 'none' }]],
+    },
+  ],
+  'case-illustrations.html': [
+    {
+      id: 'requests', name: 'How the set grew', layout: 'cycle',
+      nodes: [
+        { id: 'moment', shape: 'pill', text: 'A moment needs an image' },
+        { id: 'draw', shape: 'pill', text: 'I draw it' },
+        { id: 'review', shape: 'pill', text: 'We review it together' },
+        { id: 'next', shape: 'pill', kind: 'key', text: 'SPORT asks for the next' },
+      ],
+    },
+    {
+      id: 'lifespans', name: 'Two lifespans in one set',
+      frames: [
+        { name: 'Tied to a date', nodes: ['euro', 'halloween'], line: 'dashed' },
+        { name: 'Tied to a product state', nodes: ['failed', 'empty'] },
+      ],
+      nodes: [
+        { id: 'euro', art: 'clock', kind: 'ghost', text: 'Euro 2024: retired' },
+        { id: 'halloween', art: 'clock', kind: 'ghost', text: 'Halloween: retired' },
+        { id: 'failed', art: 'loop', kind: 'go', text: 'Failed process: still needed' },
+        { id: 'empty', art: 'loop', kind: 'go', text: 'Empty state: still needed' },
+      ],
+      edges: [['euro', 'halloween', null, { ends: 'none' }], ['failed', 'empty', null, { ends: 'none' }]],
     },
   ],
 };
@@ -138,7 +346,7 @@ for (const [page, boards] of Object.entries(BOARDS)) {
     const [start, end] = ['start', 'end'].map(edge => `<!-- board:${board.id}:${edge} -->`);
     const [a, b] = [html.indexOf(start), html.indexOf(end)];
     if (a < 0 || b < a) throw new Error(`build-case-boards: faltan los marcadores de ${board.id} en ${page}`);
-    html = `${html.slice(0, a + start.length)}\n${await drawBoard(board, dict)}\n${html.slice(b)}`;
+    html = `${html.slice(0, a + start.length)}\n${await drawBoard({ full: true, ...board }, dict)}\n${html.slice(b)}`;
   }
   if (html === before) continue;
   if (check) stale.push(page);

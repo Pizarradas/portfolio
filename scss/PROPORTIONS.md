@@ -247,6 +247,20 @@ La que termina pierde el pie (`padding-block-end: 0`) y la junta queda en un
 `section`, que es el intervalo de la escala. La regla vive en
 `utilities/_portfolio.scss` y nombra los pares; una sección nueva de papel
 entre otras dos tiene que añadirse a ella. Con cambio de fondo no aplica.
+En los casos la regla vive en `organisms/_case-template.scss` y es general:
+cualquier acto seguido de otro acto.
+
+**5.5 En un caso, el hueco dice el tamaño del corte.**
+
+| Separa | Token | A 1440 |
+|---|---|---:|
+| una figura de su pie | `component-md` | 16 |
+| dos piezas de una sección, o el encabezado y su contenido | `block` | 60 |
+| dos secciones de papel | `section-compact` | 90 |
+| papel y banda de color | `section-compact` × 2 | 180 |
+| un capítulo de lo anterior | `section-compact` × 2 + filete de 3px | 183 |
+
+Ningún hueco de un nivel iguala o supera al del siguiente.
 
 ---
 
@@ -329,6 +343,19 @@ registros, cuyo filete es el fondo asomando— pone su texto en la columna con
 φ sigue mandando en la medida de lectura (§6.2) y en los registros (§6.1). Los
 repartos `1.618fr / 1fr` que tenían About y Contact se cambiaron por la rejilla
 porque cada uno dejaba su segunda columna en una vertical propia.
+
+### 6.5 En un caso, el texto cuelga del titular
+
+Bajo un encabezado de sección solo hay dos arranques, el del titular y el de la
+entradilla, más los del registro para lo que tiene caja:
+
+| Pieza | Arranca en |
+|---|---|
+| Prosa, cita, comparación, listado, cifras, índice de proyectos | el titular; la última columna, o la tercera, bajo la entradilla |
+| Captura, diagrama, tabla, gráfico y su pie | el borde del registro, a todo el ancho |
+
+El reparto lo da `@include heading-tracks(2 | 3 | 4)`, en `abstracts/mixins/_grid.scss`.
+Vale desde `lg`: por debajo el encabezado se apila y todo arranca en el margen.
 
 ---
 

@@ -53,32 +53,43 @@
     // Sin `border-bottom`: justo debajo va el índice del caso, que es cromo de
     // página y trae su propio filete superior. Los dos quedaban paralelos a
     // 40–60px con nada entre ellos, en las seis páginas.
-    border-top: var(--semantic-border-width) solid var(--component-case-rule);
     margin: 0;
+  }
+
+  // El único filete de la hoja, entre el resumen y la ficha. Sin resumen, la
+  // ficha sale de la banda azul y no lo necesita.
+  .mol-case-brief + .mol-case-facts {
+    border-top: var(--semantic-border-width) solid var(--component-case-rule);
   }
 
   .mol-case-facts div {
     padding: .85rem 0;
-    border-bottom: var(--semantic-border-width) solid var(--component-case-rule);
   }
 
+  // El último dato no suma su aire al pie de la portada, que ya tiene el suyo.
   .mol-case-facts div:last-child {
-    border-bottom: 0;
+    padding-block-end: 0;
   }
 
 }
 @layer syx.utilities {
   @include from($bp-md) {
     .mol-case-facts {
-      grid-template-columns: repeat(4,1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      // El hueco de la rejilla, no un sangrado por celda: con el sangrado las
+      // cuatro columnas caían 15, 30 y 46px a la izquierda de las del resumen.
+      column-gap: var(--semantic-grid-gap);
     }
 
     // 1.25 y 1.5 no son escalones de `PROPORTIONS.md` §4.1: E(1) son 1.272 y
     // E(2) son 1.618. Un mismo paso en los tres lados, del banco de espaciado.
     .mol-case-facts div {
-      padding: var(--semantic-space-component-lg)
-        var(--semantic-space-component-lg) var(--semantic-space-component-lg) 0;
-      border-bottom: 0;
+      padding: var(--semantic-space-component-lg) 0 0;
+    }
+
+    // Sin resumen encima no hay filete del que separarse.
+    .mol-case-facts:first-child div {
+      padding-block-start: 0;
     }
 
   }

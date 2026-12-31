@@ -15,14 +15,12 @@
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding-bottom: 1rem;
-    margin-bottom: 1.2rem;
-    border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
+    margin-bottom: var(--semantic-space-component-xl);
   }
 
   .mol-code-visual__head span {
     white-space: nowrap;
-    font: 700 .57rem/1 var(--semantic-font-family-ui);
+    font: 700 var(--semantic-font-size-caption)/1 var(--semantic-font-family-ui);
     letter-spacing: .11em;
     color: var(--semantic-color-primary);
   }
@@ -68,6 +66,12 @@
     margin: auto 0 1.5rem;
   }
 
+  // Botones y anatomía se centran juntos en el panel, como el formulario de al
+  // lado: con el aire solo arriba, el grupo se caía al suelo de la ficha.
+  .mol-button-system + .mol-component-anatomy {
+    margin-block-end: auto;
+  }
+
   .mol-button-system button {
     appearance: none;
     border: var(--semantic-border-width) solid var(--semantic-color-primary);
@@ -106,7 +110,7 @@
     padding: .4rem .5rem;
     background: var(--semantic-color-surface-alt);
     border: var(--semantic-border-width) solid var(--semantic-color-border);
-    font-size: .6rem;
+    font-size: var(--semantic-font-size-caption);
     text-transform: uppercase;
     letter-spacing: .07em;
   }
@@ -121,7 +125,7 @@
   .mol-form-system label {
     display: grid;
     gap: .45rem;
-    font: 600 .7rem/1 var(--semantic-font-family-ui);
+    font: 600 var(--semantic-font-size-caption)/1 var(--semantic-font-family-ui);
   }
 
   .mol-form-system input[type="search"] {
@@ -142,11 +146,18 @@
     font: 400 .8rem/1.2 var(--semantic-font-family-ui);
   }
 
-  .mol-form-system__check {
+  // Con el padre delante: `.mol-form-system label` pesa más que la clase sola y
+  // dejaba la fila en rejilla, con la casilla centrada encima de su texto.
+  .mol-form-system .mol-form-system__check {
     grid-column: 1/-1;
     display: flex;
     align-items: center;
     gap: .6rem;
+  }
+
+  .mol-form-system__check input {
+    flex: none;
+    width: auto;
   }
 
   .mol-form-system button {
@@ -187,7 +198,7 @@
   }
 
   .mol-nav-system a {
-    font: 600 .7rem/1 var(--semantic-font-family-ui);
+    font: 600 var(--semantic-font-size-caption)/1 var(--semantic-font-family-ui);
     color: inherit;
     text-decoration: none;
   }
@@ -251,7 +262,7 @@
     background: var(--semantic-color-primary-soft);
     border-right: var(--semantic-border-width) solid var(--semantic-color-border);
     color: var(--semantic-color-primary);
-    font: var(--semantic-font-weight-body) .65rem/1 var(--semantic-font-family-label);
+    font: var(--semantic-font-weight-body) var(--semantic-font-size-caption)/1 var(--semantic-font-family-label);
     text-transform: uppercase;
     letter-spacing: var(--semantic-letter-spacing-eyebrow);
   }
@@ -264,13 +275,13 @@
   }
 
   .mol-anatomy-card__content small {
-    font-size: .65rem;
+    font-size: var(--semantic-font-size-caption);
     color: var(--semantic-color-text-muted);
     font-style: normal;
   }
 
   .mol-anatomy-card__content em {
-    font-size: .65rem;
+    font-size: var(--semantic-font-size-caption);
     color: var(--semantic-color-text-muted);
     font-style: normal;
   }
@@ -323,10 +334,17 @@
     padding: .4rem .55rem;
     background: #080f1a;
     color: #fff;
-    font: var(--semantic-font-weight-body) .56rem/1 var(--semantic-font-family-label);
+    font: var(--semantic-font-weight-body) var(--semantic-font-size-caption)/1 var(--semantic-font-family-label);
     font-style: normal;
     text-transform: uppercase;
     letter-spacing: var(--semantic-letter-spacing-eyebrow);
+  }
+
+  // Sitio para los pines de arriba: sin él, «Molecule» pisa la primera línea.
+  @include from($bp-md) {
+    .mol-anatomy-card__content {
+      padding-block-start: var(--semantic-space-block);
+    }
   }
 
   .mol-anatomy-pin--1 {

@@ -59,7 +59,10 @@
 }
 @layer syx.molecules {
   .mol-inventory-visual {
-    margin: 2.2rem 0;
+    // El borde de la caja lo separa del contenido un solo sangrado, el mismo
+    // para la cifra y para el gráfico. Sin margen abajo: lo pone la sección.
+    margin: var(--semantic-space-block) 0 0;
+    padding: var(--semantic-space-component-lg);
     border: var(--semantic-border-width) solid var(--semantic-color-border);
     background: var(--semantic-color-surface);
   }
@@ -69,8 +72,6 @@
     grid-template-columns: .55fr 1.45fr;
     gap: 1.5rem;
     align-items: end;
-    padding: 1.2rem;
-    border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
   .mol-inventory-visual__summary span {

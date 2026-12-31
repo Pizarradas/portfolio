@@ -41,7 +41,11 @@
 
   .mol-ill-card {
     display: grid;
-    grid-template-rows: 1fr auto;
+    // Pozo y pie comparten filas con toda la fila de fichas: un rótulo de dos
+    // líneas ya no sube el filete de su ficha respecto a las demás.
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
     margin: 0;
     background: var(--semantic-color-surface);
     border-inline-end: var(--semantic-border-width) solid
@@ -56,6 +60,10 @@
   // dibujadas al mismo tamaño se veían a siete tamaños distintos.
   .mol-ill-card__well {
     display: grid;
+    // La fila puede encoger por debajo de la imagen. Sin el mínimo a cero la
+    // pista crecía hasta la altura de cada SVG y el `overflow` cortaba por
+    // abajo once de las diecisiete piezas.
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
     aspect-ratio: 1;
     padding: var(--semantic-space-component-lg);
@@ -66,7 +74,9 @@
     display: block;
     width: 100%;
     height: 100%;
+    min-height: 0;
     object-fit: contain;
+    object-position: center bottom;
     @include transition(transform var(--semantic-duration-hover) ease);
   }
 
@@ -78,12 +88,10 @@
   // se lee de un golpe y la columna de números queda alineada de arriba abajo.
   .mol-ill-card figcaption {
     display: flex;
-    flex-wrap: wrap;
     gap: var(--semantic-space-component-sm);
     align-items: baseline;
-    padding: var(--semantic-space-component-sm) var(--semantic-space-component-md);
-    border-block-start: var(--semantic-border-width) solid
-      var(--semantic-color-border);
+    // Sin filete contra el pozo: dibujo y rótulo son la misma ficha.
+    padding: 0 var(--semantic-space-component-md) var(--semantic-space-component-md);
     font-family: var(--semantic-font-family-label);
     font-size: var(--semantic-font-size-caption);
     line-height: var(--semantic-line-height-ui);
@@ -115,6 +123,7 @@
   // cifra vive dentro de la propia evidencia, en la celda que completa la
   // última fila.
   .mol-ill-card--colophon {
+    grid-row: span 2;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;

@@ -20,7 +20,7 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: 1rem;
-    margin: 2.5rem 0;
+    margin: var(--semantic-space-block) 0;
   }
 
 }

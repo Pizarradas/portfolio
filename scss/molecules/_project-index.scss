@@ -19,6 +19,15 @@
     border-block-start: var(--semantic-border-width) solid var(--semantic-color-border-strong);
   }
 
+  // El último cierra con la figura, no con su propio aire.
+  .mol-project-index__group:last-child {
+    padding-block-end: 0;
+  }
+
+  .mol-project-index__group:last-child li:last-child {
+    padding-block-end: 0;
+  }
+
   .mol-project-index__version {
     display: grid;
     align-content: start;
@@ -68,13 +77,11 @@
     align-content: start;
     gap: var(--semantic-space-component-xs);
     padding-block: var(--semantic-space-component-lg);
-    border-block-start: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
-  // El filete del grupo ya abre la primera fila (BRAND.md §4, regla 3).
+  // El filete es de la versión: agrupa. Entre proyectos separa el aire.
   .mol-project-index li:first-child {
     padding-block-start: 0;
-    border-block-start: 0;
   }
 
   // En línea, el relleno no mueve el texto y sube el área de toque por encima
@@ -113,19 +120,32 @@
 
     .mol-project-index li:nth-child(2) {
       padding-block-start: 0;
-      border-block-start: 0;
     }
 
-    // El último de un grupo impar ocupa la fila: el filete no se queda a medias.
+    // En pareja, los dos de la última fila cierran a la vez.
+    .mol-project-index__group:last-child li:nth-last-child(2):nth-child(odd) {
+      padding-block-end: 0;
+    }
+
+    // El último de un grupo impar ocupa la fila.
     .mol-project-index li:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
   }
 
-  // Sobre la rejilla de doce: 4 · 8, y los proyectos a cuatro columnas cada uno.
+  // Las verticales del encabezado: la versión bajo el titular y la segunda
+  // columna de proyectos bajo la entradilla (PROPORTIONS §6.5). Entre `lg` y
+  // `xl` la columna de en medio partía la ficha en dos líneas: la versión va
+  // encima y los proyectos ocupan las dos columnas del encabezado.
   @include from($bp-lg) {
+    .mol-project-index ul {
+      @include heading-tracks(2);
+    }
+  }
+
+  @include from($bp-xl) {
     .mol-project-index__group {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+      @include heading-tracks(3);
     }
 
     // Acompaña a sus proyectos por debajo de la cabecera y del índice del caso.
@@ -137,12 +157,12 @@
         )
       );
 
-      grid-column: span 4;
       align-self: start;
     }
 
     .mol-project-index ul {
-      grid-column: span 8;
+      grid-column: span 2;
+      grid-template-columns: subgrid;
     }
   }
 }

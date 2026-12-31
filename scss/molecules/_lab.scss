@@ -20,8 +20,8 @@
   }
 
   .mol-lab__header {
+    // El cuerpo cambia de fondo: ese ya es el corte.
     padding: var(--semantic-space-component-lg);
-    border-bottom: var(--semantic-border-width) solid var(--semantic-color-border);
   }
 
   .mol-lab__header span {
@@ -34,9 +34,11 @@
   .mol-lab__header h3 {
     margin: var(--semantic-space-component-xs) 0 0;
     font-family: var(--semantic-font-family-display);
-    font-size: var(--semantic-font-size-title-lg);
+    // Un escalón por debajo del `title` de su sección: a `title-lg` el rótulo
+    // de un panel adelantaba al titular que lo presenta.
+    font-size: var(--semantic-font-size-title-sm);
     font-weight: var(--semantic-font-weight-display);
-    line-height: var(--semantic-line-height-display);
+    line-height: var(--semantic-line-height-title);
     letter-spacing: var(--semantic-letter-spacing-display);
   }
 

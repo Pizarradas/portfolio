@@ -318,7 +318,7 @@ Cuatro niveles, y cada uno tiene dueño:
 | **Apertura** | una sección de la anterior | 1px · `--semantic-color-border` | registro | `.mol-section-heading`, o `section-rule()` si no la lleva |
 | **Componente** | partes de un bloque | 1px · `--semantic-color-border` | el bloque | el propio componente |
 
-Cinco reglas:
+Seis reglas:
 
 1. **La sección se abre, no se cierra.** El filete va en la cabeza del
    contenido de la sección que empieza. Ninguna sección lleva `border-bottom`.
@@ -335,6 +335,12 @@ Cinco reglas:
 5. **El color lo pone el contexto.** Dentro de `.syx-on-night` o
    `.syx-on-brand` el mismo token ya es blanco translúcido. Un filete sobre un
    fondo oscuro pintado a mano necesita su contexto en el marcado.
+6. **En un caso, el filete solo separa dos secciones de papel seguidas.** Bajo el
+   índice, bajo un capítulo o junto a cualquier cambio de fondo, gris 50 incluido,
+   la sección se abre sin él. Dentro de una sección agrupan la distancia, el
+   rótulo y la columna: comparaciones, listados, cifras y pies de figura no
+   llevan filete. Se queda donde ayuda a leer: filas de una tabla, el marco de un
+   visor y los grupos de una lista larga.
 
 **La junta entre dos secciones del mismo fondo mide una sección, no dos.**
 Consecuencia de la regla 1: si la sección se abre con su filete, la anterior no

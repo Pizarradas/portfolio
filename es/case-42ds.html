@@ -6,7 +6,7 @@
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="En Prensa Ibérica, 14 configuraciones de marca pasaron a un solo design system sin parar el negocio: 97 % de SCSS compartido, 3 % de marca, y la IA también sabe leerlo." name="description"/>
 <title>42DS — Design system multimarca para medios de comunicación</title>
-<link href="../css/portfolio.css?v=3138f5b2" rel="stylesheet"/>
+<link href="../css/portfolio.css?v=b5d45397" rel="stylesheet"/>
 <script>document.documentElement.classList.add("js")</script>
 <!-- Google tag (gtag.js) -->
 <script>
@@ -141,10 +141,11 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="who-built-it-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.who-built-it" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:1">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Quién lo construyó</p>
+<p class="atom-eyebrow">Mi contribución</p>
 <h2 id="who-built-it-title">Un equipo interno pequeño, y una parte mía que se puede contar.</h2>
-<p>42DS lo construye y lo mantiene un equipo interno pequeño. No es obra de una sola persona, y sería un error leer así el resto del caso. Entré sobre todo como perfil de diseño y front-end en una arquitectura que otros ya habían empezado, y mi parte creció con ella: a agosto de 2026, 6.637 de los 11.622 commits del repositorio desde febrero de 2023 son míos. Es la forma más honesta que tengo de decir cuánto de esto es trabajo mío y cuánto no. Debajo están las personas con las que más trabajé. Eso sí, los commits miden código: no todos los que tomaron decisiones sobre el sistema salen en ese recuento.</p>
+<p>42DS lo construye y lo mantiene un equipo interno pequeño. No es obra de una sola persona, y este caso no debe leerse como si lo fuera.</p>
 </div>
+<p>Entré sobre todo como perfil de diseño y front-end en una arquitectura que otros ya habían empezado, y mi parte creció con ella. A agosto de 2026, 6.637 de los 11.622 commits del repositorio desde febrero de 2023 son míos. Los commits solo miden código, así que no todos los que tomaron decisiones sobre el sistema salen en ese recuento. Debajo están las personas con las que más trabajé.</p>
 <ul class="mol-case-roster mol-case-roster--people">
 <li><b>Juan Francisco Molinera</b><span>Product Design Lead</span><a class="atom-text-link" href="https://www.linkedin.com/in/jfmolinera/" rel="noopener" target="_blank">LinkedIn ↗</a></li>
 <li><b>Susana Cabado</b><span>Design System Engineer</span><a class="atom-text-link" href="https://www.linkedin.com/in/susana-cabado-97b13a12/" rel="noopener" target="_blank">LinkedIn ↗</a></li>
@@ -157,26 +158,26 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="business-problem-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.business-problem" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:2">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">El problema de negocio</p>
+<p class="atom-eyebrow">El reto</p>
 <h2 id="business-problem-title">Unificar sin parar la empresa.</h2>
-<p>Prensa Ibérica había crecido hasta reunir muchas marcas, con tecnologías, identidades y decisiones heredadas muy distintas. Había que unificarlo todo mientras el trabajo diario —correcciones, patrocinios, cambios visuales y peticiones editoriales— seguía adelante.</p>
+<p>Prensa Ibérica había crecido hasta reunir muchas marcas, con tecnologías, identidades y decisiones heredadas muy distintas. Había que unificarlo todo sin parar el trabajo diario: correcciones, patrocinios, cambios visuales y peticiones editoriales.</p>
 </div>
-<p>Así que lo primero no fue «diseñar el sistema nuevo», sino entender el que ya existía: auditar el rendimiento y la complejidad del CSS, aprender el legacy y ver qué se podía compartir.</p>
+<p>Así que lo primero fue entender lo que ya había: auditar el rendimiento y la complejidad del CSS, aprender el legacy y ver qué se podía compartir.</p>
 </section>
 <section aria-labelledby="what-counted-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.what-counted" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:3">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Qué contaba como éxito</p>
+<p class="atom-eyebrow">El objetivo</p>
 <h2 id="what-counted-title">Un design system para todas las marcas: se arregla una vez y se arregla en todas.</h2>
-<p>El objetivo era un comportamiento, no un número, y conviene contar sus dos mitades.</p>
+<p>No teníamos una cifra como objetivo. Queríamos que el sistema hiciera dos cosas.</p>
 </div>
 <dl class="mol-case-ledger">
 <div><dt>Qué queríamos conseguir</dt><dd>Que una corrección hecha una vez llegara a todas las cabeceras, y que una marca nueva entrara como configuración y no como código. Si había que repetir el mismo arreglo cabecera por cabecera, el sistema no estaba haciendo su trabajo, por bien que quedara.</dd></div>
-<div><dt>Lo que nadie midió</dt><dd>Nadie dejó ese objetivo por escrito ni lo midió desde un punto de partida. Era el día a día del negocio con un sistema creciendo dentro. Por eso la prueba está en la estructura —el reparto entre core y marca, y las catorce configuraciones— y no en un antes y un después.</dd></div>
+<div><dt>Lo que nadie midió</dt><dd>Nadie dejó ese objetivo por escrito ni lo midió desde un punto de partida, porque el sistema creció dentro del día a día. Por eso no puedo enseñar un antes y un después. Sí puedo enseñar la estructura: el reparto entre core y marca, y las catorce configuraciones.</dd></div>
 </dl>
 </section>
 <section aria-labelledby="foundations-title" class="org-case__band syx-span-survey syx-on-night js-reveal" data-laiya="section.foundations" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:4">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Fundamentos</p>
+<p class="atom-eyebrow">Decisión · qué se comparte</p>
 <h2 id="foundations-title">Separar lo global de lo específico de cada marca.</h2>
 <p>Puse el límite en lo que una marca puede redefinir, no en dónde vive el código. Cuatro de las cinco capas son compartidas. Solo cambia la configuración de marca. Medido hoy, el reparto es de un 97 % de SCSS compartido y un 3 % de configuración de marca: catorce configuraciones, seis de web y ocho de AMP.</p>
 </div>
@@ -200,7 +201,7 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="architecture-atlas-title" class="org-case__act syx-span-survey org-architecture-atlas js-reveal" data-laiya="section.architecture-atlas" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:5">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">La arquitectura de un vistazo</p>
+<p class="atom-eyebrow">El enfoque</p>
 <h2 id="architecture-atlas-title">Un solo núcleo. Varias capas de composición y entrega.</h2>
 <p>42DS se entiende mejor como un conjunto de relaciones: los fundamentos alimentan los componentes, la configuración de marca cambia el aspecto y todos los destinos de producción usan la misma lógica.</p>
 </div>
@@ -224,9 +225,9 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="code-gallery-title" class="org-case__act syx-span-survey org-code-gallery js-reveal" data-laiya="section.code-gallery" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:6">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Fundamentos de diseño · reconstruidos en código</p>
+<p class="atom-eyebrow">La solución · reconstruida en código</p>
 <h2 id="code-gallery-title">Enseñar el sistema, no la portada de Figma.</h2>
-<p>En lugar de poner miniaturas de archivos, aquí he reconstruido las decisiones de diseño como piezas de front-end que funcionan: tokens, controles, formularios y navegación.</p>
+<p>Aquí he reconstruido las decisiones de diseño como piezas de front-end que funcionan: tokens, controles, formularios y navegación.</p>
 </div>
 <article class="mol-code-visual mol-code-visual--tokens">
 <div class="mol-code-visual__head"><span>01 / TOKENS</span><strong>Primitivo → Semántico → Componente</strong><small>Se definen en Figma, se exportan como JSON y se compilan con Style Dictionary, para que diseño y código usen la misma fuente.</small></div>
@@ -277,7 +278,7 @@ addEventListener('load', function () {
 </article>
 </section><section aria-labelledby="foundation-showcase-title" class="org-case__band syx-span-survey org-foundation-showcase js-reveal" data-laiya="section.foundation-showcase" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:7">
 <div class="mol-section-heading syx-on-night">
-<p class="atom-eyebrow">Fundamentos · sistema funcionando</p>
+<p class="atom-eyebrow">La solución · sistema en vivo</p>
 <h2 id="foundation-showcase-title">Los design tokens marcan la identidad. La rejilla marca el ritmo.</h2>
 <p>Estas piezas salen de la arquitectura SCSS de 42DS: custom properties de CSS para el contexto de marca y una rejilla responsive de 12 columnas, con sus breakpoints y sus reglas de espaciado reales.</p>
 </div>
@@ -378,8 +379,8 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="component-anatomy-title" class="org-case__act syx-span-survey org-component-anatomy js-reveal" data-laiya="section.component-anatomy" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:8">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Anatomía de un componente</p>
-<h2 id="component-anatomy-title">Un componente es un contrato, no solo un dibujo.</h2>
+<p class="atom-eyebrow">La solución · anatomía de un componente</p>
+<h2 id="component-anatomy-title">Un componente es un contrato.</h2>
 <p>Cada pieza une la intención de diseño, una estructura reutilizable y el comportamiento en código. Así, quien diseña y quien desarrolla entienden lo mismo al hacer la entrega.</p>
 </div>
 <div aria-label="Componente de tarjeta editorial anotado, con imagen, metadatos, titular, firma y zonas de interacción." class="mol-anatomy-card" role="img">
@@ -397,10 +398,23 @@ addEventListener('load', function () {
 </div>
 </section><section aria-labelledby="composition-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.composition" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:9">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Composición</p>
+<p class="atom-eyebrow">Decisión · primero reutilizar</p>
 <h2 id="composition-title">Reutilizar antes que crear.</h2>
-<p>Lo útil no era la etiqueta de Atomic Design, sino la forma de decidir: primero reutilizar; extender, si la estructura sigue sirviendo; y crear un componente nuevo solo cuando de verdad cambian la semántica o la arquitectura.</p>
+<p>Más que la etiqueta de Atomic Design, nos sirvió tener un orden para decidir: primero reutilizar; ampliar, si la estructura sigue sirviendo; y crear un componente nuevo solo cuando de verdad cambian la semántica o la arquitectura.</p>
 </div>
+<figure class="mol-case-figure">
+<!-- board:reuse:start -->
+<div class="mol-board mol-blueprint mol-board--wide mol-board--laptop">
+<p class="mol-board__name">Antes de crear un componente</p>
+<div class="mol-board__canvas">
+<svg aria-hidden="true" class="mol-board__svg mol-board__svg--wide" height="178" viewBox="0 0 818 140" width="1040"><defs><marker id="board-reuse-wide" markerHeight="9" markerWidth="9" orient="auto-start-reverse" refX="8.5" refY="4.5" viewBox="0 0 9 9"><path class="atom-board-arrow" d="M.5 .5L8.5 4.5L.5 8.5L2.5 4.5Z"></path></marker><marker id="board-reuse-wide-port" markerHeight="6" markerWidth="6" refX="3" refY="3" viewBox="0 0 6 6"><circle class="atom-board-arrow" cx="3" cy="3" r="2.5"></circle></marker><pattern height="6" id="board-reuse-wide-hatch" patternTransform="rotate(45)" patternUnits="userSpaceOnUse" width="6"><path class="atom-board-hatch" d="M0 0V6"></path></pattern></defs><g class="atom-board-node atom-board-node--go" data-node="reuse" data-step="0"><path class="atom-board-shadow" d="M8 6H176Q178 6 178 8V136Q178 138 176 138H8Q6 138 6 136V8Q6 6 8 6Z"></path><path class="atom-board-shape" d="M4 2H172Q174 2 174 4V132Q174 134 172 134H4Q2 134 2 132V4Q2 2 4 2Z"></path><path class="atom-board-panel" d="M4 2H172Q174 2 174 4V50H2V4Q2 2 4 2Z"></path><path class="atom-board-detail" d="M2 50H174"></path><g class="atom-board-art" transform="translate(14.6 11) scale(0.938)"><path class="is-solid" d="M3 5H15V14H3Z"></path><path d="M18 5H29V14H18Z"></path><path d="M3 18H14V27H3Z"></path><path d="M21.5 18H25a4.5 4.5 0 0 1 0 9H21.5a4.5 4.5 0 0 1 0-9Z"></path><path class="is-solid" d="M22.5 22.5a2.5 2.5 0 1 1 5 0a2.5 2.5 0 1 1 -5 0Z"></path><path class="is-accent" d="M21 9.5H26M6 22.5H11"></path><path class="is-cut" d="M6 9.5H12"></path></g><path class="atom-board-shape atom-board-shape--rim" d="M4 2H172Q174 2 174 4V132Q174 134 172 134H4Q2 134 2 132V4Q2 2 4 2Z"></path><foreignObject x="2" y="50" width="172" height="84" font-size="14.1"><p style="padding-inline:12.6px">Reutilizar: ya lo resuelve un componente</p></foreignObject><g transform="translate(160 2)"><g class="atom-board-badge"><circle r="9"></circle><path d="M-4 0.5L-1 3.5L4.5 -3"></path></g></g></g><g class="atom-board-node atom-board-node--plain" data-node="extend" data-step="2"><path class="atom-board-shadow" d="M327 6H495Q497 6 497 8V136Q497 138 495 138H327Q325 138 325 136V8Q325 6 327 6Z"></path><path class="atom-board-shape" d="M323 2H491Q493 2 493 4V132Q493 134 491 134H323Q321 134 321 132V4Q321 2 323 2Z"></path><path class="atom-board-panel" d="M323 2H491Q493 2 493 4V50H321V4Q321 2 323 2Z"></path><path class="atom-board-detail" d="M321 50H493"></path><g class="atom-board-art" transform="translate(333.6 11) scale(0.938)"><path class="is-line" d="M10 10V22M10 10C10 17 15 19 19 19"></path><path d="M7 7a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z"></path><path d="M7 25a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z"></path><path class="is-solid" d="M19 19a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z"></path></g><path class="atom-board-shape atom-board-shape--rim" d="M323 2H491Q493 2 493 4V132Q493 134 491 134H323Q321 134 321 132V4Q321 2 323 2Z"></path><foreignObject x="321" y="50" width="172" height="84" font-size="14.1"><p style="padding-inline:12.6px">Ampliar: su estructura aún sirve</p></foreignObject></g><g class="atom-board-node atom-board-node--key" data-node="create" data-step="4"><path class="atom-board-shadow" d="M646 6H814Q816 6 816 8V136Q816 138 814 138H646Q644 138 644 136V8Q644 6 646 6Z"></path><path class="atom-board-shape" d="M642 2H810Q812 2 812 4V132Q812 134 810 134H642Q640 134 640 132V4Q640 2 642 2Z"></path><path class="atom-board-panel" d="M642 2H810Q812 2 812 4V50H640V4Q640 2 642 2Z"></path><path class="atom-board-detail" d="M640 50H812"></path><g class="atom-board-art" transform="translate(652.6 11) scale(0.938)"><path d="M5 5H27V27H5Z"></path><path class="is-accent" d="M16 10.5V21.5M10.5 16H21.5"></path></g><path class="atom-board-shape atom-board-shape--rim" d="M642 2H810Q812 2 812 4V132Q812 134 810 134H642Q640 134 640 132V4Q640 2 642 2Z"></path><foreignObject x="640" y="50" width="172" height="84" font-size="14.1"><p style="padding-inline:12.6px">Crear: no sirve nada de lo que ya existe</p></foreignObject></g><path class="atom-board-edge" d="M174 68L321 68" data-from="reuse" data-to="extend" data-step="1" marker-end="url(#board-reuse-wide)" marker-start="url(#board-reuse-wide-port)"></path><path class="atom-board-edge" d="M493 68L640 68" data-from="extend" data-to="create" data-step="3" marker-end="url(#board-reuse-wide)" marker-start="url(#board-reuse-wide-port)"></path><g class="atom-board-label" data-from="reuse" data-to="extend" data-step="1"><rect x="220" y="58.5" width="55" height="18"></rect><text font-size="12" text-anchor="middle" x="247.5" y="71.5">si no</text></g><g class="atom-board-label" data-from="extend" data-to="create" data-step="3"><rect x="539" y="58.5" width="55" height="18"></rect><text font-size="12" text-anchor="middle" x="566.5" y="71.5">si no</text></g><circle class="atom-board-pulse" r="4"></circle></svg>
+<svg aria-hidden="true" class="mol-board__svg mol-board__svg--narrow" height="367" viewBox="0 0 290 367" width="290"><defs><marker id="board-reuse-narrow" markerHeight="9" markerWidth="9" orient="auto-start-reverse" refX="8.5" refY="4.5" viewBox="0 0 9 9"><path class="atom-board-arrow" d="M.5 .5L8.5 4.5L.5 8.5L2.5 4.5Z"></path></marker><marker id="board-reuse-narrow-port" markerHeight="6" markerWidth="6" refX="3" refY="3" viewBox="0 0 6 6"><circle class="atom-board-arrow" cx="3" cy="3" r="2.5"></circle></marker><pattern height="6" id="board-reuse-narrow-hatch" patternTransform="rotate(45)" patternUnits="userSpaceOnUse" width="6"><path class="atom-board-hatch" d="M0 0V6"></path></pattern></defs><g class="atom-board-node atom-board-node--go" data-node="reuse" data-step="0"><path class="atom-board-shadow" d="M8 6H286Q288 6 288 8V69Q288 71 286 71H8Q6 71 6 69V8Q6 6 8 6Z"></path><path class="atom-board-shape" d="M4 2H282Q284 2 284 4V65Q284 67 282 67H4Q2 67 2 65V4Q2 2 4 2Z"></path><path class="atom-board-panel" d="M4 2H56V67H4Q2 67 2 65V4Q2 2 4 2Z"></path><path class="atom-board-detail" d="M56 2V67"></path><g class="atom-board-art" transform="translate(13 18.5) scale(1)"><path class="is-solid" d="M3 5H15V14H3Z"></path><path d="M18 5H29V14H18Z"></path><path d="M3 18H14V27H3Z"></path><path d="M21.5 18H25a4.5 4.5 0 0 1 0 9H21.5a4.5 4.5 0 0 1 0-9Z"></path><path class="is-solid" d="M22.5 22.5a2.5 2.5 0 1 1 5 0a2.5 2.5 0 1 1 -5 0Z"></path><path class="is-accent" d="M21 9.5H26M6 22.5H11"></path><path class="is-cut" d="M6 9.5H12"></path></g><path class="atom-board-shape atom-board-shape--rim" d="M4 2H282Q284 2 284 4V65Q284 67 282 67H4Q2 67 2 65V4Q2 2 4 2Z"></path><foreignObject x="56" y="2" width="228" height="65" font-size="14.1"><p style="padding-inline:12.6px">Reutilizar: ya lo resuelve un componente</p></foreignObject><g transform="translate(270 2)"><g class="atom-board-badge"><circle r="9"></circle><path d="M-4 0.5L-1 3.5L4.5 -3"></path></g></g></g><g class="atom-board-node atom-board-node--plain" data-node="extend" data-step="2"><path class="atom-board-shadow" d="M8 153H286Q288 153 288 155V216Q288 218 286 218H8Q6 218 6 216V155Q6 153 8 153Z"></path><path class="atom-board-shape" d="M4 149H282Q284 149 284 151V212Q284 214 282 214H4Q2 214 2 212V151Q2 149 4 149Z"></path><path class="atom-board-panel" d="M4 149H56V214H4Q2 214 2 212V151Q2 149 4 149Z"></path><path class="atom-board-detail" d="M56 149V214"></path><g class="atom-board-art" transform="translate(13 165.5) scale(1)"><path class="is-line" d="M10 10V22M10 10C10 17 15 19 19 19"></path><path d="M7 7a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z"></path><path d="M7 25a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z"></path><path class="is-solid" d="M19 19a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z"></path></g><path class="atom-board-shape atom-board-shape--rim" d="M4 149H282Q284 149 284 151V212Q284 214 282 214H4Q2 214 2 212V151Q2 149 4 149Z"></path><foreignObject x="56" y="149" width="228" height="65" font-size="14.1"><p style="padding-inline:12.6px">Ampliar: su estructura aún sirve</p></foreignObject></g><g class="atom-board-node atom-board-node--key" data-node="create" data-step="4"><path class="atom-board-shadow" d="M8 300H286Q288 300 288 302V363Q288 365 286 365H8Q6 365 6 363V302Q6 300 8 300Z"></path><path class="atom-board-shape" d="M4 296H282Q284 296 284 298V359Q284 361 282 361H4Q2 361 2 359V298Q2 296 4 296Z"></path><path class="atom-board-panel" d="M4 296H56V361H4Q2 361 2 359V298Q2 296 4 296Z"></path><path class="atom-board-detail" d="M56 296V361"></path><g class="atom-board-art" transform="translate(13 312.5) scale(1)"><path d="M5 5H27V27H5Z"></path><path class="is-accent" d="M16 10.5V21.5M10.5 16H21.5"></path></g><path class="atom-board-shape atom-board-shape--rim" d="M4 296H282Q284 296 284 298V359Q284 361 282 361H4Q2 361 2 359V298Q2 296 4 296Z"></path><foreignObject x="56" y="296" width="228" height="65" font-size="14.1"><p style="padding-inline:12.6px">Crear: no sirve nada de lo que ya existe</p></foreignObject></g><path class="atom-board-edge" d="M143 67L143 149" data-from="reuse" data-to="extend" data-step="1" marker-end="url(#board-reuse-narrow)" marker-start="url(#board-reuse-narrow-port)"></path><path class="atom-board-edge" d="M143 214L143 296" data-from="extend" data-to="create" data-step="3" marker-end="url(#board-reuse-narrow)" marker-start="url(#board-reuse-narrow-port)"></path><g class="atom-board-label" data-from="reuse" data-to="extend" data-step="1"><rect x="115.5" y="99" width="55" height="18"></rect><text font-size="12" text-anchor="middle" x="143" y="112">si no</text></g><g class="atom-board-label" data-from="extend" data-to="create" data-step="3"><rect x="115.5" y="246" width="55" height="18"></rect><text font-size="12" text-anchor="middle" x="143" y="259">si no</text></g><circle class="atom-board-pulse" r="4"></circle></svg>
+</div>
+<details class="mol-board__text"><summary>Leer como texto</summary><div class="mol-board__reading"><ul role="list"><li><span>Reutilizar: ya lo resuelve un componente</span></li><li><i>→ </i><em>si no</em>: <span>Ampliar: su estructura aún sirve</span></li><li><i>→ </i><em>si no</em>: <span>Crear: no sirve nada de lo que ya existe</span></li></ul></div></details>
+</div>
+<!-- board:reuse:end -->
+<figcaption>Crear algo nuevo es la última salida, no la primera.</figcaption>
+</figure>
 <div class="mol-inventory-visual js-reveal">
 <div class="mol-inventory-visual__summary">
 <span><b class="js-count" data-count="134">134</b><small>familias de componentes</small></span>
@@ -417,9 +431,9 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="header-system-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.header-system" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:10">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Caso de uso · cabeceras</p>
+<p class="atom-eyebrow">La solución · cabeceras</p>
 <h2 id="header-system-title">Una estructura. Muchas identidades.</h2>
-<p>La cabecera puso el sistema a prueba: una sola arquitectura de información y una sola estructura semántica, y encima la expresión de cada marca con sus logos, su tipografía, su color y algunas variantes.</p>
+<p>La cabecera puso el sistema a prueba: una sola arquitectura de información y una sola estructura semántica, a las que cada marca añade su logo, su tipografía, su color y algunas variantes.</p>
 </div>
 <figure class="mol-case-figure">
 <!-- board:headers:start -->
@@ -447,15 +461,15 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="production-reality-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.production-reality" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:11">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">La realidad de producción</p>
+<p class="atom-eyebrow">Los límites</p>
 <h2 id="production-reality-title">Un design system hecho para condiciones que no eran ideales.</h2>
-<p>42DS tenía que convivir con puntos de entrada AMP en paralelo, bundles por marca, variantes de paywall y código legacy. La arquitectura se pensó para un negocio en marcha, no para empezar de cero en un laboratorio. AMP es la limitación más dura: solo admite 75 KB de CSS inline por página, y los ocho cores AMP de marca se sirven en torno a 33 KB, menos de la mitad de ese techo.</p>
+<p>42DS tenía que convivir con puntos de entrada AMP en paralelo, bundles por marca, variantes de paywall y código legacy. La arquitectura se pensó para un negocio en marcha. AMP es la limitación más dura: solo admite 75 KB de CSS inline por página, y los ocho cores AMP de marca se sirven en torno a 33 KB, menos de la mitad.</p>
 </div>
 <div class="mol-targets js-reveal"><span><b>HTML5</b><small>núcleos de marca + extensiones de cabecera</small></span><span><b>AMP</b><small>abstracts, mixins y configuraciones de marca en paralelo</small></span><span><b>PIANO</b><small>bundles de núcleo específicos del paywall</small></span><span><b>LEGACY</b><small>migración + compatibilidad sin parar el día a día</small></span></div>
 </section>
 <section aria-labelledby="hand-off-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.hand-off" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:12">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Diseño ↔ ingeniería</p>
+<p class="atom-eyebrow">Decisión · la entrega</p>
 <h2 id="hand-off-title">La entrega forma parte del sistema.</h2>
 <p>Un componente no estaba terminado porque se viera bien en Figma. También necesitaba una implementación de referencia, documentación y un camino claro hacia Vue.</p>
 </div>
@@ -479,7 +493,7 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="ai-operable-title" class="org-case__band syx-span-survey syx-on-night org-ai-architecture js-reveal" data-laiya="section.ai-operable" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:13">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Una arquitectura que la IA puede usar</p>
+<p class="atom-eyebrow">Decisión · legible para la IA</p>
 <h2 id="ai-operable-title">Después, el design system tenía que entenderlo también la IA.</h2>
 <p>Lo que empezó como una ayuda de la IA en tareas sueltas de JavaScript acabó siendo un mind-system portable. Cada modo se ocupa de un dominio, y la gobernanza decide en qué orden se ejecutan y cómo se resuelven los conflictos. Así la IA trabaja con las reglas reales de 42DS en vez de inventárselas.</p>
 </div>
@@ -499,16 +513,16 @@ addEventListener('load', function () {
 </section>
 <section aria-labelledby="what-changed-title" class="org-case__act syx-span-survey js-reveal" data-laiya="section.what-changed" data-laiya-fx="kinetic marks" data-laiya-kind="section" data-laiya-tour="case:14">
 <div class="mol-section-heading">
-<p class="atom-eyebrow">Qué cambió</p>
+<p class="atom-eyebrow">Impacto y aprendizajes</p>
 <h2 id="what-changed-title">La arquitectura creció. Mi papel, también.</h2>
-<p>A medida que el sistema crecía, mi papel se fue moviendo hacia el diseño de producto de principio a fin y la ejecución asistida por IA. Lo que no me esperaba es que el trabajo decisivo fuera documental y no visual: la línea entre lo que se comparte y lo que es de cada marca aguanta porque está escrita y se hace cumplir, no porque un día se trazara bien.</p>
+<p>A medida que el sistema crecía, mi papel se fue moviendo hacia el diseño de producto de principio a fin y la ejecución asistida por IA. No me esperaba que la documentación acabara pesando más que el trabajo visual, y así fue. La línea entre lo que se comparte y lo que es de cada marca aguanta porque está escrita y se hace cumplir.</p>
 </div>
-<blockquote>El cambio más importante no fue añadir componentes. Fue poner por escrito lo que solo sabíamos de palabra: primero para las personas y, con el tiempo, para la IA.</blockquote>
+<blockquote>El cambio más importante fue poner por escrito lo que solo sabíamos de palabra: primero para las personas y, con el tiempo, para la IA.</blockquote>
 <p class="mol-case-exits"><!-- writing:related:start --><a class="atom-text-link" href="writing/loop.html">En el bucle faltaban dos humanos →</a><a class="atom-text-link" href="writing/room.html">Documentar me deja sitio para crear →</a><a class="atom-text-link" href="writing/rules.html">Una regla que no puede fallar es solo un consejo →</a><!-- writing:related:end --></p>
 </section>
 <nav aria-label="Navegación entre casos de estudio" class="org-case-next syx-on-brand"><a href="/es/#work"><span>Volver</span><strong>Proyectos seleccionados</strong></a><a href="case-sport.html"><span>Siguiente caso</span><strong>SPORT Cards →</strong></a><a class="org-case-next__contact" href="mailto:profesional.pizarro@gmail.com"><span>¿Preguntas sobre este proyecto?</span><strong>Escríbeme →</strong></a></nav>
 </article>
 </main>
 <footer class="org-footer syx-on-brand syx-span-survey"><p>José Luis Pizarro — Senior Product Designer &amp; Design Engineer · Madrid, España</p><p class="org-footer__contact"><a href="mailto:profesional.pizarro@gmail.com">profesional.pizarro@gmail.com</a><a href="https://www.linkedin.com/in/joseluispizarrodesign" rel="noopener" target="_blank">LinkedIn ↗</a><a href="../jose-luis-pizarro-cv-es.pdf" type="application/pdf">CV (PDF, 1.3 MB)</a><a href="#top">Volver arriba <span aria-hidden="true">↑</span></a></p></footer>
-<script src="../js/reveal.js?v=70ffe809"></script><script src="../js/case-42ds-v14.js?v=cc27f51f"></script><script defer="" src="../js/lang-switch.js?v=ca97a038"></script><script defer="" src="../js/wordmark.js?v=6b0b9b97"></script><script defer="" src="../js/header-context.js?v=068315ca"></script><script defer="" src="../js/case-toc.js?v=2d49b877"></script><script defer="" src="../js/writing-figures.js?v=9dd78363"></script><script data-label="Pregunta a LAIYA" defer="" src="../js/laiya.js?v=da30c1fd"></script></body>
+<script src="../js/reveal.js?v=70ffe809"></script><script src="../js/case-42ds-v14.js?v=cc27f51f"></script><script defer="" src="../js/lang-switch.js?v=ca97a038"></script><script defer="" src="../js/wordmark.js?v=6b0b9b97"></script><script defer="" src="../js/header-context.js?v=068315ca"></script><script defer="" src="../js/case-toc.js?v=6195851b"></script><script defer="" src="../js/writing-figures.js?v=9dd78363"></script><script data-label="Pregunta a LAIYA" defer="" src="../js/laiya.js?v=da30c1fd"></script></body>
 </html>

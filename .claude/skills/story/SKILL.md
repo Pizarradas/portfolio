@@ -102,6 +102,30 @@ Los huecos **2, 3 y 7** son los que faltan en las seis páginas. El 3 es además
 el que más credibilidad da (`BRAND.md` §1: «un caso sin compromiso explícito
 parece un anuncio») y el que nadie escribe solo.
 
+### Cómo se nombra cada bloque en la página
+
+Desde el 31/12/2026 los ocho casos comparten rótulos, a partir del esquema editorial
+que aportó José Luis. El rótulo (`.atom-eyebrow`) dice el bloque y el titular dice la
+idea. Se lee también en el índice de los casos sin capítulos.
+
+| Rótulo | Huecos |
+|---|---|
+| The challenge · The goal · The constraints | 1 · 2 · 3 |
+| My contribution | 0b |
+| The approach · The finding | 4 |
+| Decision · [de qué] | 3 · 4: una sección por decisión |
+| The solution · [qué parte] · The role of AI | 6 |
+| Validation · Iteration | 5 |
+| Impact · Learnings | 7 · 8 |
+
+- **El orden es el de la tabla**, con tres excepciones: 42DS abre con la contribución, y
+  POETICA e Ilustraciones enseñan la obra en segundo lugar, porque la obra es el
+  argumento.
+- **La ficha** dice rol, equipo, con qué está hecho y estado.
+- **Una decisión se dibuja si tuvo alternativas o cambió un camino.** Tablero con la
+  opción descartada en discontinuo y la conclusión en azul. Solo con hechos que el caso
+  ya cuenta: una alternativa que no se consideró no se dibuja.
+
 ### Qué forma tiene cada hueco
 
 La plantilla de caso tenía vocabulario para cinco huecos. Los otros se servían

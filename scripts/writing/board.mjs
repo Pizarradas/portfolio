@@ -76,6 +76,7 @@ const flat = n => n.line === 'dashed' || n.shape === 'note' || n.shape === 'stac
 
 // Un tablero que ocupa las dos columnas se amplía un √φ si hay sitio: a su tamaño
 // natural quedaba perdido en el centro del papel.
+// `full` lo pide para uno estrecho: en un caso, todos van a lo ancho.
 const GROW = 1.272, ROOM = 1120;
 
 const lines = (text, inner, ch) => {
@@ -554,7 +555,7 @@ function svg(b, g, name, v) {
     `<text font-size="${LABEL}" x="${n1(k.x + PAD)}" y="${n1(k.y + 22)}"><tspan>${esc(k.title[0])}</tspan> <tspan x="${n1(k.x + PAD)}" dy="18">${esc(k.title[1])}</tspan></text></g>${k.children.map(box).join('')}`;
   const isCell = k => k.id.startsWith('cell-');
   const axes = (g.axes || []).map(([x1, y1, x2, y2]) => `<path class="atom-board-axis" d="M${n1(x1)} ${n1(y1)}L${n1(x2)} ${n1(y2)}" marker-end="url(#${arrow})"></path>`);
-  const grow = name === 'wide' && w > COLUMN ? Math.min(GROW, ROOM / w) : 1;
+  const grow = name === 'wide' && (w > COLUMN || b.full) ? Math.min(GROW, ROOM / w) : 1;
   return `<svg aria-hidden="true" class="mol-board__svg mol-board__svg--${name}" height="${Math.round(h * grow)}" viewBox="0 0 ${w} ${h}" width="${Math.round(w * grow)}">` +
     `<defs><marker id="${arrow}" markerHeight="9" markerWidth="9" orient="auto-start-reverse" refX="8.5" refY="4.5" viewBox="0 0 9 9"><path class="atom-board-arrow" d="M.5 .5L8.5 4.5L.5 8.5L2.5 4.5Z"></path></marker>` +
     `<marker id="${arrow}-port" markerHeight="6" markerWidth="6" refX="3" refY="3" viewBox="0 0 6 6"><circle class="atom-board-arrow" cx="3" cy="3" r="2.5"></circle></marker>` +

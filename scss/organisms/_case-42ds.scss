@@ -97,9 +97,7 @@
   // como las dos fichas de la banda de fundamentos, y cada uno cierra con su
   // propio marco. El encabezado recupera su filete y su margen inferior de
   // siempre; como es un elemento de la retícula, al margen se le suma el `gap`
-  // de los paneles (`component-lg`). No se compensa: el margen del encabezado
-  // cambia por tramos en la capa de utilidades y restarle aquí un valor fijo
-  // solo acertaría en uno de ellos.
+  // de los paneles (`component-lg`), que se le descuenta más abajo.
   .org-code-gallery {
     display: grid;
     grid-template-columns: 1fr;
@@ -111,6 +109,10 @@
   }
 }
 @layer syx.utilities {
+  .org-case__act.org-code-gallery > .mol-section-heading {
+    margin-bottom: calc(var(--semantic-space-block) - var(--semantic-space-component-lg));
+  }
+
   // La navegación, que es una barra, cierra a todo lo ancho. El tablero de
   // tokens abre igual hasta `xl`; desde ahí cabe entero en media página, mide lo
   // que dos fichas, y los botones y el formulario se apilan a su lado.
