@@ -57,11 +57,11 @@ const ROLES = [
   {
     org: 'Aliseda', from: '2021-12', to: '2023-02', scope: 3,
     role: 'UI/UX Designer & Front-End (Design Systems)', tag: 'System',
-    note: 'Created Brickee, their internal design system, from zero.',
-    said: 'I built my first design system from nothing.',
+    note: 'Co-created Brickee, their internal design system, from zero.',
+    said: 'I co-created my first design system from nothing.',
     where: 'Madrid, Spain',
     detail: [
-      'Created Brickee, the internal design system.',
+      'Co-created Brickee, the internal design system.',
       'Designed and built reusable components in SCSS.',
       'Defined a scalable front-end architecture.',
       'Responsive interface design and implementation.',

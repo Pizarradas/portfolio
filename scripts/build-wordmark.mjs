@@ -45,7 +45,7 @@ const check = process.argv.includes('--check');
 // cases are the only ones that say "built", "solo" or "on SYX".
 const HOME = [
   'Madrid',
-  '20+ years',
+  'Since 2007',
   'Measure first',
   'Reuse first',
   'Tokens first',
