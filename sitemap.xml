@@ -149,7 +149,7 @@
     <xhtml:link href="https://joseluispizarro.com/writing/" hreflang="en" rel="alternate"/>
     <xhtml:link href="https://joseluispizarro.com/es/writing/" hreflang="es" rel="alternate"/>
     <xhtml:link href="https://joseluispizarro.com/writing/" hreflang="x-default" rel="alternate"/>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -157,7 +157,7 @@
     <xhtml:link href="https://joseluispizarro.com/writing/" hreflang="en" rel="alternate"/>
     <xhtml:link href="https://joseluispizarro.com/es/writing/" hreflang="es" rel="alternate"/>
     <xhtml:link href="https://joseluispizarro.com/writing/" hreflang="x-default" rel="alternate"/>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -222,6 +222,22 @@
     <xhtml:link href="https://joseluispizarro.com/es/writing/loop.html" hreflang="es" rel="alternate"/>
     <xhtml:link href="https://joseluispizarro.com/writing/loop.html" hreflang="x-default" rel="alternate"/>
     <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://joseluispizarro.com/writing/sass.html</loc>
+    <xhtml:link href="https://joseluispizarro.com/writing/sass.html" hreflang="en" rel="alternate"/>
+    <xhtml:link href="https://joseluispizarro.com/es/writing/sass.html" hreflang="es" rel="alternate"/>
+    <xhtml:link href="https://joseluispizarro.com/writing/sass.html" hreflang="x-default" rel="alternate"/>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://joseluispizarro.com/es/writing/sass.html</loc>
+    <xhtml:link href="https://joseluispizarro.com/writing/sass.html" hreflang="en" rel="alternate"/>
+    <xhtml:link href="https://joseluispizarro.com/es/writing/sass.html" hreflang="es" rel="alternate"/>
+    <xhtml:link href="https://joseluispizarro.com/writing/sass.html" hreflang="x-default" rel="alternate"/>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.7</priority>
   </url>
 </urlset>
