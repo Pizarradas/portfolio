@@ -374,7 +374,9 @@ function headBlock(html, page, lang) {
     // connection the browser already has; through Google Fonts it cost a
     // render-blocking third-party stylesheet plus two handshakes first.
     // Only the latin cuts: latin-ext is fetched on demand by unicode-range.
-    ...FONT_PRELOAD.map(
+    // The cover also paints its kicker in the mono: arriving late, it repainted
+    // the first screen and pushed the LCP back a second on a phone (31/12/2026).
+    ...[...FONT_PRELOAD, ...(page === 'index.html' ? ['jetbrains-mono-latin.woff2'] : [])].map(
       f => `<link as="font" crossorigin="" href="${up}assets/fonts/${f}" rel="preload" type="font/woff2"/>`,
     ),
     // The cover's 3D head (js/cover-head.js) waits for `load` to mount, but
