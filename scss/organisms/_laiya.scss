@@ -70,7 +70,27 @@
     translate: 0 calc(100% + var(--semantic-space-component-md));
   }
 
+  // Fuera de la portada, cerrada, no se sienta sobre la lectura. Se pega al
+  // lado derecho y se queda en el orbe: si el margen de página da para él,
+  // vive ahí, centrado, sin pisar texto; si no da —un móvil—, `js/laiya.js`
+  // la esconde al bajar y la devuelve al subir. Entra con `laiya-in`: el
+  // salto del centro al lado no se puede animar sin cruzar la página.
+  .org-laiya-dock[data-open="false"][data-side="true"] {
+    right: max(
+      var(--semantic-space-component-3xs),
+      calc((var(--semantic-space-page-inline) - var(--semantic-size-target-comfortable)) / 2 - var(--semantic-border-width))
+    );
+    left: auto;
+    transform: none;
+    animation: laiya-in var(--component-laiya-dur-moderate) var(--component-laiya-ease-enter);
+
+    @include reduced-motion {
+      animation: none;
+    }
+  }
+
   .org-laiya-dock__bar {
+    @include relative();
     display: flex;
     align-items: center;
     gap: var(--semantic-space-component-2xs);
@@ -108,6 +128,48 @@
     font-size: var(--semantic-font-size-ui);
     font-weight: var(--semantic-font-weight-strong);
     cursor: pointer;
+  }
+
+  // De lado, el orbe se queda en el filo y el texto se abre hacia dentro.
+  .org-laiya-dock[data-open="false"][data-side="true"] .org-laiya-dock__bar {
+    flex-direction: row-reverse;
+    padding: 0;
+  }
+
+  .org-laiya-dock[data-open="false"][data-side="true"] .org-laiya-dock__launch {
+    padding: 0 var(--semantic-space-component-3xs) 0 var(--semantic-space-component-md);
+  }
+
+  // Cerrada, toda la píldora es el botón, también el orbe: el ratón llega
+  // sobre él, y sin esto pulsarlo no abría nada.
+  .org-laiya-dock[data-open="false"] .org-laiya-dock__launch::after {
+    @include absolute($top: 0, $right: 0, $bottom: 0, $left: 0);
+    content: "";
+    border-radius: var(--semantic-radius-pill);
+  }
+
+  // Encogida: el botón es el orbe entero y su texto sigue siendo su nombre
+  // accesible, recortado y no borrado.
+  @mixin launch-compact {
+    .org-laiya-dock__launch {
+      @include absolute($top: 0, $right: 0, $bottom: 0, $left: 0);
+      padding: 0;
+      border-radius: var(--semantic-radius-pill);
+      overflow: hidden;
+      text-indent: 100%;
+      white-space: nowrap;
+    }
+  }
+
+  .org-laiya-dock[data-open="false"][data-compact="true"]:not(:hover) {
+    @include launch-compact;
+  }
+
+  // Con el dedo, `:hover` se queda puesto tras el toque: ahí no abre nada.
+  @media (hover: none) {
+    .org-laiya-dock[data-open="false"][data-compact="true"]:hover {
+      @include launch-compact;
+    }
   }
 
   // En un móvil la barra no tiene sitio para cinco botones y un campo: la

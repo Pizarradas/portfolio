@@ -231,6 +231,10 @@ edición revista (papel kinari, numerales de cartel, etiquetas en vertical).
 - **Hecho — LAIYA en la portada:** la barra ya no se sienta sobre los datos.
   Sube si arriba hay sitio libre; si no (móvil), se esconde bajo el borde
   hasta que los datos han pasado.
+- **Hecho — LAIYA fuera de la portada (31/12/2026):** cerrada, ya no tapa la
+  lectura. Se encoge al orbe y vive en el margen derecho; con el ratón encima
+  o el foco de teclado enseña su texto. Si el margen no da para ella (tableta,
+  móvil), se esconde al bajar y vuelve al subir.
 - **Hecho — LAIYA en el teléfono (28/12/2026):** tiene su propia versión, una
   hoja al pie (`js/laiya-sheet.js`). La página no se encoge ni se desenfoca, y
   el recorrido avanza cuando lo pide quien lee. Escritorio y tableta siguen con

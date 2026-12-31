@@ -433,7 +433,16 @@
     else el.launch.removeAttribute('aria-busy');
     if (s === 'error') dock.dataset.error = 'true';
     else delete dock.dataset.error;
+    // Un aviso se lee: mientras dura, la barra no se encoge ni se esconde.
+    dock.dispatchEvent(new Event('laiya:launch'));
   }
+
+  // Cerrada con el ratón o el dedo, el foco vuelve al lanzador pero nadie lo
+  // está usando con el teclado: no cuenta para mantener la barra a la vista.
+  let pointer = false;
+  let parked = false;
+  addEventListener('pointerdown', () => (pointer = true), { capture: true, passive: true });
+  addEventListener('keydown', () => (pointer = parked = false), { capture: true });
 
   let opening = false;
   let closing = 0;
@@ -494,6 +503,7 @@
     clearTimeout(closing);
     if (!open) return;
     open = false;
+    parked = pointer;
     if (watcher) watcher.destroy();
     watcher = null;
     if (recognition) recognition.abort();
@@ -539,7 +549,20 @@
   // navegador tiene que desplazar la página para enseñar el foco; esto cubre
   // el caso que queda, el del elemento que ya estaba a la vista debajo de la
   // barra. Solo con `:focus-visible`: un clic de ratón no mueve nada.
+  //
+  // Todo eso vale para el primer pantallazo de la portada, que le guarda un
+  // sitio. En lo demás se leía a través de ella: tapaba titulares y párrafos
+  // en casi todas las pantallas (visto el 31/12/2026). Ahí va de lado y
+  // encogida al orbe (`data-side`, `data-compact`):
+  //
+  //  · si el margen de la página es más ancho que el orbe, vive en él y no
+  //    pisa nada;
+  //  · si no, se esconde al bajar y vuelve al subir, que es cuando se busca
+  //    un mando; tampoco vuelve encima de los datos ni de los enlaces del pie.
   const AVOID = '.mol-fact-strip';
+  const FOOT = [...document.querySelectorAll('.org-footer a, .org-footer p')];
+  const COVER = document.querySelector('.org-cover');
+  const EDGE = document.querySelector('.atom-wordmark');
   const LAND = '.org-cover__copy > :not(.org-cover__actions), .org-cover__actions > a';
   const avoid = [...document.querySelectorAll(AVOID)];
   const land = [...document.querySelectorAll(LAND)];
@@ -547,19 +570,52 @@
   {
     let liftTick = 0;
     let first = true;
+    let side = false;
+    let down = false;
+    let lastY = scrollY;
+    const hits = (r, b) => r.top < b.bottom && r.bottom > b.top && r.left < b.right && r.right > b.left;
+    // De lado. Devuelve si hay que esconderla.
+    const aside = held => {
+      const page = document.documentElement;
+      // Unos píxeles de vaivén no son un cambio de sentido.
+      if (Math.abs(scrollY - lastY) > 8) {
+        down = scrollY > lastY;
+        lastY = scrollY;
+      }
+      const size = el.slot.offsetWidth;
+      const room = EDGE ? EDGE.getBoundingClientRect().left : 0;
+      if (held || room > size) return false;
+      const end = scrollY + page.clientHeight >= page.scrollHeight - 2;
+      if (down && !end) return true;
+      const css = getComputedStyle(dock);
+      const right = page.clientWidth - (parseFloat(css.right) || 0);
+      const bottom = page.clientHeight - (parseFloat(css.bottom) || 0);
+      const box = { left: right - size, right, top: bottom - size, bottom };
+      return [...avoid, ...FOOT].some(n => hits(n.getBoundingClientRect(), box));
+    };
     const lift = () => {
       liftTick = 0;
       let px = 0;
       let duck = false;
+      const notice = 'error' in dock.dataset || el.launch.hasAttribute('aria-busy');
+      const held = notice || (dock.contains(document.activeElement) && !parked);
+      // Dos umbrales, para que no dude alrededor de uno solo.
+      const was = side;
+      const bar = el.slot.offsetHeight;
+      side = !COVER || scrollY > (was ? bar / 2 : bar * 2);
+      dock.dataset.side = String(side);
+      dock.dataset.compact = String(side && !held);
+      if (side && !open) duck = aside(held);
+      else lastY = scrollY;
       if (!open) {
         const d = dock.getBoundingClientRect();
         // Dónde descansa la barra, sin subida ni escondite: se calcula desde
         // su `bottom`, no desde donde está ahora, que puede ser a medio camino.
         const bottom = document.documentElement.clientHeight - (parseFloat(getComputedStyle(dock).bottom) || 0);
         const top = bottom - d.height;
-        const left = (document.documentElement.clientWidth - d.width) / 2, right = left + d.width;
+        const left = side ? d.left : (document.documentElement.clientWidth - d.width) / 2, right = left + d.width;
         const pad = parseFloat(getComputedStyle(dock).gap) || 8;
-        for (const n of avoid) {
+        if (!side) for (const n of avoid) {
           const r = n.getBoundingClientRect();
           if (r.top < bottom && r.bottom > top) px = Math.max(px, bottom - r.top + pad);
         }
@@ -573,7 +629,7 @@
             });
           if (busy) {
             px = 0;
-            duck = !dock.contains(document.activeElement);
+            duck = !held;
           }
         }
         // El foco de teclado. Aquí sí cuenta el solape horizontal: un enlace
@@ -601,12 +657,15 @@
         void dock.offsetHeight;
         dock.style.transition = '';
       }
+      // El orbe de verdad descansa sobre la ranura: si cambia de sitio, va.
+      if (was !== side && !open && stage && stage.settle) stage.settle();
     };
     const queue = () => liftTick || (liftTick = requestAnimationFrame(lift));
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue, { passive: true });
     document.addEventListener('focusin', queue);
     document.addEventListener('focusout', queue);
+    dock.addEventListener('laiya:launch', queue);
     dock.addEventListener('transitionend', e => e.propertyName === 'translate' && stage && stage.settle && stage.settle());
     lift();
     new MutationObserver(queue).observe(dock, { attributes: true, attributeFilter: ['data-open'] });
