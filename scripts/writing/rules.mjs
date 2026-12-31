@@ -14,7 +14,7 @@ export default {
   related: [{ file: 'case-syx.html', name: 'SYX' }, { file: 'case-atlas.html', name: 'ATLAS × SYX' }, { file: 'case-42ds.html', name: '42DS' }],
   title: t('A rule that cannot fail is only advice', 'Una regla que no puede fallar es solo un consejo'),
   // Lo que sale en Google y en la pestaña: lo que alguien buscaría.
-  search: t('Building a design system with AI: 5 lessons', 'Sistema de diseño con IA: 5 lecciones'),
+  search: t('A design system built with AI: 5 lessons', 'Sistema de diseño con IA: 5 lecciones'),
   description: t('What I learned in 2026 building a design system with AI: five lessons, the evidence for each one and something to try with your team.', 'Lo que aprendí en 2026 construyendo un sistema de diseño con IA: cinco lecciones, la prueba de cada una y algo para probar con tu equipo.'),
   lede: t('If you work on a design system, you have a guide. When AI comes in, it matters what happens if that guide is wrong. This is what I learned in 2026 building SYX, a system of my own.', 'Si trabajas en un sistema de diseño, tienes una guía. Cuando entra la IA, importa saber qué pasa si esa guía se equivoca. Esto es lo que aprendí en 2026 construyendo SYX, mi sistema propio.'),
   summary: t('Five lessons from building a design system with AI, and one small test for each.', 'Cinco lecciones que me dejó construir un sistema de diseño con IA, y una prueba pequeña para cada una.'),

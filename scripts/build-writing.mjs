@@ -478,7 +478,7 @@ for (const a of PUBLISHED) {
   if (a.description.en.length > 160 || a.description.es.length > 160) fail(`${a.slug}: la descripción pasa de 160 caracteres (${a.description.en.length} en inglés, ${a.description.es.length} en español)`);
   if (!a.search) fail(`${a.slug}: le falta el título para buscadores (search)`);
   // Google corta hacia los 60 caracteres y « · José Luis Pizarro» ya ocupa 20.
-  else if (Math.max(a.search.en.length, a.search.es.length) > 45) fail(`${a.slug}: el título para buscadores pasa de 45 caracteres`);
+  else if (Math.max(a.search.en.length, a.search.es.length) > 40) fail(`${a.slug}: el título para buscadores pasa de 40 caracteres`);
   for (const r of a.related) if (!existsSync(join(ROOT, r.file))) fail(`${a.slug}: el caso relacionado no existe, ${r.file}`);
   // Un enlace propio dentro del texto: la página existe y el ancla también.
   for (const [, href] of JSON.stringify(a).matchAll(/href=\\"((?:case-|writing\/)[^\\"]+)/g)) {

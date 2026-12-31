@@ -9,7 +9,7 @@ export default {
   topic: t('AI and digital product', 'IA y producto digital'),
   related: [{ file: 'case-42ds.html', name: '42DS' }, { file: 'case-syx.html', name: 'SYX' }, { file: 'case-poetica.html', name: 'POETICA' }],
   title: t('Documenting gives me room to create', 'Documentar me deja sitio para crear'),
-  search: t('How AI changed my work in digital product', 'Cómo cambió la IA mi trabajo en producto'),
+  search: t('How AI changed my digital product work', 'Cómo cambió la IA mi trabajo en producto'),
   description: t('I avoided documentation to protect the creative part of my work. AI made me change my mind. A thesis, its objections and where I ended up.', 'Evitaba documentar para proteger la parte creativa de mi trabajo. La IA me hizo cambiar de idea. Una tesis, sus objeciones y dónde acabé.'),
   lede: t('I was quite sure of one thing: AI had not transformed work in digital product, it had only exposed how it was. I asked an AI to argue against me. I came out of it thinking something else.', 'Estaba bastante seguro de una cosa: la IA no había transformado el trabajo en producto digital, solo había destapado cómo estaba. Le pedí a una IA que me llevara la contraria. Salí de la conversación pensando otra cosa.'),
   summary: t('A thesis about AI and work, the objections that broke it and the idea that was left.', 'Una tesis sobre la IA y el trabajo, las objeciones que la rompieron y la idea que quedó.'),

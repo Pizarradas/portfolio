@@ -95,10 +95,10 @@ const escapeHtml = s =>
 //   741.6 = 1200/φ, 458.3 = 741.6/φ   where the grid rules fall
 const HEADLINE_SIZE = length => (length <= 40 ? 67.8 : length <= 70 ? 57.7 : length <= 104 ? 49.2 : 41.9);
 
-function cardHtml({ kicker, headline }) {
+function cardHtml({ kicker, headline, lang }) {
   const size = HEADLINE_SIZE(headline.length);
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8"/>
 <style>
@@ -256,8 +256,8 @@ function icoFromPng(png, size) {
 
 /* ----------------------------------------------------------------- pipeline */
 
-// Una tarjeta por página, y otra en español para las de «Writing».
-const CARDS = PAGES.flatMap(page => (page.writing ? ['en', 'es'] : ['en']).map(lang => ({ page, lang })));
+// Una tarjeta por página y por idioma.
+const CARDS = PAGES.flatMap(page => ['en', 'es'].map(lang => ({ page, lang })));
 // `node scripts/build-og.mjs writing` hace solo las que empiezan así, sin iconos.
 const only = process.argv.slice(2).find(a => !a.startsWith('--'));
 
@@ -293,7 +293,7 @@ try {
     if (!headline) throw new Error(`build-og: ${page.file} has no <h1> to put on its card`);
 
     const tmpHtml = join(TMP, `${lang}-${page.file.replace(/\//g, '-')}`);
-    writeFileSync(tmpHtml, cardHtml({ kicker, headline }), 'utf8');
+    writeFileSync(tmpHtml, cardHtml({ kicker, headline, lang }), 'utf8');
 
     const out = join(ROOT, ogImage(page.file, lang));
     mkdirSync(dirname(out), { recursive: true });

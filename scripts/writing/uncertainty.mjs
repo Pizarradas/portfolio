@@ -16,7 +16,7 @@ export default {
   topic: t('AI and 3D', 'IA y 3D'),
   related: [{ file: 'case-poetica.html', name: 'POETICA' }, { file: 'case-syx.html', name: 'SYX' }],
   title: t('AI makes me uncertain, and it has taken me further', 'La IA me da incertidumbre y me ha llevado más lejos'),
-  search: t('AI uncertainty: what I learned making 3D', 'IA e incertidumbre: lo que aprendí con el 3D'),
+  search: t('AI uncertainty: what I learned making 3D', 'IA e incertidumbre: lecciones del 3D'),
   description: t('AI makes my job more uncertain. It also makes me more productive and more creative. Five lessons from seven 3D projects made in 2026.', 'La IA hace más incierto mi trabajo. También me hace más productivo y más creativo. Cinco lecciones de siete proyectos de 3D hechos en 2026.'),
   lede: t('AI has added uncertainty to my work: I do not know what my job will be like. It has also made me more productive and more creative than before. This is what I learned making 3D with it.', 'La IA ha traído incertidumbre a mi trabajo: no sé cómo será mi oficio. También me ha hecho más productivo y más creativo que antes. Esto es lo que aprendí haciendo 3D con ella.'),
   summary: t('Seven 3D projects in four months: what AI makes more uncertain, and where it makes me more productive and more creative.', 'Siete proyectos de 3D en cuatro meses: qué hace más incierto la IA y en qué me hace más productivo y más creativo.'),

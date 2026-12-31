@@ -84,7 +84,7 @@ vertical, en la banda azul del artículo desde 1002 px. El índice se ordena y s
 `writing/preview.html` (solo en local) lo enseña con los borradores dentro.
 
 **Para que se encuentre.** `search` es el título de Google: lo que alguien teclearía, en
-45 caracteres como mucho. `title` es el titular y sale al compartir. `description` dice qué
+40 caracteres como mucho (con el nombre detrás, 60). `title` es el titular y sale al compartir. `description` dice qué
 aprende el lector, en 160. `topic` es libre: la sección habla de diseño, IA, procesos, 3D, psicología aplicada al diseño o lo que
 toque. Si corriges el contenido después, añade `updated: 'AAAA-MM-DD'`; no por una errata.
 Las tarjetas de esta sección se rehacen con `node scripts/build-og.mjs writing`.

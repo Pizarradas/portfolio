@@ -266,7 +266,7 @@ export const fontFiles = () =>
 // Las de «Writing» van en los dos idiomas: se comparten sueltas, y a quien lee en
 // español le llega el titular en español.
 export const ogImage = (file, lang = 'en') =>
-  `assets/og/${lang === 'es' && PAGE_BY_FILE.get(file)?.writing ? 'es/' : ''}${file.replace(/\.html$/, '')}.png`;
+  `assets/og/${lang === 'es' ? 'es/' : ''}${file.replace(/\.html$/, '')}.png`;
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 };
 
 /* ------------------------------------------------------------ html scraping */
