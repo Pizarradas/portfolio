@@ -30,8 +30,18 @@ const check = process.argv.includes('--check');
 // time its content actually changed; a file mtime is just when it was checked
 // out, and inventing a date is exactly the kind of unsourced number BRAND.md §7
 // rules out.
+//
+// A page with changes still to commit is dated today: the sitemap is built
+// before the commit that publishes it, so the last commit is always one behind.
 function lastModified(file) {
   try {
+    const pending = execFileSync('git', ['status', '--porcelain', '--', file], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    if (pending) return new Date().toLocaleDateString('sv-SE');
+
     const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', file], {
       cwd: ROOT,
       encoding: 'utf8',

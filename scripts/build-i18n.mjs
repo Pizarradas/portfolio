@@ -405,7 +405,8 @@ function headBlock(html, page, lang) {
 /* ------------------------------------------------------------- structured data */
 
 // One @graph per page. Person and WebSite repeat on every page under a stable
-// @id so a crawler merges them instead of reading seven unrelated people.
+// @id so a crawler merges them instead of reading seven unrelated people. What
+// they say is the same in both languages, or the merge would contradict itself.
 function jsonLd(page, lang, { url, title, description, headline, image }) {
   const meta = PAGE_BY_FILE.get(page);
   const home = pageUrl('index.html', lang);
@@ -420,7 +421,7 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
       '@type': 'Person',
       '@id': person,
       name: SITE.name,
-      url: home,
+      url: `${BASE}/`,
       jobTitle: SITE.jobTitle,
       email: `mailto:${SITE.email}`,
       address: { '@type': 'PostalAddress', addressLocality: SITE.locality, addressCountry: SITE.country },
@@ -436,7 +437,7 @@ function jsonLd(page, lang, { url, title, description, headline, image }) {
       '@id': website,
       url: `${BASE}/`,
       name: SITE.siteName[lang],
-      inLanguage,
+      inLanguage: ['en-GB', 'es-ES'],
       author: { '@id': person },
       publisher: { '@id': person },
       copyrightHolder: { '@id': person },
