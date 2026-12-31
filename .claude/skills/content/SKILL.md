@@ -65,7 +65,9 @@ salen del mismo sitio y no divergen.
 
 - **Al soltar la frase no se cambia lo que afirma.** Ni una cifra, ni un «cualquiera»
   donde ponía «se puede».
-- **Cifras sin tocar**: `86 %`, `40.86 %`. Los datos no se localizan.
+- **El dato no se toca; su escritura sí se adapta**: en español, decimales con coma
+  (`40,86 %`) y miles con punto (`6.637`). Versiones, normas y valores de CSS se
+  quedan como están (SYX 5.1.0, WCAG 2.1, `1.6rem`).
 
 ## El selector de idioma
 

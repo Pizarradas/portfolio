@@ -139,7 +139,10 @@ lector.
 - **Anglicismos de industria intactos**: design system, front-end, tokens, motion,
   benchmark, paywall. Traducirlos suena a traducción.
 - **Cargos en inglés**: son los títulos reales del CV.
-- **Cifras sin tocar** entre idiomas: `86 %`, `40.86 %`. Los datos no se localizan.
+- **El dato no cambia entre idiomas; su escritura, sí** (31/12/2026). En español,
+  decimales con coma (`40,86 %`, `1,3 MB`) y miles con punto (`6.637`). Se quedan
+  con punto las versiones y normas (SYX 5.1.0, WCAG 2.1) y los valores de CSS
+  (`1.6rem`, `8.333%`).
 
 ---
 
@@ -449,7 +452,7 @@ rellenarlos inventando:
   que él sepa solo lo usa él. **Queda por confirmar el aprendizaje** («me fío de
   las reglas que pueden fallar»): sale de los hechos del repositorio, no de una
   frase suya.
-- **POETICA tiene caso propio desde el 26/12/2026** (`case-poetica.html`, caso 08). Las
+- **POETICA tiene caso propio desde el 26/12/2026** (`case-poetica.html`, caso 07 desde el 31/12/2026; las ilustraciones son el 08, el orden de la portada). Las
   cifras salen de `src/idiomas/es.json` de su repositorio. Él
   confirmó ese día la lista de lo que se quitó, el reparto con la IA y el aprendizaje
   («dirigir es decidir qué se queda fuera»).

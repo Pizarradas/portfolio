@@ -210,6 +210,8 @@ const axis = TICKS.map((t, i) => {
 
 // Nodes are focusable and labelled: the tooltip has to be reachable without a
 // pointer, and its content is the same text the list below already carries.
+// That is why the svg is a `group` and not an `img`: an image hides its children
+// from assistive tech, buttons included. The drawing itself is aria-hidden.
 const nodes = points.map((p, i) =>
   `<circle cx="${n(px(p))}" cy="${n(py(p))}" r="${5 + i}" style="--i:${i}" ` +
   `class="mol-career-chart__node" data-point="${i}" tabindex="0" role="button" ` +
@@ -218,18 +220,18 @@ const nodes = points.map((p, i) =>
 const gapStart = n(x(month('2011-05')));
 const gapEnd = n(x(month('2012-04')));
 
-const svg = `<svg class="mol-career-chart__svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Career timeline from 2007 to 2026. Segment width is the length of each role and the rising curve is the scope of work, from single screens to AI-governed workflows.">
+const svg = `<svg class="mol-career-chart__svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Career timeline from 2007 to 2026. Segment width is the length of each role and the rising curve is the scope of work, from single screens to AI-governed workflows.">
 <defs><linearGradient id="careerFill" x1="0" x2="0" y1="0" y2="1">
 <stop offset="0" stop-color="currentColor" stop-opacity=".28"/>
 <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
 </linearGradient></defs>
-<g class="mol-career-chart__grid">${grid}</g>
+<g class="mol-career-chart__grid" aria-hidden="true">${grid}</g>
 <rect class="mol-career-chart__gap" x="${gapStart}" y="${BAR.y}" width="${n(gapEnd - gapStart)}" height="${BAR.h}"/>
 <path class="mol-career-chart__area" d="${fill}"/>
 <path class="mol-career-chart__curve" pathLength="1" d="${curve}"/>
 <g class="mol-career-chart__nodes">${nodes}</g>
-<g class="mol-career-chart__bars">${bars}</g>
-<g class="mol-career-chart__axis">${axis}</g>
+<g class="mol-career-chart__bars" aria-hidden="true">${bars}</g>
+<g class="mol-career-chart__axis" aria-hidden="true">${axis}</g>
 </svg>`;
 
 // --- the same data as text: the mobile layout and the accessible version ----

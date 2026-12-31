@@ -490,7 +490,7 @@ const SAY = {
     writing: ['Notas breves. Una idea en cada una. Las he contado.'],
     about: ['Sobre mí. Si insistes.'],
     contact: ['Email y LinkedIn. Contesto.'],
-    cv: ['El CV. Un PDF de 1.3 MB.'],
+    cv: ['El CV. Un PDF de 1,3 MB.'],
     lang: ['El mismo sitio, en dos idiomas.'],
     cta: ['El trabajo está abajo. Espero.'],
     me: ['Va sobre mí. Adelante.'],

@@ -354,10 +354,14 @@ addEventListener('load', function () {
     // And five ticks do not fit under a 150px bar: 0 % 20 %40 %60 %80 % ran
     // together. Narrow charts mark the half and the whole.
     const xAxisFor = el => el.clientWidth < 480 ? { ...common.xAxis, interval: 50 } : common.xAxis;
+    // Same reason: the figures are drawn here, and Spanish writes 40,86%.
+    const percent = v => (document.documentElement.lang === "es" ? String(v).replace(".", ",") : v) + "%";
     const common = {
       animationDuration: 700,
       animationEasing: "cubicOut",
-      aria: { enabled: true },
+      // Off: it replaced the written aria-label with an automatic one, in English
+      // on both pages.
+      aria: { enabled: false },
       textStyle: { fontFamily: "Inter, sans-serif", color: ink },
       // 56px on the right, not 20: at 100 the value label "100%" sits past the
       // end of the bar and was clipped to "10(" by the chart's own edge.
@@ -369,7 +373,7 @@ addEventListener('load', function () {
       // once the real face arrived. A fixed label width makes the measurement
       // independent of the face; anything longer wraps instead of being cut.
       yAxis: { type: "category", axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: ink, fontWeight: 500, width: 150, overflow: "break", lineHeight: 16 } },
-      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => v + "%" }
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: percent }
     };
     const elA = document.getElementById("chart-type-a"), elF = document.getElementById("chart-framing");
     const a = echarts.init(elA);
@@ -381,7 +385,7 @@ addEventListener('load', function () {
         { value: 86, itemStyle: { color: brand, borderRadius: [0,3,3,0] } },
         { value: 40.86, itemStyle: { color: cyan, borderRadius: [0,3,3,0] } },
         { value: 81.88, itemStyle: { color: ink, borderRadius: [0,3,3,0] } }
-      ], label: { show: true, position: "right", formatter: "{c}%", color: ink, fontWeight: 600 } }]
+      ], label: { show: true, position: "right", formatter: p => percent(p.value), color: ink, fontWeight: 600 } }]
     });
     const f = echarts.init(elF);
     f.setOption({
@@ -391,7 +395,7 @@ addEventListener('load', function () {
       series: [{ type: "bar", barWidth: 20, data: [
         { value: 81.88, itemStyle: { color: muted, borderRadius: [0,3,3,0] } },
         { value: 100, itemStyle: { color: brand, borderRadius: [0,3,3,0] } }
-      ], label: { show: true, position: "right", formatter: "{c}%", color: ink, fontWeight: 600 } }]
+      ], label: { show: true, position: "right", formatter: p => percent(p.value), color: ink, fontWeight: 600 } }]
     });
     window.addEventListener("resize", () => { a.resize(); f.resize(); });
     // Once the real face is in, lay out again so the bars take the width the

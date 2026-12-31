@@ -184,6 +184,13 @@
       node.addEventListener('pointerleave', hide);
       node.addEventListener('focus', () => show(node));
       node.addEventListener('blur', hide);
+      // It is announced as a button, so it answers like one: after Escape,
+      // Enter or Space bring the card back.
+      node.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (open !== node) show(node);
+      });
     });
 
     document.addEventListener('keydown', e => {

@@ -158,7 +158,9 @@ const serialise = tokens => tokens.map(t => t.value).join('');
 // Una cifra suelta no se traduce, salvo que lleve separador de miles: «6,637»
 // se lee en español como seis coma seis. Pasa por el diccionario, así que si
 // falta su gemela, `check:i18n` avisa.
-const isTranslatable = s => /[A-Za-zÀ-ÖØ-öø-ÿ]|\d,\d{3}(?!\d)/.test(s);
+// A bare «40.86%» counts too: Spanish writes the decimal with a comma. CSS values
+// that must keep the point (8.333%) are listed as identical in the dictionary.
+const isTranslatable = s => /[A-Za-zÀ-ÖØ-öø-ÿ]|\d,\d{3}(?!\d)|^\d+\.\d+\s?%$/.test(s);
 
 // Text nodes carry their own surrounding whitespace; the dictionary is keyed on
 // the trimmed sentence so reformatting the HTML never invalidates a key.
