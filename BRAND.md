@@ -598,9 +598,14 @@ repositorio.
 | 134 familias · 31 + 71 + 32 | carpetas en `scss/fourties/{atoms,molecules,organism}` | exacta |
 | 13 modos de IA | `AI/mind-system/agents/mode-*.md` (13 de 15 ficheros) | exacta |
 | «Prensa Ibérica · 2023—2026» | primer commit suyo 11/07/2023, último 11/08/2026 | cuadra con la timeline |
-| Equipo | 11.622 commits desde 02/2023, cuatro personas principales; 6.637 suyos (57 %) | ya está en el caso |
-| Reutilización | 97 % del SCSS compartido frente a 3 % de configuración de marca (14 setups: 6 web + 8 AMP) | ya está en el caso |
-| Techo AMP | 75 KB de CSS inline por página; los ocho core en ~33 KB | ya está en el caso |
+| Equipo | 11.622 commits desde 02/2023, cuatro personas principales; 6.637 suyos (57 %), contando todas las ramas | sustituida el 01/01/2027 por la fila siguiente |
+| Equipo, recuento vigente | `git log` de la rama principal de trabajo a 29/12/2026, fusiones incluidas: 11.717 commits, 6.522 suyos (55,7 %) | ya está en el caso y en la home |
+| Reutilización | 97 % del SCSS compartido frente a 3 % de configuración de marca (recontado el 01/01/2027: 96,95 %, 16 setups, 7 web + 9 AMP) | ya está en el caso |
+| Techo AMP | 75 KB de CSS inline por página; los nueve core en ~33 KB | ya está en el caso |
+| Una corrección, todas las marcas | commits sin fusiones del 12/11 al 29/12/2026 que tocan un parcial `_x.scss` de `fourties`: 120 de 132 actualizan las 7 carpetas de `cds-statics/css/brands` (91 %). De todo el equipo; suyos, 68 de 74 | ya está en el caso y en la home |
+| Marca nueva sin CSS propio | 149 entradas `*-gruponoticias.scss` en `fourties`, ninguna con reglas; 27 parciales compartidos ajustados. Lo hizo Tech, no él; el caso no nombra al grupo | ya está en el caso |
+| Plantillas de promociones | informes QA-050 y QA-052 (18/12/2026): de 165 a 13 peticiones, de 1.486 a 338 KB (330 KiB), medidos a 1440 y 1280 px, sin comprimir; 2 fallos WCAG 2.2 AA corregidos, 54 pantallas. Sin lector de pantalla | ya está en el caso |
+| Instrucciones de IA | `docs/dev/ai-instructions-validation.md` (16/09/2026): de 91.952 a 11.734 bytes; 18.429 el 01/01/2027 (−80 %) | ya está en el caso |
 
 El reparto 97/3 se mide sumando bytes de `.scss` en `abstracts`, `base`, `layout`
 y `fourties` frente a `brands`. Deja fuera `vendors` (terceros) y también

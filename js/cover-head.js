@@ -437,7 +437,7 @@ const SAY = {
     poke: [
       'That is my face. The work is further down.',
       'Almost twenty years of experience. Still clickable.',
-      'There are 134 component families below, and you chose my forehead.',
+      '91% of shared changes reach every brand in one commit. You chose my forehead.',
       'Modelled in Blender. Poked on the web.',
       'The case studies respond to clicks too.',
     ],
@@ -469,7 +469,7 @@ const SAY = {
     poke: [
       'Esa es mi cara. El trabajo está más abajo.',
       'Casi veinte años de experiencia. Y sigo siendo clicable.',
-      'Hay 134 familias de componentes ahí abajo, y has elegido mi frente.',
+      'El 91 % de los cambios compartidos llega a todas las marcas en un commit. Tú has elegido mi frente.',
       'Modelado en Blender. Pinchado en la web.',
       'Los casos también responden a los clics.',
     ],
