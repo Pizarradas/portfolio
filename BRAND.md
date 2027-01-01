@@ -582,8 +582,9 @@ patrones de motion y los 340 ficheros del mind-system están verificados.
 
 Resueltos (16/08/2026): la rama de Ciencias de la Información **fue Periodismo**
 —el hero es literal y el About ya lo dice explícito—, y el nivel de inglés es
-**B2**, así que «working proficiency» se queda y el español deja de decir «nivel
-profesional», que prometía más que el inglés.
+**B2**, y así se dice: «English (B2, used daily at work)» / «Inglés (B2, lo uso a
+diario en el trabajo)» desde el 01/01/2027. Nunca «profesional» ni «working
+proficiency», que prometen más o no dicen nada.
 
 ### Lo que dice el repositorio de 42DS
 

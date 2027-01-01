@@ -42,14 +42,14 @@ export default {
         edges: [['ai', 'me'], ['me', 'out']],
       },
       caption: t('My starting point, on 30 December 2026.', 'Mi punto de partida, el 30 de diciembre de 2026.'),
-      text: t('I have spent three years on <a href="case-42ds.html">42DS</a>, the design system at Prensa Ibérica. With each new model I feel a bit more pushed aside. Some days I think anyone with a good AI could do my job.', 'Llevo tres años en <a href="case-42ds.html">42DS</a>, el design system de Prensa Ibérica. Con cada modelo nuevo me siento un poco más desplazado. Hay días en que pienso que cualquiera con una buena IA podría hacer mi trabajo.'),
+      text: t('I have spent three years on <a href="case-42ds.html">42DS</a>, the design system at Prensa Ibérica. With each new model I feel a bit more pushed aside. Some days I wonder whether a design system will need someone like me once AI does most of it.', 'Llevo tres años en <a href="case-42ds.html">42DS</a>, el design system de Prensa Ibérica. Con cada modelo nuevo me siento un poco más desplazado. Hay días en que me pregunto si un design system necesitará a alguien como yo cuando la IA lo haga casi todo.'),
       tryIt: t('Write down which part of your job is only checking.', 'Apunta qué parte de tu trabajo es solo revisar.'),
     },
     {
       id: 'antithesis',
       kicker: t('Antithesis', 'Antítesis'),
       lines: [
-        t('That “anyone” has help.', 'Ese «cualquiera» tiene ayuda.'),
+        t('Whoever comes next has help.', 'Quien venga detrás tendrá ayuda.'),
         t('What I know is written down.', 'Lo que sé está escrito.'),
         t('That does not save me either.', 'Eso tampoco me salva.'),
       ],
@@ -115,7 +115,7 @@ export default {
         edges: [['ai', 'me'], ['me', 'team'], ['team', 'in']],
       },
       caption: t('In the first drawing I was the dashed box. Here there are three of us.', 'En el primer dibujo yo era la caja discontinua. Aquí somos tres.'),
-      text: t('AI takes me further with what I already know. It does not always warn me about what I do not know. I had pictured the human in the loop as one person watching over a machine. In 42DS it is a few people who know different things, and I am one of them.', 'La IA me lleva más lejos con lo que ya sé. No siempre me avisa de lo que no sé. Yo me imaginaba al humano del bucle como una persona que vigila a una máquina. En 42DS somos varios, cada uno sabe cosas distintas y yo soy uno de ellos.'),
+      text: t('AI takes me further with what I already know. It does not always warn me about what I do not know. I had pictured the human in the loop as one person watching over a machine. In 42DS it is a few people who know different things, and I am one of them. I bring the decision about what to change and why, and the judgement the AI needs to do it well. The others bring what happens outside my part.', 'La IA me lleva más lejos con lo que ya sé. No siempre me avisa de lo que no sé. Yo me imaginaba al humano del bucle como una persona que vigila a una máquina. En 42DS somos varios, cada uno sabe cosas distintas y yo soy uno de ellos. Yo pongo la decisión de qué cambiar y por qué, y el criterio para que la IA lo haga bien. Los demás, lo que pasa fuera de mi parte.'),
       tryIt: t('Next to each decision, write the name of the person you should ask.', 'Al lado de cada decisión, apunta a quién deberías preguntar.'),
     },
     {
